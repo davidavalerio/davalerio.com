@@ -492,9 +492,39 @@ div.map-credits li + li {
     display: block;
 }
 
-@media (min-width: 1100px) {
-    .model-key {
-        grid-template-columns: repeat(5, 1fr);
+/* With room (the model's own column 58rem or wider, so the workbench's side panel counts) the frame closes around
+   the stack and the key stands beside it as one column, in the stack's order, the two centred; with less room the
+   key runs beneath the full-width frame */
+:has(> .model-view) {
+    container-type: inline-size;
+}
+
+@container (min-width: 58rem) {
+    .model-view.ready {
+        display: grid;
+        grid-template-columns: minmax(0, calc(clamp(26rem, 86svh, 60rem) * 1.2)) 17rem;
+        column-gap: 2.4rem;
+        justify-content: center;
+        align-items: start;
+    }
+
+    .model-view.ready .model-stage {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .model-view.ready .model-bar {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .model-view.ready .model-key {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+        grid-template-columns: 1fr;
+        gap: 1.3rem;
+        margin: 0;
     }
 }
 
@@ -519,6 +549,10 @@ div.map-credits li + li {
     .model-bar,
     .model-key {
         display: none !important;
+    }
+
+    .model-view {
+        display: block !important;
     }
 
     .model-view .showpiece {

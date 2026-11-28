@@ -305,7 +305,8 @@ export async function turnable(view, opts = {}) {
         W = stage.clientWidth;
         H = stage.clientHeight;
         renderer.setSize(W, H, false);
-        column = W < 560 ? 92 : 170;
+        const widest = Math.max(0, ...[...stage.querySelectorAll('.model-label.layer')].map(l => l.offsetWidth));
+        column = W < 560 ? 92 : Math.max(170, widest + 30);   // wide enough for the longest name, so none is cut off
         stage.classList.toggle('narrow', W < 560);
         camera.updateMatrixWorld();
         right.setFromMatrixColumn(camera.matrixWorld, 0);
@@ -467,6 +468,7 @@ export async function turnable(view, opts = {}) {
     view.classList.add('ready');   // the stage takes the image's place, so it has a size to fit to
     const resize = new ResizeObserver(fit);
     resize.observe(stage);
+    document.fonts.ready.then(fit);   // the names' widths settle once their face has loaded
     light();
     paint();
     layout();
