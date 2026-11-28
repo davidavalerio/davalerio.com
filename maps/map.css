@@ -492,12 +492,17 @@ div.map-credits li + li {
     display: block;
 }
 
-/* On a wide screen the frame closes around the stack and the key stands beside it as one column, in the
-   stack's order, the two centred on the page; narrower, the key runs beneath the full-width frame */
-@media (min-width: 1000px) {
+/* With room (the model's own column 58rem or wider, so the workbench's side panel counts) the frame closes around
+   the stack and the key stands beside it as one column, in the stack's order, the two centred; with less room the
+   key runs beneath the full-width frame */
+:has(> .model-view) {
+    container-type: inline-size;
+}
+
+@container (min-width: 58rem) {
     .model-view.ready {
         display: grid;
-        grid-template-columns: minmax(0, calc(min(86svh, 60rem) * 1.2)) 17rem;
+        grid-template-columns: minmax(0, calc(clamp(26rem, 86svh, 60rem) * 1.2)) 17rem;
         column-gap: 2.4rem;
         justify-content: center;
         align-items: start;
