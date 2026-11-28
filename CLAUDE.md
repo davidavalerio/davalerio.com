@@ -15,7 +15,7 @@ Static HTML. Source Serif 4 and Source Sans 3, served from the site (`fonts/`). 
 ## Files
 
 - `index.html` — the first screen and the Maps, Writing and Podcasts lists, all styles inline. The Maps list (between the `maps:start` / `maps:end` comments), the Writing list (`writing:start` / `writing:end`) and the Podcasts list (`podcasts:start` / `podcasts:end`) are rewritten by `_writing/build.py` on every build, the Maps list by the map-pages-only build too; never edit them by hand. Everything else in the file is hand-edited
-- `home/` — the homepage's images: the drawing behind the card (`hero-light.jpg`, and `hero-phone-light.jpg` for tall screens), stills captured from the Williston Confluence project in Drive (`1-Practice/GIS/Williston Confluence/`), and The Williston Basin, Exposed's thumbnail for the Maps list (`map-basin.jpg`; the other maps use their own stills)
+- `home/` — the homepage's images: the drawing behind the card (`hero-light.jpg`, and `hero-phone-light.jpg` for tall screens), stills captured from the Williston Confluence project in Drive (`1-Practice/GIS/Williston Confluence/`), and two thumbnails for the Maps list: The Williston Basin, Exposed's (`map-basin.jpg`) and the Geologic Map of North Dakota's (`map-geology.jpg`, its top-down `state` still cropped close to the state); the other maps use their own stills
 - `content.md` — plain-text copy for the calling card (edit here, then sync to index.html)
 - `mark.svg` — the Horizon mark on the card, a copy of `1-Practice/Branding/Horizon Mark.svg` in Drive; the print engine draws its maker's mark from this file too
 - `mark-paper.svg` — the same mark in paper (`#FDFCFA`), for the plum band at the foot of every page
