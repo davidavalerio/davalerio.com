@@ -463,8 +463,12 @@ export async function turnable(view, opts = {}) {
 
     controls.addEventListener('change', () => (dirty = true));
     // If the browser takes the drawing context away, the image returns until it is given back.
-    canvas.addEventListener('webglcontextlost', () => view.classList.remove('ready'));
+    canvas.addEventListener('webglcontextlost', () => {
+        view.classList.remove('ready');
+        view.classList.add('fallback');
+    });
     canvas.addEventListener('webglcontextrestored', () => {
+        view.classList.remove('fallback');
         view.classList.add('ready');
         fit();
     });
@@ -532,8 +536,11 @@ if (supported()) {
         turnable(view).catch(e => {
             console.warn('model:', e.message);
             view.classList.remove('live', 'ready');
+            view.classList.add('fallback');   // the image shows only now that the model cannot draw
             const credit = view.querySelector('.model-side .map-credits');
             if (credit) view.after(credit);   // the credit returns to its place after the image
             view.querySelectorAll('.model-stage, .model-bar, .model-side').forEach(x => x.remove());
         }));
+} else {
+    document.querySelectorAll('.model-view[data-model]').forEach(view => view.classList.add('fallback'));
 }

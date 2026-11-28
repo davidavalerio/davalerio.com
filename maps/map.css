@@ -313,7 +313,7 @@ div.map-credits li + li {
     border: 1px solid var(--hair);
 }
 
-/* Turnable models: the stack on its canvas, the spacing slider and the key. The image stays until the model draws. */
+/* Turnable models: the stack on its canvas, the spacing slider and the key. */
 
 .model-stage {
     position: relative;
@@ -331,6 +331,24 @@ div.map-credits li + li {
 
 .model-view.ready .showpiece {
     display: none;
+}
+
+/* With scripts on, the image never shows while the model loads: the model's space waits empty, and the image
+   appears only if the model cannot draw (model.js marks the view as a fallback) */
+@media screen and (scripting: enabled) {
+    .model-view:not(.ready):not(.fallback) {
+        min-height: clamp(26rem, 86svh, 60rem);
+    }
+
+    .model-view:not(.ready):not(.fallback) .showpiece {
+        display: none;
+    }
+}
+
+@media screen and (scripting: enabled) and (max-width: 560px) {
+    .model-view:not(.ready):not(.fallback) {
+        min-height: max(22rem, 66svh);
+    }
 }
 
 .model-canvas,
