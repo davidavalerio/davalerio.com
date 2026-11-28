@@ -493,8 +493,8 @@ div.map-credits li + li {
 }
 
 /* With room (the model's own column 58rem or wider, so the workbench's side panel counts) the frame closes around
-   the stack and the key stands beside it as one column, in the stack's order, the two centred; with less room the
-   key runs beneath the full-width frame */
+   the stack and the key stands beside it as one column, in the stack's order, the data credit beneath it, the two
+   centred; with less room the key and credit run beneath the full-width frame */
 :has(> .model-view) {
     container-type: inline-size;
 }
@@ -518,10 +518,19 @@ div.map-credits li + li {
         grid-row: 2;
     }
 
-    .model-view.ready .model-key {
+    .model-view.ready .model-side .map-credits {
+        margin-top: 1.6rem;
+        font-size: 0.85rem;
+        line-height: 1.45;
+    }
+
+    .model-view.ready .model-side {
         grid-column: 2;
-        grid-row: 1;
+        grid-row: 1 / 3;   /* across the slider's row too, so a tall key never pushes the slider off the frame */
         align-self: center;
+    }
+
+    .model-view.ready .model-key {
         grid-template-columns: 1fr;
         gap: 1.3rem;
         margin: 0;

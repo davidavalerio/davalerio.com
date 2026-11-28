@@ -182,8 +182,11 @@ export async function turnable(view, opts = {}) {
     slider.setAttribute('aria-label', 'Spacing between surfaces, from true depth to expanded');
     el('span', null, spacing, 'Expanded');
     const note = el('p', 'model-note', bar);
-    const key = el('ul', 'model-key', null);
-    bar.after(key);
+    // The key, with the page's data credit beneath it, in a column of their own; last in the view, so without
+    // the model the credit still follows the image
+    const side = el('div', 'model-side', view);
+    const key = el('ul', 'model-key', side);
+    if (view.nextElementSibling?.matches('.map-credits')) side.append(view.nextElementSibling);
     const swatches = {};
     for (const s of model.sheets) {
         const li = el('li', null, key);
@@ -529,6 +532,8 @@ if (supported()) {
         turnable(view).catch(e => {
             console.warn('model:', e.message);
             view.classList.remove('live', 'ready');
-            view.querySelectorAll('.model-stage, .model-bar, .model-key').forEach(x => x.remove());
+            const credit = view.querySelector('.model-side .map-credits');
+            if (credit) view.after(credit);   // the credit returns to its place after the image
+            view.querySelectorAll('.model-stage, .model-bar, .model-side').forEach(x => x.remove());
         }));
 }
