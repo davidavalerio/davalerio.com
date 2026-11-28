@@ -532,6 +532,8 @@ if (supported()) {
         turnable(view).catch(e => {
             console.warn('model:', e.message);
             view.classList.remove('live', 'ready');
-            view.querySelectorAll('.model-stage, .model-bar, .model-key').forEach(x => x.remove());
+            const credit = view.querySelector('.model-side .map-credits');
+            if (credit) view.after(credit);   // the credit returns to its place after the image
+            view.querySelectorAll('.model-stage, .model-bar, .model-side').forEach(x => x.remove());
         }));
 }

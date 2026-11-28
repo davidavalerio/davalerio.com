@@ -526,7 +526,7 @@ div.map-credits li + li {
 
     .model-view.ready .model-side {
         grid-column: 2;
-        grid-row: 1;
+        grid-row: 1 / 3;   /* across the slider's row too, so a tall key never pushes the slider off the frame */
         align-self: center;
     }
 
