@@ -101,7 +101,7 @@ The calling card has no form, just plain `mailto:` and `tel:` links.
 
 ## Deployment
 
-Hosted on GitHub Pages. Use `/deploy` to ship changes (branches, commits, PRs, merges, and pulls back to main in one step).
+Hosted on GitHub Pages. `_config.yml` keeps the instruction files (`CLAUDE.md`, `AGENTS.md`, `HISTORY.md`) out of the published site. Use `/deploy` to ship changes (branches, commits, PRs, merges, and pulls back to main in one step).
 
 ## Domains
 
