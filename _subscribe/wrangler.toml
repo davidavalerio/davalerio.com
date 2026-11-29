@@ -1,6 +1,6 @@
 # The signup service for Writing by Email. Deployed by hand from this
 # folder with `npx wrangler deploy`; secrets RESEND_API_KEY, SEGMENT_ID and
-# SIGNING_KEY are set with `wrangler secret put` (see the site's CLAUDE.md).
+# SIGNING_KEY are set with `wrangler secret put` (see the site's AGENTS.md).
 name = "davalerio-subscribe"
 main = "worker.js"
 compatibility_date = "2026-11-01"
