@@ -1,0 +1,6 @@
+# GitHub Pages builds this site with Jekyll. These files are for the agents that work on
+# the repo, not for visitors, so they stay out of the published site.
+exclude:
+  - CLAUDE.md
+  - AGENTS.md
+  - HISTORY.md
