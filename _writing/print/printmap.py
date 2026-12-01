@@ -620,8 +620,11 @@ class Page:
                 elif shape == 'line':
                     dash = {'dashed': ' stroke-dasharray="3 1.6"', 'dotted': ' stroke-dasharray="0.1 2.2" stroke-linecap="round"'}.get(it.get('dash'), '')
                     out.append(f'<path d="M0,{fmt(mid)} H{fmt(sw)}" fill="none" stroke-width="{it.get("weight", 1.1)}"{dash} style="stroke:{c}"/>')
-                elif shape == 'ring':
-                    out.append(f'<circle cx="{fmt(sw / 2)}" cy="{fmt(mid)}" r="2" fill="#fff" stroke-width="0.8" style="stroke:{c}"/>')
+                elif shape in ('ring', 'target'):
+                    fill = m.color(it.get('fill', '#fff')) if shape == 'ring' else '#fff'
+                    out.append(f'<circle cx="{fmt(sw / 2)}" cy="{fmt(mid)}" r="2.4" stroke-width="{it.get("weight", 1)}" style="fill:{fill};stroke:{c}"/>')
+                    if shape == 'target':
+                        out.append(f'<circle cx="{fmt(sw / 2)}" cy="{fmt(mid)}" r="1" style="fill:{c}"/>')
                 else:
                     out.append(f'<rect x="0" y="{fmt(mid - sh / 2)}" width="{fmt(sw)}" height="{fmt(sh)}" style="fill:{c}" stroke="{STONE}" stroke-width="{0.25 if sh > 8 else 0}"/>')
                 if it.get('code'):

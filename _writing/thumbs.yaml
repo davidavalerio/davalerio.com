@@ -15,3 +15,6 @@ nd-geology:
 byzantine-parishes:
   image: /maps/byzantine-parishes/stills/northeast.jpg
   alt: Byzantine Catholic parishes from Ohio to New England as colored points
+nd-data-centers:
+  image: /maps/nd-data-centers/stills/state.jpg
+  alt: North Dakota with data centers as plum marks over gray transmission lines
