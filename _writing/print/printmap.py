@@ -576,6 +576,14 @@ class Page:
             lines.append(cur)
         return [l for l in lines if l] if items else lines
 
+    def _credit_html(self, n, line):
+        """A credits line as HTML: a credit's label (the words before its colon, on the line that starts the credit)
+        set in semibold."""
+        m = re.match(r'^(• )?([^:•]{1,48}):(?=\s|$)', line) if n == 0 or line.startswith('• ') else None
+        if not m:
+            return esc(line)
+        return esc(m.group(1) or '') + f'<span style="{T.css("serif-semibold")}">{esc(m.group(2))}:</span>' + esc(line[m.end():])
+
     def _credit_lines(self):
         """The credits wrapped to their width, narrowed to stop short of the maker's mark at the end of their row."""
         cx, _, cwid = self.L['credits']
@@ -700,7 +708,7 @@ class Page:
         if 'credits' in L:
             cx, cy, cwid = L['credits']
             parts.append((f'{i}-credits', f'<div id="{i}-credits" class="credits" data-setting="{self.keys[2]}" style="left:{pt(cx)};top:{pt(cy)};width:{pt(cwid + 40)};'
-                          f'font-size:{pt(L.get("credits_size", self.CREDIT_SIZE))};line-height:{pt(L.get("credits_lead", self.CREDIT_LEAD))}">' + '<br>'.join(esc(l) for l in self.credit_lines) + '</div>'))
+                          f'font-size:{pt(L.get("credits_size", self.CREDIT_SIZE))};line-height:{pt(L.get("credits_lead", self.CREDIT_LEAD))}">' + '<br>'.join(self._credit_html(n, l) for n, l in enumerate(self.credit_lines)) + '</div>'))
         if 'credits' in L:
             parts.append((f'{i}-maker', self._maker_html(pt)))
         if 'north' in L:
