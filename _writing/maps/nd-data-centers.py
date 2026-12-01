@@ -8,7 +8,7 @@ Run on the mini from the repo root with QGIS's Python and its data paths:
 
 Reads the North Dakota Data Centers project in Drive without touching it and writes vectors.pmtiles into
 maps/nd-data-centers/: the data centers with what a reader sees on clicking one, the transmission lines, rivers
-and lakes, highways, reservations, the state outline, counties (with their data center actions), towns and power plants. The relief
+and lakes, highways, reservations, the state outline, counties (with their data center actions) and towns. The relief
 is the geology map's terrain.pmtiles, made from the same 100 m elevation, which the definition names.
 """
 import os
@@ -34,6 +34,5 @@ maptiles.vectors({
     "counties": (gpkg, "SELECT name, moratorium, geom FROM counties"),
     "state": (gpkg, "SELECT geom FROM study_area"),
     "towns": (gpkg, "SELECT name, pop2020, moratorium, geom FROM towns"),
-    "plants": (gpkg, "SELECT name, operator, fuel, mw, geom FROM power_plants"),
 }, os.path.join(OUT, "vectors.pmtiles"), scratch, minzoom=4, maxzoom=12)
 print("vectors.pmtiles", round(os.path.getsize(os.path.join(OUT, "vectors.pmtiles")) / 1e6, 1), "MB")
