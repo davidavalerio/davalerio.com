@@ -116,22 +116,6 @@ labels:
     text: Jamestown
     at: [-98.7053, 46.9105]
     kind: place
-  lake-sakakawea:
-    text: Lake Sakakawea
-    at: [-102.05, 47.62]
-    kind: water
-  lake-oahe:
-    text: Lake Oahe
-    at: [-100.58, 46.3]
-    kind: water
-  devils-lake:
-    text: Devils Lake
-    at: [-98.95, 48.03]
-    kind: water
-  missouri-river:
-    text: Missouri River
-    at: [-101.07, 47.12]
-    kind: water
 popup:
 - layer: sites
   title: '{name}'
@@ -142,7 +126,7 @@ views:
     center: [-100.45, 47.45]
     zoom: 6.75
     show: [moratorium, lakes, rivers, counties, reservations, highways, transmission, state, town-action, towns, sites, sites-core, fargo, bismarck,
-      grand-forks, minot, williston, dickinson, jamestown, lake-sakakawea, lake-oahe, devils-lake, missouri-river]
+      grand-forks, minot, williston, dickinson, jamestown]
     alt: Map of North Dakota with data centers as plum marks over gray transmission lines, clustered at Williston, around Bismarck and Mandan, at
       Fargo and Harwood, and at Jamestown and Ellendale.
     caption: North Dakota's data centers.
