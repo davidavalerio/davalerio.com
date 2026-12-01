@@ -3,11 +3,10 @@
 title: Data Centers of North Dakota
 date: '2026-12-01'
 page: true
-note: Publicly documented data centers in North Dakota, historical, current and proposed, as of 2026-12-01, one mark per campus, over high-voltage transmission lines and the counties that have taken up data center moratoria or ordinances.
+note: Publicly documented data centers in North Dakota, historical, current and proposed, as of 2026-12-01, one mark per campus, over the counties that have taken up data center moratoria or ordinances.
 start: state
 credits: |-
   - **Data Centers:** compiled by David Valerio from county and city records, permits, SEC filings, Public Service Commission dockets and company and news reports, each site with its source, 2026-12-01.
-  - **Transmission Lines:** [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, North Dakota extract by [Geofabrik](https://download.geofabrik.de/north-america/us/north-dakota.html), 2026-11-30.
   - **Boundaries, Reservations and Towns:** U.S. Census Bureau, [2025 Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html), 1:500,000, and 2020 Census.
   - **Highways:** U.S. Census Bureau, [TIGER/Line 2025](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2025.html).
 bounds: [-108.0, 44.0, -93.0, 51.0]
@@ -35,13 +34,6 @@ layers:
   source: vectors
   source-layer: highways
   paint: {line-color: --map-road, line-width: 1}
-- id: transmission
-  type: line
-  source: vectors
-  source-layer: transmission
-  paint:
-    line-color: --map-transmission
-    line-width: [match, [get, cls], '345 kV and up', 1.6, '230 kV', 1, 0.5]
 - id: state
   type: line
   source: vectors
@@ -115,9 +107,9 @@ views:
   state:
     center: [-100.45, 47.45]
     zoom: 6.75
-    show: [moratorium, counties, reservations, highways, transmission, state, town-action, towns, sites, sites-core, fargo, bismarck,
+    show: [moratorium, counties, reservations, highways, state, town-action, towns, sites, sites-core, fargo, bismarck,
       grand-forks, minot, williston, dickinson, jamestown]
-    alt: Map of North Dakota with data centers as plum marks over gray transmission lines, clustered at Williston, around Bismarck and Mandan, at
+    alt: Map of North Dakota with data centers as plum marks, clustered at Williston, around Bismarck and Mandan, at
       Fargo and Harwood, and at Jamestown and Ellendale.
     caption: North Dakota's data centers.
 legend:
@@ -134,11 +126,6 @@ legend:
   items:
   - {color: --map-moratorium, label: County that has adopted a data center moratorium or ordinance}
   - {shape: ring, color: '#22282B', label: 'City with its own moratorium, ordinance or vote'}
-- heading: Transmission
-  items:
-  - {shape: line, color: --map-transmission, weight: 1, label: 345 kV and up}
-  - {shape: line, color: --map-transmission, weight: 0.6, label: 230 kV}
-  - {shape: line, color: --map-transmission, weight: 0.3, label: 115 to 161 kV}
 - heading: Other
   items:
   - {shape: line, color: --map-road, label: Interstate or US highway}
