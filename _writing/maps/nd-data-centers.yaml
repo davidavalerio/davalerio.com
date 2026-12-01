@@ -1,5 +1,5 @@
 # Data Centers of North Dakota. Tiles are built by nd-data-centers.py beside this file, from the North Dakota
-# Data Centers project in Drive; the relief is the geology map's terrain, from the same 100 m elevation.
+# Data Centers project in Drive.
 title: Data Centers of North Dakota
 date: '2026-12-01'
 page: true
@@ -10,16 +10,10 @@ credits: |-
   - **Transmission Lines, Rivers and Lakes:** [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, North Dakota extract by [Geofabrik](https://download.geofabrik.de/north-america/us/north-dakota.html), 2026-11-30.
   - **Boundaries, Reservations and Towns:** U.S. Census Bureau, [2025 Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html), 1:500,000, and 2020 Census.
   - **Highways:** U.S. Census Bureau, [TIGER/Line 2025](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2025.html).
-  - **Elevation:** USGS [3D Elevation Program](https://www.usgs.gov/3d-elevation-program).
 bounds: [-108.0, 44.0, -93.0, 51.0]
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
-  relief: {type: raster-dem, url: ../nd-geology/terrain.pmtiles, encoding: terrarium, tileSize: 256, maxzoom: 10}
 layers:
-- id: hillshade
-  type: hillshade
-  source: relief
-  paint: {hillshade-shadow-color: --map-shadow, hillshade-highlight-color: --map-highlight, hillshade-accent-color: --map-shadow, hillshade-exaggeration: 0.22}
 - id: moratorium
   type: fill
   source: vectors
@@ -147,7 +141,7 @@ views:
   state:
     center: [-100.45, 47.45]
     zoom: 6.75
-    show: [hillshade, moratorium, lakes, rivers, counties, reservations, highways, transmission, state, town-action, towns, sites, sites-core, fargo, bismarck,
+    show: [moratorium, lakes, rivers, counties, reservations, highways, transmission, state, town-action, towns, sites, sites-core, fargo, bismarck,
       grand-forks, minot, williston, dickinson, jamestown, lake-sakakawea, lake-oahe, devils-lake, missouri-river]
     alt: Map of North Dakota with data centers as plum marks over gray transmission lines, clustered at Williston, around Bismarck and Mandan, at
       Fargo and Harwood, and at Jamestown and Ellendale.
