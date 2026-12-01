@@ -8,7 +8,6 @@ start: state
 credits: |-
   - Data centers: compiled by David Valerio from county and city records, permits, SEC filings, Public Service Commission dockets and company and news reports, each site with its source, 2026-12-01.
   - Transmission lines, rivers and lakes: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, North Dakota extract by [Geofabrik](https://download.geofabrik.de/north-america/us/north-dakota.html), 2026-11-30.
-  - Power plants: U.S. Energy Information Administration, [EIA-860M](https://www.eia.gov/electricity/data/eia860m/), October 2026.
   - Boundaries, reservations and towns: U.S. Census Bureau, [2025 Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html), 1:500,000, and 2020 Census.
   - Highways: U.S. Census Bureau, [TIGER/Line 2025](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2025.html).
   - Elevation: USGS [3D Elevation Program](https://www.usgs.gov/3d-elevation-program).
@@ -64,11 +63,6 @@ layers:
   source: vectors
   source-layer: state
   paint: {line-color: --ink, line-width: 1}
-- id: plants
-  type: circle
-  source: vectors
-  source-layer: plants
-  paint: {circle-radius: 3, circle-color: --paper, circle-stroke-color: --map-plant, circle-stroke-width: 1.5}
 - id: town-action
   type: circle
   source: vectors
@@ -97,8 +91,6 @@ layers:
   paint:
     circle-radius: [interpolate, [linear], [zoom], 6, 1.8, 10, 2.6]
     circle-color: --map-site
-switches:
-- {layer: plants, label: Power Plants}
 labels:
   fargo:
     text: Fargo
@@ -151,9 +143,6 @@ popup:
   title: '{name}'
   lines: ['{operator}', '{workload} · {status_text}', '{mw_text}', '{years}', '{place}', '{note}']
   link: '{source_url}'
-- layer: plants
-  title: '{name}'
-  lines: ['{fuel} · {mw} MW', '{operator}']
 views:
   state:
     center: [-100.45, 47.45]
@@ -184,7 +173,6 @@ legend:
   - {shape: line, color: --map-transmission, weight: 0.3, label: 115 to 161 kV}
 - heading: Other
   items:
-  - {shape: ring, color: --map-plant, label: Power plant}
   - {shape: line, color: --map-road, label: Interstate or US highway}
   - {shape: line, dash: dashed, color: --map-contour, label: Reservation}
   - {color: --map-lake, label: Lake}

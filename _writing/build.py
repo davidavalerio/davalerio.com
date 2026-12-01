@@ -358,7 +358,7 @@ def map_body(body, map_name, m, slug, strict, page=None):
 
 
 def map_head(map_name, maps):
-    data = json.dumps({k: maps[map_name][k] for k in ("start", "bounds", "exaggeration", "sources", "layers", "labels", "views", "popup", "switches")
+    data = json.dumps({k: maps[map_name][k] for k in ("start", "bounds", "exaggeration", "sources", "layers", "labels", "views", "popup")
                        if k in maps[map_name]}, separators=(",", ":"))
     return (SANS +
             '\n    <link rel="stylesheet" href="/maps/lib/maplibre-gl.css">\n    <link rel="stylesheet" href="{}">'
