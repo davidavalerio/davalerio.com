@@ -358,7 +358,7 @@ def map_body(body, map_name, m, slug, strict, page=None):
 
 
 def map_head(map_name, maps):
-    data = json.dumps({k: maps[map_name][k] for k in ("start", "bounds", "exaggeration", "sources", "layers", "labels", "views", "popup")
+    data = json.dumps({k: maps[map_name][k] for k in ("start", "bounds", "exaggeration", "sources", "layers", "labels", "views", "popup", "switches")
                        if k in maps[map_name]}, separators=(",", ":"))
     return (SANS +
             '\n    <link rel="stylesheet" href="/maps/lib/maplibre-gl.css">\n    <link rel="stylesheet" href="{}">'
@@ -369,7 +369,9 @@ def map_head(map_name, maps):
 
 def legend(groups):
     """The key beneath a map page's map: groups of swatches, each a fill, a dot or a line
-    (`shape`, with `dash` dashed or dotted), coloured with a hex value or a --map token."""
+    (`shape`, with `dash` dashed or dotted), a ring (with an optional `fill`) or a target (a ring round a dot),
+    coloured with a hex value or a --map token."""
+    css = lambda c: "var({})".format(c) if c.startswith("--") else c
     out = '        <div class="map-legend">\n'
     for g in groups:
         out += '            <div>\n'
@@ -381,7 +383,14 @@ def legend(groups):
             color = "var({})".format(color) if color.startswith("--") else color
             shape = item.get("shape", "fill")
             cls = "swatch" + ("" if shape == "fill" else " " + shape) + (" " + item["dash"] if item.get("dash") else "")
-            style = "border-top-color: {}".format(color) if shape == "line" else "background: {}".format(color)
+            if shape == "line":
+                style = "border-top-color: {}".format(color) + ("; border-top-width: {}px".format(round(item["weight"] * 2, 1)) if item.get("weight") else "")
+            elif shape == "ring":
+                style = "border-color: {}; background: {}".format(color, css(item.get("fill", "--paper")))
+            elif shape == "target":
+                style = "border-color: {0}; background: radial-gradient(circle, {0} 0 32%, var(--paper) 36%)".format(color)
+            else:
+                style = "background: {}".format(color)
             code = '<span class="code">{}</span>'.format(esc(item["code"])) if item.get("code") else ""
             out += '                    <li><span class="{}" style="{}"></span>{}<span>{}</span></li>\n'.format(
                 cls, style, code, esc(item["label"]))

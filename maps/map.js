@@ -76,15 +76,18 @@ export function makeMap(el, name, opts = {}) {
         labels[id] = new maplibregl.Marker({ element: div, anchor: away ? l.anchor : 'center', offset: away || [0, 0] }).setLngLat(l.at).addTo(map);
     }
     const state = { map, def, labels, name, current: null };
-    if (def.popup && opts.popups) popups(map, def.popup);
+    if (def.popup && opts.popups) [].concat(def.popup).forEach(p => popups(map, p));
     return state;
 }
 
 // Clicking a feature of the named layer shows its title and lines, each a template of {field} names;
 // a line that comes out empty is left out.
-function popups(map, { layer, title, lines = [] }) {
+function popups(map, { layer, title, lines = [], link }) {
     const fill = (t, p) => t.replace(/\{(\w+)\}/g, (_, k) => p[k] ?? '').replace(/^[\s,·]+|[\s,·]+$/g, '');
     map.on('click', layer, e => {
+        // A click that a popup layer listed earlier has already answered opens no second popup.
+        if (e.originalEvent.mapPopup) return;
+        e.originalEvent.mapPopup = true;
         // Several features can share a point (two parishes at one address): each gets its own block.
         const box = document.createElement('div');
         const seen = new Set();
@@ -102,6 +105,17 @@ function popups(map, { layer, title, lines = [] }) {
                 row.textContent = text;
                 block.append(row);
             });
+            // `link` is a template for an address: the item ends with a Source link to it
+            const href = link && fill(link, f.properties);
+            if (href && /^https?:\/\//.test(href)) {
+                const a = document.createElement('a');
+                a.className = 'map-popup-link';
+                a.href = href;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.textContent = 'Source';
+                block.append(a);
+            }
             box.append(block);
         }
         new maplibregl.Popup({ maxWidth: '18rem' }).setLngLat(e.lngLat).setDOMContent(box).addTo(map);
@@ -128,7 +142,8 @@ export function restyle(state) {
 // The layers, labels and terrain a view shows
 function layers(state, v) {
     const { map, def, labels } = state;
-    for (const l of def.layers) map.setLayoutProperty(l.id, 'visibility', v.show.includes(l.id) ? 'visible' : 'none');
+    const on = state.on || new Set();
+    for (const l of def.layers) map.setLayoutProperty(l.id, 'visibility', v.show.includes(l.id) || on.has(l.id) ? 'visible' : 'none');
     for (const [id, m] of Object.entries(labels)) m.getElement().classList.toggle('off', !v.show.includes(id));
     map.setTerrain(v.terrain ? { source: 'terrain', exaggeration: def.exaggeration || 1 } : null);
 }
@@ -268,11 +283,31 @@ function full(el) {
     const state = makeMap(el, el.dataset.map, { view, interactive: !stillView, cooperative: matchMedia('(pointer: coarse)').matches, popups: !stillView });
     if (!stillView) placeStill(el, view, state.map);
     if (!stillView) state.map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+    if (!stillView && state.def.switches) state.map.addControl(switches(state), 'top-left');
     state.map.once('load', () => {
         show(state, view, false);
         if (stillView) state.map.once('idle', () => (document.documentElement.dataset.still = 'ready'));
     });
     whenDrawn(state, el);
+}
+
+// Layers a reader can turn on over a map page's map (`switches` in its definition: layer and label), off at first.
+function switches(state) {
+    state.on = new Set();
+    const box = document.createElement('div');
+    box.className = 'maplibregl-ctrl map-switches';
+    for (const { layer, label } of state.def.switches) {
+        const row = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.addEventListener('change', () => {
+            input.checked ? state.on.add(layer) : state.on.delete(layer);
+            if (state.map.getLayer(layer)) state.map.setLayoutProperty(layer, 'visibility', input.checked ? 'visible' : 'none');
+        });
+        row.append(input, ' ' + label);
+        box.append(row);
+    }
+    return { onAdd: () => box, onRemove: () => box.remove() };
 }
 
 // A map that cannot start leaves its element as it was built: stills only.
