@@ -8,8 +8,7 @@ Run on the mini from the repo root with QGIS's Python and its data paths:
 
 Reads the North Dakota Data Centers project in Drive without touching it and writes vectors.pmtiles into
 maps/nd-data-centers/: the data centers with what a reader sees on clicking one, the transmission lines, rivers
-and lakes, highways, reservations, the state outline, counties (with their data center actions) and towns. The relief
-is the geology map's terrain.pmtiles, made from the same 100 m elevation, which the definition names.
+and lakes, highways, reservations, the state outline, counties (with their data center actions) and towns.
 """
 import os
 import sys
