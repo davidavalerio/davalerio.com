@@ -799,7 +799,10 @@ function swatch(it) {
     const el = document.createElement('span');
     const shape = it.shape || 'fill';
     el.className = 'swatch' + (shape === 'fill' ? '' : ' ' + shape) + (shape === 'line' && it.dash ? ' ' + it.dash : '');
-    el.style[shape === 'line' ? 'borderTopColor' : 'background'] = swatchColor(it.color);
+    if (shape === 'line') el.style.borderTopColor = swatchColor(it.color);
+    else if (shape === 'ring') Object.assign(el.style, { borderColor: swatchColor(it.color), background: swatchColor(it.fill || '--paper') });
+    else if (shape === 'target') Object.assign(el.style, { borderColor: swatchColor(it.color), background: `radial-gradient(circle, ${swatchColor(it.color)} 0 32%, var(--paper) 36%)` });
+    else el.style.background = swatchColor(it.color);
     return el;
 }
 // The swatch's settings, opened under its item: shape, line style, and colour (a map token or any colour)
@@ -812,9 +815,10 @@ function swatchEditor(it) {
         sel.addEventListener('change', () => (set(sel.value), legendChanged()));
         return sel;
     };
-    row.append(pick([['fill', 'Fill'], ['dot', 'Dot'], ['line', 'Line']], it.shape || 'fill', v => {
+    row.append(pick([['fill', 'Fill'], ['dot', 'Dot'], ['line', 'Line'], ['ring', 'Ring'], ['target', 'Target']], it.shape || 'fill', v => {
         if (v === 'fill') delete it.shape; else it.shape = v;
-        if (v !== 'line') delete it.dash;
+        if (v !== 'line') delete it.dash, delete it.weight;
+        if (v !== 'ring') delete it.fill;
     }));
     if (it.shape === 'line') row.append(pick([['', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']], it.dash || '', v => {
         if (v) it.dash = v; else delete it.dash;

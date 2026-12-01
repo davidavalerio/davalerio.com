@@ -359,7 +359,8 @@ class Map:
             by_ref.setdefault(ref.upper(), k)
         for s in legends:   # the web legend, each colour that a colour setting carries written as that setting, so it follows print's changes
             s['value'] = s['web'] = [{**({'heading': g['heading']} if g.get('heading') else {}),
-                                      'items': [{**it, 'color': by_ref.get(str(it.get('color', '')).upper(), it.get('color'))} for it in g.get('items') or []]}
+                                      'items': [{**it, 'color': by_ref.get(str(it.get('color', '')).upper(), it.get('color')),
+                                                 **({'fill': by_ref.get(str(it['fill']).upper(), it['fill'])} if it.get('fill') else {})} for it in g.get('items') or []]}
                                      for g in d.get('legend') or []]
         keys = {s['key'] for s in self.settings}
         for L in w['layers']:

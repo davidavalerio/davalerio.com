@@ -670,6 +670,8 @@ html.still-mode .map-full.live {
     border-radius: 0;
     box-shadow: none;
     padding: 0.6rem 1.7rem 0.6rem 0.8rem;
+    max-height: 60vh;
+    overflow-y: auto;
 }
 
 .maplibregl-popup-tip {

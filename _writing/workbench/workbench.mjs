@@ -127,9 +127,10 @@ function textSettings(name) {
         { key: 'legend', label: 'Legend', group: 'Text', type: 'legend', value: d.legend }];
 }
 
-// The legend: groups, each an optional heading and its items, each a label with a swatch (fill, dot or line,
-// a line solid, dashed or dotted) in a hex colour or a --map token, and an optional code
-const ITEM_KEYS = ['code', 'shape', 'dash', 'color', 'label'];
+// The legend: groups, each an optional heading and its items, each a label with a swatch (fill, dot, line, ring or
+// target; a line solid, dashed or dotted, with an optional weight; a ring with an optional fill) in a hex colour or a
+// --map token, and an optional code
+const ITEM_KEYS = ['code', 'shape', 'dash', 'weight', 'color', 'fill', 'label'];
 function checkLegend(legend) {
     if (!Array.isArray(legend)) throw new Error('the legend is not a list of groups');
     const colours = palette().colors;   // the map's colour tokens (a token holding no colour is refused)
@@ -140,12 +141,14 @@ function checkLegend(legend) {
             if (!label) throw new Error('every legend item needs a label');
             if (!/^#[0-9A-Fa-f]{6}$/.test(it.color || '') && !(it.color in colours)) throw new Error('"' + label + '" has no colour');
             const shape = it.shape || 'fill';
-            if (!['fill', 'dot', 'line'].includes(shape)) throw new Error('"' + label + '" has an unknown shape');
+            if (!['fill', 'dot', 'line', 'ring', 'target'].includes(shape)) throw new Error('"' + label + '" has an unknown shape');
             const code = String(it.code ?? '').trim();
             if (code) out.code = code;
             if (shape !== 'fill') out.shape = shape;
             if (shape === 'line' && ['dashed', 'dotted'].includes(it.dash)) out.dash = it.dash;
+            if (shape === 'line' && Number(it.weight) > 0) out.weight = Number(it.weight);
             out.color = it.color;
+            if (shape === 'ring' && (/^#[0-9A-Fa-f]{6}$/.test(it.fill || '') || it.fill in colours)) out.fill = it.fill;
             out.label = label;
             return out;
         });
@@ -160,7 +163,7 @@ function legendYaml(legend) {
     for (const g of legend) {
         if (g.heading) lines.push('- heading: ' + q(g.heading), '  items:');
         else lines.push('- items:');
-        for (const it of g.items) lines.push('  - {' + ITEM_KEYS.filter(k => k in it).map(k => k + ': ' + q(it[k])).join(', ') + '}');
+        for (const it of g.items) lines.push('  - {' + ITEM_KEYS.filter(k => k in it).map(k => k + ': ' + (k === 'weight' ? it[k] : q(it[k]))).join(', ') + '}');
     }
     return lines;
 }

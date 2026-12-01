@@ -85,6 +85,9 @@ export function makeMap(el, name, opts = {}) {
 function popups(map, { layer, title, lines = [], link }) {
     const fill = (t, p) => t.replace(/\{(\w+)\}/g, (_, k) => p[k] ?? '').replace(/^[\s,·]+|[\s,·]+$/g, '');
     map.on('click', layer, e => {
+        // A click that a popup layer listed earlier has already answered opens no second popup.
+        if (e.originalEvent.mapPopup) return;
+        e.originalEvent.mapPopup = true;
         // Several features can share a point (two parishes at one address): each gets its own block.
         const box = document.createElement('div');
         const seen = new Set();
