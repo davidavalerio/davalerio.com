@@ -7,8 +7,8 @@ Run on the mini from the repo root with QGIS's Python and its data paths:
         $A/MacOS/python _writing/maps/nd-data-centers.py <scratch folder>
 
 Reads the North Dakota Data Centers project in Drive without touching it and writes vectors.pmtiles into
-maps/nd-data-centers/: the data centers with what a reader sees on clicking one, the transmission lines, rivers
-and lakes, highways, reservations, the state outline, counties (with their data center actions) and towns.
+maps/nd-data-centers/: the data centers with what a reader sees on clicking one, the transmission lines,
+highways, reservations, the state outline, counties (with their data center actions) and towns.
 """
 import os
 import sys
@@ -26,8 +26,6 @@ gpkg = os.path.join(SRC, "North Dakota Data Centers.gpkg")
 maptiles.vectors({
     "sites": (gpkg, "SELECT name, label, operator, workload, status, status_text, expanding, mw_text, years, place, note, source_url, geom FROM data_centers"),
     "transmission": (gpkg, 'SELECT name, kv, "class" AS cls, geom FROM transmission'),
-    "rivers": (gpkg, "SELECT name, geom FROM rivers"),
-    "lakes": (gpkg, "SELECT name, geom FROM lakes"),
     "highways": (gpkg, "SELECT name, kind, geom FROM highways"),
     "reservations": (gpkg, "SELECT name, geom FROM reservations"),
     "counties": (gpkg, "SELECT name, moratorium, geom FROM counties"),
