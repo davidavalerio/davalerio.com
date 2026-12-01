@@ -1,8 +1,8 @@
 // The workbench: a private page for tuning the site's maps live and saving what works back
 // where each piece is made. Run on the mini from the repo root:
 //   node _writing/workbench/workbench.mjs
-// It listens on 127.0.0.1:8795 and, for as long as it runs, Tailscale publishes it to David's own
-// devices at https://<the mini's tailnet name>:8796/ (the tailnet's rules keep shared users to port 443).
+// It listens on 127.0.0.1:8797 and, for as long as it runs, Tailscale publishes it to David's own
+// devices at https://<the mini's tailnet name>:8445/ (the tailnet's rules keep shared users to port 443).
 //
 // Every map definition in _writing/maps/ is a piece. Each has its page's text (the title, the note and the
 // credits), edited in place on the page as the workbench shows it and saved into the definition, after which
@@ -36,7 +36,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { sendFile, ROOT } from '../serve.mjs';
 
-const PORT = +(process.env.WORKBENCH_PORT || 8795), PUBLIC_PORT = 8796;
+const PORT = +(process.env.WORKBENCH_PORT || 8797), PUBLIC_PORT = 8445;
 const HERE = join(ROOT, '_writing', 'workbench');
 const MAPS = join(ROOT, '_writing', 'maps');
 const CSS = join(ROOT, 'maps', 'map.css');
