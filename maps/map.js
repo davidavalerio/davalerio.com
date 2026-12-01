@@ -41,10 +41,10 @@ function style(name, def, css) {
     return { version: 8, sources, layers };
 }
 
-// Views are framed for a 1200 × 800 map; a smaller map zooms out to keep
-// roughly the same area of ground in view, by at most 0.8 zoom levels.
+// Views are framed for a 1200 × 800 map; a narrower or shorter map zooms out to keep
+// the framed ground in view across both its width and height, by at most 0.8 zoom levels.
 export function camera(v, el) {
-    const fit = el ? Math.log2(Math.sqrt((el.clientWidth * el.clientHeight) / (1200 * 800))) : 0;
+    const fit = el ? Math.log2(Math.min(el.clientWidth / 1200, el.clientHeight / 800)) : 0;
     return { center: v.center, zoom: v.zoom + Math.max(-0.8, Math.min(0, fit)), pitch: v.pitch || 0, bearing: v.bearing || 0 };
 }
 

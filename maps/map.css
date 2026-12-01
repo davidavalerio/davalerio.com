@@ -599,8 +599,13 @@ div.map-credits li + li {
 /* Still mode: the page reduced to one view, for capturing images */
 
 html.still-mode body > :not(.map-full),
-html.still-mode main > :not(.map-full) {
+html.still-mode main > :not(.map-full, .map-keyed),
+html.still-mode .map-keyed > :not(.map-full) {
     display: none;
+}
+
+html.still-mode .map-keyed {
+    display: block;
 }
 
 html.still-mode body.wide main {
@@ -726,7 +731,23 @@ html.still-mode .map-full.live {
     accent-color: var(--accent);
 }
 
-/* The key beneath a map page's map */
+/* The key beside a map page's map, at its right; beneath it on a narrow screen and on paper */
+
+@media screen and (min-width: 72rem) {
+    .map-keyed {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 18rem;
+        column-gap: 1.75rem;
+        align-items: start;
+    }
+
+    .map-keyed .map-legend {
+        margin-top: 0;
+        columns: auto;
+        max-height: min(80svh, 56rem);   /* the map's height: a long key scrolls beside it */
+        overflow-y: auto;
+    }
+}
 
 .map-legend {
     margin-top: 1.4rem;

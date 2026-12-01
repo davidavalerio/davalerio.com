@@ -5,8 +5,11 @@ date: '2026-11-17'
 page: true
 note: Surface geology of North Dakota, after Lee Clayton's 1:500,000 Geologic Map of North Dakota (1980), over shaded relief.
 start: state
-credits: 'Geology: North Dakota Geological Survey, Surface Geology after Clayton (1980), ND GIS Hub. Elevation: USGS 3D Elevation Program. Boundaries
-  and towns: U.S. Census Bureau TIGER. Unit colors and legend wording condensed from the survey''s descriptions.'
+credits: |-
+  - Geology: North Dakota Geological Survey, Surface Geology after Clayton (1980), ND GIS Hub.
+  - Elevation: USGS 3D Elevation Program.
+  - Boundaries and towns: U.S. Census Bureau TIGER.
+  - Unit colors and legend wording condensed from the survey's descriptions.
 bounds: [-108.0, 42.0, -92.6, 53.0]
 exaggeration: 2
 sources:
