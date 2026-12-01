@@ -16,7 +16,6 @@
     --map-site-pale: #DCD3EA;
     --map-site-faint: #A397C0;
     --map-site-ended: #A65A3A;    /* closed and cancelled */
-    --map-transmission: #7E8489;
     --map-road: #C4BEB3;
     --map-moratorium: #EAE2D6;
     --map-wide: min(82rem, calc(100vw - 3rem));
