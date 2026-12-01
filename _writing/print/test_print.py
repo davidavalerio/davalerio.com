@@ -249,7 +249,7 @@ def following(proj):
                 pm.color('water', 'Water', 'Water', W.paint('lakes')), pm.color('town', 'Town', 'Towns', W.paint('towns', 'big')),
                 pm.color('small', 'Small Town', 'Towns', W.paint('towns')), pm.legend(value=W.legend), pm.number('w', 'Weight', 'Lines', 1, 0, 2, 0.1)]
         m = pm.Map(proj, decl, [], web='fake')
-        assert m['title'] == 'Web Title' and m['credits'] == 'Data one.  ·  Two.\ntail', (m['title'], m['credits'])
+        assert m['title'] == 'Web Title' and m['credits'] == '• Data one.\n• Two.\ntail', (m['title'], m['credits'])
         assert (m['water'], m['town'], m['small']) == ('#6F8FA6', '#112233', '#445566')
         assert [it['color'] for it in m['legend'][0]['items']] == ['water', 'town']       # follows print's colours
         assert [s['key'] for s in m.settings if s['key'].startswith('layer.')] == ['layer.lakes', 'layer.rivers', 'layer.towns']

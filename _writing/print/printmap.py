@@ -119,10 +119,13 @@ def load_web(name):
 
 
 def _plain(md):
-    """Markdown credits as plain text: links as their words, emphasis dropped, each paragraph a credit."""
+    """Markdown credits as plain text: links as their words, emphasis dropped, each paragraph or list item a credit,
+    set on a line of its own behind a bullet (a lone credit takes none)."""
     md = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', str(md or ''))
     md = re.sub(r'[*_`]', '', md)
-    return '  ·  '.join(' '.join(p.split()) for p in re.split(r'\n\s*\n', md) if p.strip())
+    items = [i for p in re.split(r'\n\s*\n', md) for i in re.split(r'\n(?=- )', p.strip())]
+    items = [' '.join(i.removeprefix('- ').split()) for i in items if i.strip()]
+    return '\n'.join(('• ' if len(items) > 1 else '') + i for i in items)
 
 
 def _paint_ref(w, layer, key, prop):

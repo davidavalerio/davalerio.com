@@ -417,8 +417,14 @@ def map_page(name, m):
         out += '            <div class="subtitle">{}</div>\n'.format(md(m["note"]))
     out += '        </header>\n'
     if interactive:
+        # The map and its key side by side (maps/map.css stacks them on a narrow screen).
+        keyed = bool(m.get("legend"))
+        out += '        <div class="map-keyed">\n' if keyed else ''
         out += '        <div class="map-full" data-map="{}" data-view="{}">{}</div>\n'.format(
             name, m["start"], still(name, m, m["start"], strict=False).replace(' style="margin: 1.6em 0;"', ""))
+        if keyed:
+            # the key can scroll beside the map, so it takes a tab stop
+            out += legend(m["legend"]).replace('<div class="map-legend">', '<div class="map-legend" tabindex="0" aria-label="Key">', 1) + '        </div>\n'
     else:
         # A model (a turnable stack drawn by maps/model.js) takes the image's place once it draws.
         figure = '<figure class="showpiece"><a href="{0}"><img src="{0}" alt="{1}"></a></figure>'.format(
@@ -426,7 +432,7 @@ def map_page(name, m):
         if m.get("model"):
             figure = '<div class="model-view" data-model="/maps/{}/{}/">{}</div>'.format(name, m["model"], figure)
         out += '        {}\n'.format(figure)
-    if m.get("legend"):
+    if m.get("legend") and not interactive:
         out += legend(m["legend"])
     if m.get("credits"):
         out += '        <div class="map-credits">{}</div>\n'.format(md(m["credits"]))
