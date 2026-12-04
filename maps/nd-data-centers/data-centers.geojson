@@ -1,0 +1,1049 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.67909,
+     47.02959
+    ]
+   },
+   "properties": {
+    "id": "1",
+    "name": "Applied Digital Jamestown",
+    "aliases": "Applied Blockchain Jamestown; JMS",
+    "operator": "Applied Digital",
+    "tenant": "",
+    "workload": "Crypto mining",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026-10-07",
+    "mw_energized": "106",
+    "mw_energized_measure": "facility",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "2026-10-07",
+    "opened": "2022",
+    "closed": "",
+    "address": "2671 Highway 20 SE",
+    "town": "Jamestown",
+    "county": "Stutsman",
+    "precision": "parcel",
+    "utility": "Otter Tail Power",
+    "notes": "Hosting facility at full capacity; a small HPC building beside it.",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1144879/000114487926000057/apldq127earningsrelease.htm",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.574269,
+     46.014383
+    ]
+   },
+   "properties": {
+    "id": "2",
+    "name": "Polaris Forge 1, Ellendale",
+    "aliases": "Applied Digital Ellendale; ELN",
+    "operator": "Applied Digital",
+    "tenant": "CoreWeave (AI buildings)",
+    "workload": "Crypto mining and AI",
+    "status": "operating",
+    "expanding": "yes",
+    "status_date": "2026-11-24",
+    "mw_energized": "250",
+    "mw_energized_measure": "critical IT, AI",
+    "mw_announced": "400",
+    "mw_announced_measure": "critical IT, AI",
+    "mw_date": "2026-11-24",
+    "opened": "2023",
+    "closed": "",
+    "address": "9663 87th Ave SE",
+    "town": "Ellendale",
+    "county": "Dickey",
+    "precision": "parcel",
+    "utility": "Montana-Dakota Utilities",
+    "notes": "Also a 180 MW crypto hosting facility on the campus, at full capacity; a third 150 MW AI building is under construction.",
+    "source_url": "https://ir.applieddigital.com/news-events/press-releases/detail/166/applied-digital-achieves-initial-25-mw-ready-for-service-in",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.87394,
+     46.97417
+    ]
+   },
+   "properties": {
+    "id": "3",
+    "name": "Polaris Forge 2, Harwood",
+    "aliases": "Applied Digital Harwood; APLD FAR-01",
+    "operator": "Applied Digital",
+    "tenant": "Oracle (named in a March 2026 filing)",
+    "workload": "AI",
+    "status": "construction",
+    "expanding": "",
+    "status_date": "2026-11-24",
+    "mw_energized": "25",
+    "mw_energized_measure": "ready for service",
+    "mw_announced": "200",
+    "mw_announced_measure": "critical IT, leased",
+    "mw_date": "2026-11-24",
+    "opened": "",
+    "closed": "",
+    "address": "6805 County Road 81 N",
+    "town": "Harwood",
+    "county": "Cass",
+    "precision": "parcel",
+    "utility": "Cass County Electric Cooperative and Minnkota Power",
+    "notes": "First 25 MW hall ready for service on 2026-11-24; the rest of the first 150 MW building under construction. Minnkota's 1.7-mile Agassiz 345 kV line to the site was permitted in April 2026.",
+    "source_url": "https://www.globenewswire.com/news-release/2026/11/24/3409209/0/en/applied-digital-achieves-initial-25-mw-ready-for-service-in-harwood-north-dakota-for-hyperscaler-completes-base-build-commissioning-of-first-75-mw.html",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.39513,
+     47.10405
+    ]
+   },
+   "properties": {
+    "id": "4",
+    "name": "Polaris Forge 3, Oliver County",
+    "aliases": "APLD BIS-01",
+    "operator": "Applied Digital",
+    "tenant": "Unnamed hyperscaler",
+    "workload": "AI",
+    "status": "construction",
+    "expanding": "",
+    "status_date": "2026-10-07",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "300",
+    "mw_announced_measure": "critical IT, leased",
+    "mw_date": "2026-10-07",
+    "opened": "",
+    "closed": "",
+    "address": "Section 24, T142N R85W",
+    "town": "Center",
+    "county": "Oliver",
+    "precision": "section",
+    "utility": "Montana-Dakota Utilities (430 MW service agreement, approval pending)",
+    "notes": "County building permit approved 2026-07-07; initial operation expected in 2027.",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -103.77278,
+     48.14639
+    ]
+   },
+   "properties": {
+    "id": "5",
+    "name": "Atlas Power",
+    "aliases": "Atlas Power Data Center",
+    "operator": "Atlas Power; built by FX Solutions",
+    "tenant": "",
+    "workload": "Crypto mining",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026-03-13",
+    "mw_energized": "240",
+    "mw_energized_measure": "in service",
+    "mw_announced": "700",
+    "mw_announced_measure": "three phases",
+    "mw_date": "2025",
+    "opened": "2023",
+    "closed": "",
+    "address": "Judson Township",
+    "town": "Williston",
+    "county": "Williams",
+    "precision": "parcel",
+    "utility": "Mountrail-Williams Electric Cooperative",
+    "notes": "The county ordered power to its second phase cut in 2023; neighbors' noise claims were settled in 2025 and 2026.",
+    "source_url": "https://www.ndic.nd.gov/sites/www/files/documents/Transmission-Authority/Publications/Transmission%20Capacity%20Study/2025-Final-Report-Future-Proofing-NDs-Electrical-.pdf",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -103.63409,
+     48.23224
+    ]
+   },
+   "properties": {
+    "id": "6",
+    "name": "Project Fighting Pike",
+    "aliases": "Fighting Pike Data Center",
+    "operator": "Critical Data House",
+    "tenant": "",
+    "workload": "AI and cloud",
+    "status": "approved",
+    "expanding": "",
+    "status_date": "2026-09-17",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "455",
+    "mw_announced_measure": "seven buildings",
+    "mw_date": "2026-09-17",
+    "opened": "",
+    "closed": "",
+    "address": "Northstar Center, Section 23, T155N R101W",
+    "town": "Williston",
+    "county": "Williams",
+    "precision": "parcel",
+    "utility": "Mountrail-Williams Electric Cooperative",
+    "notes": "Approved by the city in March 2025; the developer expects operation in late 2028 or early 2029 once title to the land clears.",
+    "source_url": "https://www.willistonherald.com/business/critical-data-house-provides-update-on-project-fighting-pike-progress",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -103.4511,
+     48.3786
+    ]
+   },
+   "properties": {
+    "id": "7",
+    "name": "Williams County Data Campus",
+    "aliases": "Western Dakota Infrastructure; WDI",
+    "operator": "Western Dakota Infrastructure",
+    "tenant": "",
+    "workload": "AI and cloud",
+    "status": "proposed",
+    "expanding": "",
+    "status_date": "2026-11-20",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "250",
+    "mw_announced_measure": "data center",
+    "mw_date": "2026-11-20",
+    "opened": "",
+    "closed": "",
+    "address": "Sections 34 and 35, Dublin Township, T157N R99W",
+    "town": "Williston",
+    "county": "Williams",
+    "precision": "section",
+    "utility": "None: about 300 MW of on-site gas engines",
+    "notes": "County planning recommended approval 2026-11-19; the county commission vote on 2026-12-01 had no reported result.",
+    "source_url": "https://keyzradio.com/williams-county-data-center-vote/",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -102.90468,
+     48.27691
+    ]
+   },
+   "properties": {
+    "id": "8",
+    "name": "Project Trinity",
+    "aliases": "Teton Digital",
+    "operator": "Teton Digital",
+    "tenant": "",
+    "workload": "Colocation",
+    "status": "approved",
+    "expanding": "",
+    "status_date": "2026-12-01",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "100",
+    "mw_announced_measure": "two phases",
+    "mw_date": "2026-12-01",
+    "opened": "",
+    "closed": "",
+    "address": "Section 4, Dry Fork Township, T155N R95W",
+    "town": "Tioga",
+    "county": "Williams",
+    "precision": "section",
+    "utility": "Basin Electric, with backup generation",
+    "notes": "The developer reports the 70 MW second phase permitted and the 30 MW first phase in final permitting; the Williston Herald reported in September 2026 that no complete application had been filed.",
+    "source_url": "https://www.tetondigital.io/projects",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -102.90468,
+     48.2834
+    ]
+   },
+   "properties": {
+    "id": "9",
+    "name": "Enerfore Digital Valley",
+    "aliases": "Pleasant Valley Data Center",
+    "operator": "Enerfore Digital Valley LLC",
+    "tenant": "",
+    "workload": "Crypto mining",
+    "status": "cancelled",
+    "expanding": "",
+    "status_date": "2026-09-01",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "30",
+    "mw_announced_measure": "interruptible service",
+    "mw_date": "2025-02-04",
+    "opened": "",
+    "closed": "",
+    "address": "Section 4, Dry Fork Township, T155N R95W",
+    "town": "Tioga",
+    "county": "Williams",
+    "precision": "section",
+    "utility": "Mountrail-Williams Electric Cooperative",
+    "notes": "County permit approved 2025-02-04; it expired on 2026-08-04 for inactivity.",
+    "source_url": "https://www.willistonherald.com/news/north-dakota/tioga-community-center-to-host-data-center-open-house",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -103.86848,
+     48.08936
+    ]
+   },
+   "properties": {
+    "id": "10",
+    "name": "Crypto LLC Mine",
+    "aliases": "GoGo Technologies",
+    "operator": "Crypto LLC (GoGo Technologies)",
+    "tenant": "",
+    "workload": "Crypto mining",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026-01-13",
+    "mw_energized": "8",
+    "mw_energized_measure": "facility",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "2026-01-13",
+    "opened": "2026",
+    "closed": "",
+    "address": "East half of Section 12, Hardscrabble Township, T153N R103W",
+    "town": "Trenton",
+    "county": "Williams",
+    "precision": "section",
+    "utility": "Mountrail-Williams Electric Cooperative",
+    "notes": "Placed at GoGo Technologies' permitted parcel; Crypto LLC disclosed only the state, so the match is inferred from shared principals, eight containers and 8 MW.",
+    "source_url": "https://www.datacenterdynamics.com/en/news/crypto-llc-launches-8mw-bitcoin-mine-in-north-dakota/",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.11069,
+     47.9111
+    ]
+   },
+   "properties": {
+    "id": "11",
+    "name": "Core Scientific Grand Forks",
+    "aliases": "",
+    "operator": "Core Scientific",
+    "tenant": "",
+    "workload": "Crypto mining",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026-11-05",
+    "mw_energized": "100",
+    "mw_energized_measure": "utility service",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "2026",
+    "opened": "2021",
+    "closed": "",
+    "address": "5601 11th Ave S",
+    "town": "Grand Forks",
+    "county": "Grand Forks",
+    "precision": "parcel",
+    "utility": "Nodak Electric and Minnkota Power",
+    "notes": "",
+    "source_url": "https://corescientific.com/high-density-data-centers/grand-forks-nd/",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.15344,
+     47.37954
+    ]
+   },
+   "properties": {
+    "id": "12",
+    "name": "Coal Creek Station Campus",
+    "aliases": "Rainbow Energy Park; Adakon",
+    "operator": "Rainbow Energy Center; Adakon Energy Solutions",
+    "tenant": "",
+    "workload": "Crypto mining",
+    "status": "operating",
+    "expanding": "yes",
+    "status_date": "2026-04-15",
+    "mw_energized": "229",
+    "mw_energized_measure": "interruptible load",
+    "mw_announced": "415",
+    "mw_announced_measure": "more in two proposed expansions",
+    "mw_date": "2026-04-15",
+    "opened": "by 2023",
+    "closed": "",
+    "address": "2875 3rd St SW",
+    "town": "Underwood",
+    "county": "McLean",
+    "precision": "parcel",
+    "utility": "Behind the meter at Coal Creek Station",
+    "notes": "225 MW of third-party mining and 4 MW of Rainbow's own, at the power station; 800 acres rezoned for expansion in 2025.",
+    "source_url": "https://ndlegis.gov/sites/default/files/pdf/committees/69-2025/27.5070.02000presentation0910.pdf",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.36315,
+     48.59112
+    ]
+   },
+   "properties": {
+    "id": "13",
+    "name": "Nekoma Pyramid",
+    "aliases": "Bitzero Nekoma; Stanley R. Mickelsen Safeguard Complex",
+    "operator": "Bitzero Holdings",
+    "tenant": "",
+    "workload": "Computing, proposed",
+    "status": "proposed",
+    "expanding": "",
+    "status_date": "2026-05-27",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "300",
+    "mw_announced_measure": "site potential",
+    "mw_date": "2026-05-27",
+    "opened": "",
+    "closed": "",
+    "address": "Mickelsen Safeguard Complex",
+    "town": "Nekoma",
+    "county": "Cavalier",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "The former missile-defense radar (1975), bought in 2022; the owner's May 2026 filing calls its on-site data center nonoperational, with 2.5 MW available and unused.",
+    "source_url": "https://ceo.ca/api/sedar-document/BITZU-2026-05-27-interim-mda-english-1d8d.pdf",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.50175,
+     48.31548
+    ]
+   },
+   "properties": {
+    "id": "14",
+    "name": "JDE Holdings Towner",
+    "aliases": "",
+    "operator": "JDE Holdings",
+    "tenant": "",
+    "workload": "Unstated",
+    "status": "unconfirmed",
+    "expanding": "",
+    "status_date": "2025-10-04",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "5",
+    "mw_announced_measure": "cooperative cap",
+    "mw_date": "2024-09-03",
+    "opened": "",
+    "closed": "",
+    "address": "SE quarter, Section 24, T156N R77W",
+    "town": "Towner",
+    "county": "McHenry",
+    "precision": "section",
+    "utility": "Verendrye Electric Cooperative",
+    "notes": "County permit approved 2024; reported under construction in October 2025, with nothing dated since.",
+    "source_url": "https://www.mchenrycountynd.gov/image/cache/24sep3.pdf",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.7339,
+     46.80002
+    ]
+   },
+   "properties": {
+    "id": "15",
+    "name": "Aurum Proposal, Bismarck",
+    "aliases": "Buckstop Junction; Missouri Valley Complex",
+    "operator": "Aurum Capital Ventures",
+    "tenant": "",
+    "workload": "Unstated",
+    "status": "unconfirmed",
+    "expanding": "",
+    "status_date": "2025-06-23",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "",
+    "closed": "",
+    "address": "Missouri Valley Complex, 3805 E Bismarck Expressway",
+    "town": "Bismarck",
+    "county": "Burleigh",
+    "precision": "site",
+    "utility": "",
+    "notes": "Asked in June 2025 to buy about 300 acres of county land here; no purchase, permit or withdrawal found since.",
+    "source_url": "https://www.kfyrtv.com/2025/06/23/out-of-town-company-looks-into-buying-land-near-buckstop-junction-data-center/",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.6221,
+     46.29695
+    ]
+   },
+   "properties": {
+    "id": "16",
+    "name": "Outlaw Ventures, Wahpeton",
+    "aliases": "",
+    "operator": "Outlaw Ventures",
+    "tenant": "",
+    "workload": "Unstated",
+    "status": "proposed",
+    "expanding": "",
+    "status_date": "2026-11-27",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "",
+    "closed": "",
+    "address": "County Road 87 W and 15th Street N",
+    "town": "Wahpeton",
+    "county": "Richland",
+    "precision": "site",
+    "utility": "",
+    "notes": "A letter of intent for 15.93 acres of city land went to the city council on 2026-12-07.",
+    "source_url": "https://www.valleynewslive.com/2026/11/28/wahpeton-committee-recommends-negotiating-with-data-center-developer-over-city-land/",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.84425,
+     46.8151
+    ]
+   },
+   "properties": {
+    "id": "17",
+    "name": "DCN Great Plains, Fargo",
+    "aliases": "",
+    "operator": "Dakota Carrier Network",
+    "tenant": "",
+    "workload": "Colocation",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026-12-01",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "by 2010",
+    "closed": "",
+    "address": "3901 Great Plains Dr S",
+    "town": "Fargo",
+    "county": "Cass",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "",
+    "source_url": "https://dakotacarrier.com/services/all-services/",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.7804,
+     46.85098
+    ]
+   },
+   "properties": {
+    "id": "18",
+    "name": "DCN Coleman, Bismarck",
+    "aliases": "",
+    "operator": "Dakota Carrier Network",
+    "tenant": "",
+    "workload": "Colocation",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026-12-01",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "2012",
+    "closed": "",
+    "address": "4202 Coleman St",
+    "town": "Bismarck",
+    "county": "Burleigh",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "Becoming the state's disaster-recovery site by mid-2027.",
+    "source_url": "https://dakotacarrier.com/services/all-services/",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.767645,
+     46.82964
+    ]
+   },
+   "properties": {
+    "id": "19",
+    "name": "Capitol Way Colocation, Bismarck",
+    "aliases": "",
+    "operator": "Listed by Dakota Carrier Network",
+    "tenant": "",
+    "workload": "Colocation",
+    "status": "unconfirmed",
+    "expanding": "",
+    "status_date": "2010-03",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "by 2010",
+    "closed": "",
+    "address": "1615 Capitol Way",
+    "town": "Bismarck",
+    "county": "Burleigh",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "Listed as existing colocation in a 2010 federal application; current status not found.",
+    "source_url": "https://www2.ntia.gov/sites/default/files/grantees/dakotacarriernetwork_infrastructure_application_attachments_part1.pdf",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.865917,
+     46.836551
+    ]
+   },
+   "properties": {
+    "id": "20",
+    "name": "Midco Fargo",
+    "aliases": "",
+    "operator": "Midco",
+    "tenant": "",
+    "workload": "Colocation",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "2018",
+    "closed": "",
+    "address": "4624 28th Ave S",
+    "town": "Fargo",
+    "county": "Cass",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "",
+    "source_url": "https://business.midco.com/services/data-centers/fargo-data-center",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.07497,
+     47.8894
+    ]
+   },
+   "properties": {
+    "id": "21",
+    "name": "Midco Grand Forks",
+    "aliases": "",
+    "operator": "Midco",
+    "tenant": "",
+    "workload": "Colocation",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "2018",
+    "closed": "",
+    "address": "3251 32nd Ave S",
+    "town": "Grand Forks",
+    "county": "Grand Forks",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "",
+    "source_url": "https://www.lightwaveonline.com/broadband/article/55027206/midco-opens-combined-headend-data-center",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.82122,
+     46.83059
+    ]
+   },
+   "properties": {
+    "id": "22",
+    "name": "Cogent Fargo Edge",
+    "aliases": "",
+    "operator": "Cogent Communications",
+    "tenant": "",
+    "workload": "Colocation",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026",
+    "mw_energized": "0.67",
+    "mw_energized_measure": "facility power",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "",
+    "closed": "",
+    "address": "2505 33rd Ave S",
+    "town": "Fargo",
+    "county": "Cass",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "",
+    "source_url": "https://cogentco.it/files/docs/network/colocation/EDC_Brochures/Fargo_Edge_Data_Center_Brochure.pdf",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.76939,
+     46.8038
+    ]
+   },
+   "properties": {
+    "id": "23",
+    "name": "Cogent Bismarck Edge",
+    "aliases": "",
+    "operator": "Cogent Communications",
+    "tenant": "",
+    "workload": "Colocation",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026",
+    "mw_energized": "0.67",
+    "mw_energized_measure": "facility power",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "",
+    "closed": "",
+    "address": "215 S 15th St",
+    "town": "Bismarck",
+    "county": "Burleigh",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "",
+    "source_url": "https://cogentco.it/files/docs/network/colocation/EDC_Brochures/Bismarck_Edge_Data_Center_Brochure.pdf",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.832308,
+     46.864784
+    ]
+   },
+   "properties": {
+    "id": "24",
+    "name": "702 Communications, Fargo",
+    "aliases": "",
+    "operator": "702 Communications",
+    "tenant": "",
+    "workload": "Colocation",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026-12-01",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "",
+    "closed": "",
+    "address": "2911 Fiechtner Dr S",
+    "town": "Fargo",
+    "county": "Cass",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "",
+    "source_url": "https://702com.net/it-services/",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.85129,
+     46.83025
+    ]
+   },
+   "properties": {
+    "id": "25",
+    "name": "Fidium Colocation, Fargo",
+    "aliases": "IdeaOne; Enventis; Consolidated Communications",
+    "operator": "Consolidated Communications (Fidium)",
+    "tenant": "",
+    "workload": "Colocation",
+    "status": "unconfirmed",
+    "expanding": "",
+    "status_date": "2022",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "by 2012",
+    "closed": "",
+    "address": "3312 42nd St S",
+    "town": "Fargo",
+    "county": "Cass",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "IdeaOne's colocation floor, documented to 2022; listed in directories, but current operation not confirmed by the operator.",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/766561/000076656113000015/form10k.htm",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.08411,
+     47.92045
+    ]
+   },
+   "properties": {
+    "id": "26",
+    "name": "North Dakota University System Data Center",
+    "aliases": "",
+    "operator": "NDUS Core Technology Services",
+    "tenant": "",
+    "workload": "Academic",
+    "status": "operating",
+    "expanding": "",
+    "status_date": "2026",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "2014",
+    "closed": "",
+    "address": "UND Facilities Building, 3791 Campus Rd",
+    "town": "Grand Forks",
+    "county": "Grand Forks",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "",
+    "source_url": "https://campus.und.edu/facilities-management/_files/docs/und-master-plan-4-15-16-rs.pdf",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.80654,
+     46.90225
+    ]
+   },
+   "properties": {
+    "id": "27",
+    "name": "NDSU CCAST",
+    "aliases": "Center for Computationally Assisted Science and Technology",
+    "operator": "North Dakota State University",
+    "tenant": "",
+    "workload": "Academic",
+    "status": "operating",
+    "expanding": "yes",
+    "status_date": "2026",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "by 2016",
+    "closed": "",
+    "address": "Research 2, 1805 NDSU Research Park Dr N",
+    "town": "Fargo",
+    "county": "Cass",
+    "precision": "parcel",
+    "utility": "",
+    "notes": "Adding the Bison AI supercomputer, funded by the National Science Foundation in 2025.",
+    "source_url": "https://www.ndsu.edu/ccast",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.3577,
+     48.4156
+    ]
+   },
+   "properties": {
+    "id": "28",
+    "name": "Minot SAGE Direction Center",
+    "aliases": "",
+    "operator": "U.S. Air Force",
+    "tenant": "",
+    "workload": "Government",
+    "status": "closed",
+    "expanding": "",
+    "status_date": "1963",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "about 1960",
+    "closed": "1963",
+    "address": "Minot Air Force Base",
+    "town": "Minot",
+    "county": "Ward",
+    "precision": "site",
+    "utility": "",
+    "notes": "Air-defense computing center with two IBM computers, closed with the Minot sector in 1963.",
+    "source_url": "https://www.ndstudies.gov/gr8/content/unit-iv-modern-north-dakota-1921-present/lesson-1-changing-landscapes/topic-4-missile-defense-system/section-2-air-force-bases",
+    "sources": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.4011,
+     47.9547
+    ]
+   },
+   "properties": {
+    "id": "29",
+    "name": "Grand Forks SAGE Direction Center",
+    "aliases": "",
+    "operator": "U.S. Air Force",
+    "tenant": "",
+    "workload": "Government",
+    "status": "closed",
+    "expanding": "",
+    "status_date": "1963",
+    "mw_energized": "",
+    "mw_energized_measure": "",
+    "mw_announced": "",
+    "mw_announced_measure": "",
+    "mw_date": "",
+    "opened": "1959",
+    "closed": "1963",
+    "address": "Grand Forks Air Force Base",
+    "town": "Emerado",
+    "county": "Grand Forks",
+    "precision": "site",
+    "utility": "",
+    "notes": "Air-defense computing center, operational by the end of 1959 and closed with its sector in 1963.",
+    "source_url": "https://www.northcom.mil/Portals/28/Documents/Supporting%20documents/%28U%29%201959%20NORAD%20CONAD%20History%20Jul-Dec.pdf",
+    "sources": ""
+   }
+  }
+ ]
+}

@@ -11,16 +11,16 @@
 // saved into the definition. Beyond the text:
 //   interactive maps (a definition with views): exaggeration when it has terrain, the palette colours its
 //     layers use (maps/map.css), and its named views; saved into the definition and map.css.
-//   models (a definition with `model` and `build`): the settings their Drive build declares in
-//     <build>/Scripts/settings.json, shown from the build's own web copy (<build>/Web/); saved into that file.
+//   models (a definition with `model` and `build`): the settings their build declares in the map's folder
+//     (_writing/maps/<name>/settings.json), shown from the build's own web copy in Drive (<build>/Web/); saved into that file.
 //   print pages (any other definition): their image, with nothing more to tune.
-// Beside the definitions, every print map in the Drive GIS folder (a project with Scripts/map.py and
-// Scripts/settings.json) is a piece of its own. A print map that names its web map (WEB = '<name>' in its map.py)
+// Beside the definitions, every print map (a map folder in _writing/maps/ with a map.py and a settings.json, its data
+// in the Drive project its map.py names as PROJECT) is a piece of its own. A print map that names its web map (WEB = '<name>' in its map.py)
 // is that map's print form: it is listed under the web map rather than on its own, its title, credits, legend and
 // colours follow the web map until print changes them (settings.json holds only what print has changed), and a save
 // of the web map rebuilds its PDF, as a save of the palette rebuilds every print map that follows a web map. Opening one starts a Python session for it (the print engine,
 // _writing/print/session.py), kept running and spoken to over its pipes, one JSON message a line; the page it
-// builds is shown in a frame, tuned live, and saved into the project's settings.json, after which its PDF is
+// builds is shown in a frame, tuned live, and saved into the map folder's settings.json, after which its PDF is
 // rebuilt in the background and moved into the project when its checks pass.
 // A new kind of piece declares its settings the same way: a list of {key, label, group, type, value}, where
 // type is number (with min, max, step), color, view, or text (a print map adds toggle, choice and labels). The
@@ -64,30 +64,25 @@ const DECLARED_TITLE = /\btext\(\s*(['"])(?:[\w.]*\.)?title\1\s*,\s*(['"]).*?\2\
 
 // The web map a map.py follows, when it names one that is there
 const DECLARED_WEB = /^WEB\s*=\s*(['"])([\w-]+)\1/m;
-// The print maps: every project in the GIS folder with a map.py and a settings.json in its Scripts folder
+// The print maps: every map folder with a map.py and a settings.json, listed under the Drive project its map.py names
+const DECLARED_PROJECT = /^PROJECT\s*=\s*(['"])(.+?)\1/m;
 function printPieces() {
-    let folders;
-    try {
-        folders = readdirSync(config.gis, { withFileTypes: true });
-    } catch {
-        return [];   // the GIS folder is away (Drive not mounted): the web maps still list
-    }
-    return folders.filter(d => d.isDirectory()
-        && existsSync(join(config.gis, d.name, 'Scripts', 'map.py')) && existsSync(join(config.gis, d.name, 'Scripts', 'settings.json')))
+    return readdirSync(MAPS, { withFileTypes: true }).filter(d => d.isDirectory()
+        && existsSync(join(MAPS, d.name, 'map.py')) && existsSync(join(MAPS, d.name, 'settings.json')))
         .map(d => {
+            const scripts = join(MAPS, d.name);
+            const py = readFileSync(join(scripts, 'map.py'), 'utf8');
+            const folder = py.match(DECLARED_PROJECT)?.[2] || d.name;
             // listed by the map's title: the saved one, else its web map's, else the one its map.py declares
-            let title = d.name, web = null;
-            const scripts = join(config.gis, d.name, 'Scripts');
+            let title = folder, web = py.match(DECLARED_WEB)?.[2] || null;
+            if (web && !existsSync(join(MAPS, web + '.yaml'))) web = null;
             try {
-                const py = readFileSync(join(scripts, 'map.py'), 'utf8');
-                web = py.match(DECLARED_WEB)?.[2] || null;
-                if (web && !existsSync(join(MAPS, web + '.yaml'))) web = null;
                 title = printTitle(JSON.parse(readFileSync(join(scripts, 'settings.json'), 'utf8')).settings)
                     || (web && yamlScalar(readFileSync(join(MAPS, web + '.yaml'), 'utf8'), 'title'))
                     || py.match(DECLARED_TITLE)?.[5].replace(/\\(.)/g, '$1').trim()
                     || title;
-            } catch { /* a settings file that will not read still lists, under its folder's name */ }
-            return { name: 'print-' + d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), title, kind: 'print', folder: d.name, web, group: web ? null : 'Print Maps', date: firstDate(join(config.gis, d.name)) };
+            } catch { /* a settings file that will not read still lists, under its project's name */ }
+            return { name: 'print-' + folder.toLowerCase().replace(/[^a-z0-9]+/g, '-'), title, kind: 'print', folder, scripts, web, group: web ? null : 'Print Maps', date: firstDate(join(config.gis, folder)) };
         }).sort(byDate);
 }
 
@@ -217,7 +212,7 @@ function terrainSettings(name) {
     return { def, settings: list };
 }
 
-const settingsFile = p => join(config.gis, p.build, 'Scripts', 'settings.json');
+const settingsFile = p => join(MAPS, p.name, 'settings.json');
 
 function piece(name) {
     const p = pieces().find(x => x.name === name);
@@ -377,7 +372,7 @@ function session(p, cid) {
     // environment on first use, and brings it in line with the lockfile once each time the workbench starts)
     const python = join(PRINT, '.venv', 'bin', 'python');
     if (!synced) synced = spawnSync('uv', ['sync', '-q', '--project', PRINT], { cwd: ROOT }).status === 0;
-    const proc = spawn(python, [join(PRINT, 'session.py'), join(config.gis, p.folder), '/print-fonts/', '/print/' + p.name + '/files/' + cid + '/', cid],
+    const proc = spawn(python, [join(PRINT, 'session.py'), p.scripts, '/print-fonts/', '/print/' + p.name + '/files/' + cid + '/', cid],
         { cwd: ROOT, stdio: ['pipe', 'pipe', 'inherit'] });
     s = { proc, waiting: new Map(), next: 1, dead: false, opened: false, dir: null, settings: null, idle: null, heard: Date.now() };
     const live = [...sessions.values()].filter(x => !x.dead).sort((a, b) => a.heard - b.heard);
@@ -454,7 +449,7 @@ function role(p, cid) {
     if (!ed || Date.now() - ed.heard > QUIET || ed.tab === tab(cid)) editors.set(p.name, { tab: tab(cid), cid, heard: Date.now() });
     return editing(p, cid) ? 'editor' : 'viewer';
 }
-const stamp = p => createHash('sha1').update(readFileSync(join(config.gis, p.folder, 'Scripts', 'settings.json'))).digest('hex');
+const stamp = p => createHash('sha1').update(readFileSync(join(p.scripts, 'settings.json'))).digest('hex');
 async function openPrint(p, cid) {
     const mine = role(p, cid);
     const mark = stamp(p);       // the settings file as this opening read it; a save is refused if it has changed since
@@ -465,14 +460,14 @@ async function openPrint(p, cid) {
     return { ...p, title: printTitle(r.settings) || p.title, settings: r.settings, pages: r.pages, notes: r.notes, rev: r.rev, fallback: r.fallback, role: mine, stamp: mark, building: builds.get(p.name) || null };
 }
 const declared = new Map();   // piece name -> the settings its map.py declares, as last opened
-// Saving writes the editor's changed values into the project's settings.json (a setting the map has since
+// Saving writes the editor's changed values into the map folder's settings.json (a setting the map has since
 // declared joins the file with it), then rebuilds the PDF in the background. A setting that follows the web map
 // (it carries its web value as `web`) is written only while print holds it to another value; set back to the web
 // value, it leaves the file and follows the web map again. Nothing is merged: if the file is
 // not as this editor read it (another workbench, a hand edit), the save is refused and the editor offered a reload.
 const CONFLICT = Object.assign(new Error('the settings file has changed on disk since this map was opened here'), { conflict: true });
 function savePrint(p, values, mark) {
-    const file = join(config.gis, p.folder, 'Scripts', 'settings.json');
+    const file = join(p.scripts, 'settings.json');
     if (stamp(p) !== mark) throw CONFLICT;
     const doc = JSON.parse(readFileSync(file, 'utf8'));
     const decl = declared.get(p.name) || [];
@@ -507,7 +502,7 @@ const sameValue = (a, b) => typeof a === 'string' && typeof b === 'string' && a.
 // The build: in scratch, checked, and only then moved into the project; a failed build leaves the last PDF
 function buildPrint(p) {
     builds.get(p.name)?.proc?.kill();
-    const proc = spawn('uv', ['run', '-q', '--project', PRINT, 'python', join(PRINT, 'build.py'), join(config.gis, p.folder), '--move'], { cwd: ROOT });
+    const proc = spawn('uv', ['run', '-q', '--project', PRINT, 'python', join(PRINT, 'build.py'), p.scripts, '--move'], { cwd: ROOT });
     const b = { state: 'building', message: 'Building the PDF…', proc };
     let out = '';
     proc.stdout.on('data', d => (out += d));

@@ -70,25 +70,30 @@ def project(folder, cite=True):
     return folder
 
 
+def load(proj, **opts):
+    """The test map: its map.py in the project's Scripts folder here, its data in the project."""
+    return build.load(proj / 'Scripts', proj, **opts)
+
+
 def more(tmp, proj):
     """Smaller things that once went wrong."""
     import copy, session, text as T
     # a blank line in a label's text; the same layer labelled and drawn; credits that do not print their sources
     assert T.shape('', 'sans', 7) == ((), 0.0)
-    m = build.load(proj)
+    m = load(proj)
     f = m.pages[0].frames[0]
     f.data('rivers-again', 'test.gpkg', 'rivers'); f.line('rivers-drawn', 'test.gpkg', 'rivers')
     assert 'id="p1-main-rivers-drawn" class="line" d="M' in m.pages[0].html(tmp), 'a layer drawn after being only labelled lost its paths'
     bare = project(tmp / 'bare2', cite=False)
     try:
-        build.load(bare, saved=[{'key': 'credits', 'value': 'No sources named'}]).pages[0].html(tmp)
+        load(bare, saved=[{'key': 'credits', 'value': 'No sources named'}]).pages[0].html(tmp)
         raise AssertionError('a map with no citations built once its credits stopped printing them')
     except pm.BuildError:
         print('citations are checked whether or not the credits print them')
     # the maker's mark ends the credits' row, clear of the north arrow in the standard layout; the credits wrap short
     # of it; a credit that cannot wrap clear of it stops the build; a large title takes the display face
     import re
-    m = build.load(proj); page = m.pages[0]; html = page.html(tmp)
+    m = load(proj); page = m.pages[0]; html = page.html(tmp)
     left, width = (float(v) for v in re.search(r'id="p1-maker" class="maker" style="left:([\d.]+)pt;top:[\d.]+pt;width:([\d.]+)pt', html).groups())
     assert abs(left + width - page.L['maker_right'] * page.k) < 0.02 and '>D.A. Valerio <span' in html and '>del.</span>' in html, (left, width)
     cx = page.L['credits'][0]
@@ -96,12 +101,12 @@ def more(tmp, proj):
     assert 'clip-path="url(#p1-mark)"' in html and '<mask' not in html
     assert [T.title_style(v) for v in (18, 36, 56.7)] == ['serif-semibold', 'serif-display-48', 'serif-display-60']
     try:
-        build.load(proj, saved=[{'key': 'credits', 'value': 'Data' + 'x' * 140}]).pages[0].html(tmp)
+        load(proj, saved=[{'key': 'credits', 'value': 'Data' + 'x' * 140}]).pages[0].html(tmp)
         raise AssertionError('credits running into the maker\'s mark were let through')
     except pm.BuildError as e:
         assert 'maker' in str(e)
     assert T.css('serif-display-48').startswith("font-family:'Display Serif Opsz48','Source Serif 4'")
-    low = build.load(proj); p = low.pages[0]
+    low = load(proj); p = low.pages[0]
     p.place(credits=(p.L['credits'][0], p.H / p.k - 20, p.L['credits'][2]))      # a layout of its own, credits near the foot
     try:
         p.html(tmp)
@@ -110,13 +115,13 @@ def more(tmp, proj):
         assert 'foot' in str(e)
     print('the maker\'s mark ends the credits\' row; credits that cannot wrap clear of it stop the build')
     # the footer takes the height the credits need, and the frame what is left
-    short = build.load(proj); short.pages[0].html(tmp)
-    long = build.load(proj, saved=[{'key': 'credits', 'value': '\n'.join(['A line of credits'] * 7) + '\n{sources}'}]); long.pages[0].html(tmp)
+    short = load(proj); short.pages[0].html(tmp)
+    long = load(proj, saved=[{'key': 'credits', 'value': '\n'.join(['A line of credits'] * 7) + '\n{sources}'}]); long.pages[0].html(tmp)
     assert long.pages[0].frames[0].h < short.pages[0].frames[0].h - 30 and len(long.pages[0].credit_lines) == 8
     print(f'eight lines of credits: the frame gives way, {short.pages[0].frames[0].h:.0f} to {long.pages[0].frames[0].h:.0f} points tall')
     # the session: one label reset leaves the others of its name; a label group switched off does not orphan its pins;
     # reopening forgets what was read; panning does not pile up
-    s = session.Session(proj, '/f/', '/r/', 'test'); s.handle({'op': 'open'})
+    s = session.Session(proj / 'Scripts', '/f/', '/r/', 'test', project=proj); s.handle({'op': 'open'})
     ids = sorted(i for i in s.pages[1][2].frames[0].label_result.ids if 'crooked-river' in i)
     assert len(ids) >= 2
     for i in ids[:2]:
@@ -152,7 +157,7 @@ def main():
         proj = project(Path(tmp) / 'cited')
 
         # 1. every kind is placed; the engine itself asserts no two labels overlap
-        m = build.load(proj)
+        m = load(proj)
         html1 = m.pages[0].html(Path(tmp))
         res = m.pages[0].frames[0].label_result
         kinds = {l.kind for l in res.placed}
@@ -161,14 +166,14 @@ def main():
         print(f'four kinds placed: {len(res.placed)} labels, none overlapping, none left off')
 
         # 2. the same map built twice is the same page, byte for byte
-        html2 = build.load(proj).pages[0].html(Path(tmp))
+        html2 = load(proj).pages[0].html(Path(tmp))
         assert html1 == html2
         print('two builds identical')
 
         # 3. a drawn layer with no citation stops the build
         bare = project(Path(tmp) / 'bare', cite=False)
         try:
-            build.load(bare).pages[0].html(Path(tmp))
+            load(bare).pages[0].html(Path(tmp))
             raise AssertionError('a map with no citations built')
         except pm.BuildError as e:
             print('no citation, no build:', str(e)[:60] + '…')
@@ -191,7 +196,7 @@ def main():
 
         def built(page, center, width):
             saved = [{'key': 'labels', 'value': pins}, {'key': 'page', 'value': page}, {'key': 'view', 'value': {'center': center, 'width_km': width}}]
-            mm = build.load(proj, saved=saved)
+            mm = load(proj, saved=saved)
             mm.pages[0].html(Path(tmp))
             return mm.pages[0].frames[0]
 

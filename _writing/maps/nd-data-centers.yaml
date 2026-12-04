@@ -1,4 +1,4 @@
-# Data Centers of North Dakota. Tiles are built by nd-data-centers.py beside this file, from the North Dakota
+# Data Centers of North Dakota. Tiles are built by nd-data-centers/tiles.py, from the North Dakota
 # Data Centers project in Drive.
 title: Data Centers of North Dakota
 date: '2026-12-01'
@@ -9,6 +9,11 @@ credits: |-
   - **Data Centers:** compiled by David Valerio from county and city records, permits, SEC filings, Public Service Commission dockets and company and news reports, each site with its source, 2026-12-01.
   - **Boundaries, Reservations and Towns:** U.S. Census Bureau, [2025 Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html), 1:500,000, and 2020 Census.
   - **Highways:** U.S. Census Bureau, [TIGER/Line 2025](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2025.html).
+data:
+- label: data centers
+  files: [data-centers.csv, data-centers.geojson]
+- label: moratoria and ordinances
+  files: [moratoria.csv]
 bounds: [-108.0, 44.0, -93.0, 51.0]
 sources:
   vectors: {type: vector, url: vectors.pmtiles}

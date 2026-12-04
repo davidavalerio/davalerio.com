@@ -261,7 +261,7 @@ def revised(name, published):
     """The day a map last changed, from its own files (definition, tile script, tiles, stills, image, model; not its
     generated page): today while any of them has uncommitted changes, otherwise the date of the last commit to touch
     them. None when that is not after the published date, or when git cannot say."""
-    paths = ["_writing/maps/{}.yaml".format(name), "_writing/maps/{}.py".format(name), "maps/{}".format(name),
+    paths = ["_writing/maps/{}.yaml".format(name), "_writing/maps/{}/tiles.py".format(name), "maps/{}".format(name),
              ":(exclude)maps/{}/index.html".format(name)]
     git = lambda *a: subprocess.run(["git", "-C", ROOT, *a, "--", *paths], capture_output=True, text=True)
     try:
@@ -398,6 +398,26 @@ def legend(groups):
     return out + '        </div>\n'
 
 
+CODE_URL = "https://github.com/davidavalerio/davalerio.com/tree/main/_writing/maps/"
+
+
+def downloads(name, m):
+    """Beneath a map page's credits, one line each: its PDF (`pdf`), the data compiled for it (`data`: a list of
+    `label` and `files` in maps/<name>/, each file linked by its format), and the code that builds it, when the map
+    has a folder of its own in _writing/maps/."""
+    lines = []
+    if m.get("pdf"):
+        lines.append('<a href="/maps/{}/{}">Download the PDF</a>'.format(name, m["pdf"]))
+    if m.get("data"):
+        sets = ['{} ({})'.format(esc(d["label"]), ", ".join('<a href="/maps/{}/{}">{}</a>'.format(
+            name, f, f.rsplit(".", 1)[-1].upper().replace("GEOJSON", "GeoJSON")) for f in d["files"])) for d in m["data"]]
+        listed = sets[0] if len(sets) == 1 else ", ".join(sets[:-1]) + " and " + sets[-1]
+        lines.append('Download the data: {}, free to reuse with credit (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)'.format(listed))
+    if os.path.isdir(os.path.join(MAP_SRC, name)):
+        lines.append('<a href="{}{}">The code that builds this map</a>, free to reuse (<a href="https://opensource.org/license/mit">MIT License</a>)'.format(CODE_URL, name))
+    return '        <p class="map-downloads">{}</p>\n'.format("<br>\n            ".join(lines)) if lines else ""
+
+
 def map_page(name, m):
     url = "{}/maps/{}/".format(SITE, name)
     interactive = "views" in m
@@ -436,8 +456,7 @@ def map_page(name, m):
         out += legend(m["legend"])
     if m.get("credits"):
         out += '        <div class="map-credits">{}</div>\n'.format(md(m["credits"]))
-    if m.get("pdf"):
-        out += '        <p class="map-downloads"><a href="/maps/{}/{}">Download the PDF</a></p>\n'.format(name, m["pdf"])
+    out += downloads(name, m)
     out += '        <footer class="post">\n        {}\n        <a href="/#maps">← Maps</a>\n        </footer>\n    </main>\n'.format(SUBSCRIBE)
     return out + FOOT
 

@@ -1,4 +1,4 @@
-"""The print-map engine: a map's `Scripts/map.py` says what the map is, this turns it into pages.
+"""The print-map engine: a map's `map.py` (in its folder under _writing/maps/) says what the map is, this turns it into pages.
 
 Python does the geography. Each page is one static HTML document sized in inches; its map frames are inline SVG.
 Lengths inside a frame, and every type size and line weight a map declares, are in reference points: points on a
@@ -1130,6 +1130,6 @@ def settings_file(name, settings):
     """The settings file's contents: the Basin's shape, a list of {key, label, group, type, value}. A setting that
     follows the web map is written only when print has changed it."""
     settings = [{k: v for k, v in s.items() if k != 'web'} for s in settings if not ('web' in s and same(s['value'], s['web']))]
-    return json.dumps({'about': f'Settings for {name}, read by its build (Scripts/map.py, through the print engine in the davalerio.com '
+    return json.dumps({'about': f'Settings for {name}, read by its build (map.py beside it, through the print engine in the davalerio.com '
                                 'repo, _writing/print) and tuned in the workbench. Each entry declares one setting: its kind, range and value.',
                        'settings': settings}, indent=1, ensure_ascii=False) + '\n'
