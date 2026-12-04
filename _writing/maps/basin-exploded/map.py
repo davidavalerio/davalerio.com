@@ -39,7 +39,9 @@ def depth_line(s):
 def pages(m):
     scene = json.load(open(m.path('Render/scene.json')))
     frame = json.load(open(m.path('Render/final.json')))['frame']
-    cam = next(s['value'] for s in json.load(open(os.path.join(HERE, 'settings.json')))['settings'] if s['key'] == 'camera')
+    # the camera the render was made with (a render from before scene.json recorded it: the saved camera), so a camera
+    # saved since, but not yet rendered, cannot move the lettering off the picture
+    cam = scene.get('camera') or next(s['value'] for s in json.load(open(os.path.join(HERE, 'settings.json')))['settings'] if s['key'] == 'camera')
     az, el = math.radians(cam['azimuth']), math.radians(cam['elevation'])
     R = np.array([math.cos(az), -math.sin(az), 0.0]); U = np.array([math.sin(az) * math.sin(el), math.cos(az) * math.sin(el), math.cos(el)])
     project = lambda p: (float(np.dot(p, R)), float(np.dot(p, U)))          # scene miles to screen miles, right and up
@@ -81,7 +83,7 @@ def pages(m):
     stems, dots, tops = [], [], []
     for town, q in scene['towns'].items():
         if town in PIN:
-            x, y = pg(project(np.array(q)))
+            x, y = pg(scene['towns_screen'][town])
             stems.append(LineString([n(x, y), n(x, y + PIN[town])])); dots.append(Point(n(x, y))); tops.append((Point(n(x, y + PIN[town])), town))
     f.shapes('stems', 'line', stems, stroke=INK, weight=0.5)
     f.shapes('town-dots', 'point', dots, radius=2.0, fill=INK)

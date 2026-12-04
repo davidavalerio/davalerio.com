@@ -258,6 +258,7 @@ for info, (key, top, walls) in zip(scene['sheets'], allpts):
 bb = np.array([s['screen_bbox'] for s in scene['sheets']])
 scene['screen_bbox'] = [float(bb[:, 0].min()), float(bb[:, 1].min()), float(bb[:, 2].max()), float(bb[:, 3].max())]
 scene['towns_screen'] = {k: [float(v) for v in project(p)] for k, p in scene['towns'].items()}
+scene['camera'] = SETTINGS['camera']     # the camera this render was made with, which the page's lettering follows
 json.dump(scene, open(os.path.join(WORK, 'scene.json'), 'w'), indent=1)
 print(json.dumps(stats, indent=1))
 for s in scene['sheets']:

@@ -36,7 +36,7 @@ maptiles.vectors({
 print("vectors.pmtiles", round(os.path.getsize(os.path.join(OUT, "vectors.pmtiles")) / 1e6, 1), "MB")
 
 # The research behind the map, for readers to download under CC BY 4.0 (the map page links them through the
-# definition's `data`): the two tables as compiled, and the sites with a location as GeoJSON.
+# definition's `data`): the two tables as compiled, and as GeoJSON the sites the map places (not those marked unplaced).
 import csv  # noqa: E402
 import json  # noqa: E402
 import shutil  # noqa: E402
@@ -46,7 +46,7 @@ shutil.copyfile(os.path.join(SRC, "Moratoria.csv"), os.path.join(OUT, "moratoria
 with open(os.path.join(SRC, "Data Centers.csv"), encoding="utf-8", newline="") as f:
     rows = list(csv.DictReader(f))
 sites = [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [float(r["lon"]), float(r["lat"])]},
-          "properties": {k: v for k, v in r.items() if k not in ("lat", "lon")}} for r in rows if r["lat"] and r["lon"]]
+          "properties": {k: v for k, v in r.items() if k not in ("lat", "lon")}} for r in rows if r["lat"] and r["lon"] and r["precision"] != "unplaced"]
 with open(os.path.join(OUT, "data-centers.geojson"), "w", encoding="utf-8") as f:
     json.dump({"type": "FeatureCollection", "features": sites}, f, ensure_ascii=False, indent=1)
     f.write("\n")
