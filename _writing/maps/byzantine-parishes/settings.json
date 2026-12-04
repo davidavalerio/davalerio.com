@@ -1,0 +1,126 @@
+{
+ "about": "Settings for Byzantine Catholic Parishes, read by its build (Scripts/map.py, through the print engine in the davalerio.com repo, _writing/print) and tuned in the workbench. Each entry declares one setting: its kind, range and value.",
+ "settings": [
+  {
+   "key": "subtitle",
+   "label": "Subtitle, Page 1",
+   "group": "Text",
+   "type": "text",
+   "value": "562 Parishes, Missions and Communities by Jurisdiction and Eparchy",
+   "effect": "structure"
+  },
+  {
+   "key": "title2",
+   "label": "Title, Page 2",
+   "group": "Text",
+   "type": "text",
+   "value": "Byzantine-Rite Catholic Parishes of the Northeast",
+   "effect": "structure"
+  },
+  {
+   "key": "subtitle2",
+   "label": "Subtitle, Page 2",
+   "group": "Text",
+   "type": "text",
+   "value": "Ohio to New England, Where Most of the Parishes Are",
+   "effect": "structure"
+  },
+  {
+   "key": "view",
+   "label": "Extent, the Country",
+   "group": "Extents",
+   "type": "view",
+   "value": {
+    "center": [
+     -96.0,
+     38.45
+    ],
+    "width_km": 5000.0
+   },
+   "effect": "geometry"
+  },
+  {
+   "key": "view.alaska",
+   "label": "Extent, Alaska",
+   "group": "Extents",
+   "type": "view",
+   "value": {
+    "center": [
+     -151.5,
+     63.2
+    ],
+    "width_km": 2700.0
+   },
+   "effect": "geometry"
+  },
+  {
+   "key": "view.hawaii",
+   "label": "Extent, Hawaii",
+   "group": "Extents",
+   "type": "view",
+   "value": {
+    "center": [
+     -157.3,
+     20.6
+    ],
+    "width_km": 720.0
+   },
+   "effect": "geometry"
+  },
+  {
+   "key": "view.northeast",
+   "label": "Extent, Ohio to New England",
+   "group": "Extents",
+   "type": "view",
+   "value": {
+    "center": [
+     -76.7,
+     41.45
+    ],
+    "width_km": 1430.0
+   },
+   "effect": "geometry"
+  },
+  {
+   "key": "parish.size",
+   "label": "Dot Size",
+   "group": "Parishes",
+   "type": "number",
+   "min": 0.8,
+   "max": 5,
+   "step": 0.1,
+   "value": 2.0,
+   "effect": "structure"
+  },
+  {
+   "key": "state.weight",
+   "label": "State Line Weight",
+   "group": "States",
+   "type": "number",
+   "min": 0,
+   "max": 2,
+   "step": 0.05,
+   "value": 0.5,
+   "effect": "paint"
+  },
+  {
+   "key": "label.state",
+   "label": "State Code Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 3,
+   "max": 10,
+   "step": 0.25,
+   "value": 5.5,
+   "effect": "structure"
+  },
+  {
+   "key": "labels",
+   "label": "Label Positions",
+   "group": "Labels",
+   "type": "labels",
+   "value": [],
+   "effect": "structure"
+  }
+ ]
+}

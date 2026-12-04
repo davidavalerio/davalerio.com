@@ -1,7 +1,10 @@
 """The workbench's session with one print map: a long-lived process that keeps the map's data and its built
 stages in memory and answers over its pipes, one JSON message a line.
 
-    uv run session.py "<project folder>" <fonts URL base> <files URL base> <editor id>
+    uv run session.py <map folder> <fonts URL base> <files URL base> <editor id>
+
+The map folder is the map's folder in the repo (_writing/maps/<name>/); its data is read from the Drive project its
+map.py names, as build.py reads it.
 
 Each open editor has a session of its own, with its own preview folder, so two tabs on one map do not share
 unsaved changes.
@@ -34,9 +37,10 @@ DPI, MARGIN = 150, 0.15          # the preview's raster resolution, and the grou
 
 
 class Session:
-    def __init__(self, project, fonts, files, editor='one'):
-        self.project, self.fonts, self.files, self.editor = Path(project), fonts, files, editor
-        self.scripts = self.project / 'Scripts'
+    def __init__(self, scripts, fonts, files, editor='one', project=None):
+        import build
+        self.fonts, self.files, self.editor = fonts, files, editor
+        self.scripts, self.project = build.folder(scripts), build.project_of(scripts, project)
         self.mod = None
         self.values = {}
         self.pages = {}           # n -> {'head', 'parts', 'page'}

@@ -1,16 +1,20 @@
-"""Build a print map: uv run build.py "<project folder>" [--scripts DIR] [--out DIR] [--no-labels] [--move]
+"""Build a print map: uv run build.py <map> [--project DIR] [--out DIR] [--no-labels] [--move]
 
-Reads the map's Scripts/map.py and Scripts/settings.json, writes each page as HTML, prints it in the pinned
-Chromium, joins the pages, checks the PDF, and draws the PNG from it. Everything is made in the out folder
-(default: a folder of this build's own under ~/.local/share/workbench/print/<map>-<mark of the project folder>/); with --move, a build that passes every check is then
-moved into the project folder as YYYY-MM-DD-Name-Map.pdf and .png.
+<map> is the map's folder in the repo, as a path or by its name (nd-geology for _writing/maps/nd-geology/). Reads its
+map.py and settings.json, writes each page as HTML, prints it in the pinned Chromium, joins the pages, checks the PDF,
+and draws the PNG from it. The data is read from the map's project in the Drive GIS folder (PROJECT in its map.py), or
+from --project. Everything is made in the out folder (default: a folder of this build's own under
+~/.local/share/workbench/print/<map>-<mark of the project folder>/); with --move, a build that passes every check is
+then moved into the project folder as YYYY-MM-DD-Name-Map.pdf and .png.
 """
-import argparse, fcntl, hashlib, importlib.util, os, shutil, sys, tempfile, time
+import argparse, fcntl, hashlib, importlib.util, os, re, shutil, sys, tempfile, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import printmap as pm
 from export import print_pdf, pdf_checks, png
+sys.path.append(str(pm.REPO / '_writing' / 'maps'))
+from drive import gis  # noqa: E402
 
 
 def scratch(project, name):
@@ -18,12 +22,29 @@ def scratch(project, name):
     return Path.home() / '.local/share/workbench/print' / f'{name}-{hashlib.sha1(str(Path(project).resolve()).encode()).hexdigest()[:8]}'
 
 
-def load(project, scripts=None, **opts):
-    """The map a project's map.py defines, with its saved settings, its pages built."""
-    scripts = Path(scripts or Path(project) / 'Scripts')
+def folder(scripts):
+    """A map's folder in the repo: a path, or a map's name under _writing/maps/."""
+    named = pm.REPO / '_writing' / 'maps' / str(scripts)
+    return named if not Path(scripts).exists() and (named / 'map.py').exists() else Path(scripts)
+
+
+def project_of(scripts, project=None):
+    """The folder a map's data is read from and its PDF moved into: `project` when given, else the project in the
+    Drive GIS folder its map.py names (PROJECT = '<folder>')."""
+    if project:
+        return Path(project)
+    m = re.search(r"^PROJECT\s*=\s*(['\"])(.+?)\1", (folder(scripts) / 'map.py').read_text(), re.M)
+    if not m:
+        raise pm.BuildError(f'{folder(scripts) / "map.py"} names no PROJECT, the Drive project its data is in')
+    return Path(gis(m.group(2)))
+
+
+def load(scripts, project=None, **opts):
+    """The map a map folder's map.py defines, with its saved settings, its pages built."""
+    scripts, project = folder(scripts), project_of(scripts, project)
     spec = importlib.util.spec_from_file_location('map_definition', scripts / 'map.py')
     mod = importlib.util.module_from_spec(spec)
-    sys.dont_write_bytecode = True                    # no __pycache__ beside a map.py in Drive
+    sys.dont_write_bytecode = True                    # no __pycache__ beside a map.py
     spec.loader.exec_module(mod)
     saved = opts.pop('saved', None)
     m = pm.Map(project, mod.SETTINGS, pm.load_settings(scripts) if saved is None else saved, web=getattr(mod, 'WEB', None), **opts)
@@ -45,7 +66,8 @@ def write_pages(m, out):
     return files
 
 
-def build(project, scripts=None, out=None, labels=True, move=False, quiet=False, **opts):
+def build(scripts, project=None, out=None, labels=True, move=False, quiet=False, **opts):
+    scripts, project = folder(scripts), project_of(scripts, project)
     say = (lambda *a: None) if quiet else print
     t0 = time.time()
     # One build of a project at a time, whoever starts it (the workbench after a save, or this command by hand):
@@ -63,7 +85,7 @@ def build(project, scripts=None, out=None, labels=True, move=False, quiet=False,
             if time.time() - waited > 120:
                 raise pm.BuildError('another build of this map has been running for two minutes; this one was not started')
             time.sleep(0.25)
-    m = load(project, scripts, labels=labels, **opts)
+    m = load(scripts, project, labels=labels, **opts)
     home = scratch(project, m.name)
     home.mkdir(parents=True, exist_ok=True)
     for old in home.glob('build-*'):        # with the lock held, any working folder left here is from a build that has ended
@@ -128,16 +150,16 @@ def build(project, scripts=None, out=None, labels=True, move=False, quiet=False,
 
 def main():
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    a.add_argument('project'); a.add_argument('--scripts'); a.add_argument('--out')
+    a.add_argument('map'); a.add_argument('--project'); a.add_argument('--out')
     a.add_argument('--no-labels', action='store_true'); a.add_argument('--move', action='store_true')
     a.add_argument('--write-settings', action='store_true', help='print the settings file the map declares, with saved values, and stop')
     o = a.parse_args()
     if o.write_settings:
-        m = load(o.project, o.scripts)
+        m = load(o.map, o.project)
         print(pm.settings_file(m.name, m.settings), end='')
         return 0
     try:
-        return 0 if build(o.project, o.scripts, o.out, labels=not o.no_labels, move=o.move)['ok'] else 1
+        return 0 if build(o.map, o.project, o.out, labels=not o.no_labels, move=o.move)['ok'] else 1
     except pm.BuildError as e:
         print('BUILD STOPPED:', e)
         return 1

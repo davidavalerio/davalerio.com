@@ -4,7 +4,7 @@ Run on the mini from the repo root with QGIS's Python and its data paths:
 
     A=/Applications/QGIS-final-<version>.app/Contents
     PROJ_DATA=$A/Resources/qgis/proj GDAL_DATA=$A/Resources/qgis/gdal \
-        $A/MacOS/python _writing/maps/byzantine-parishes.py <scratch folder>
+        $A/MacOS/python _writing/maps/byzantine-parishes/tiles.py <scratch folder>
 
 Reads the Byzantine Catholic Parishes project in Drive without touching it and
 writes vectors.pmtiles into maps/byzantine-parishes/: the parishes with what a
@@ -16,11 +16,12 @@ kept in the project as Coal Fields.gpkg).
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import maptiles  # noqa: E402
+from drive import REPO, gis  # noqa: E402
 
-SRC = os.path.expanduser("~/My Drive (david@davalerio.com)/1-Practice/GIS/Byzantine Catholic Parishes")
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "maps", "byzantine-parishes")
+SRC = gis("Byzantine Catholic Parishes")
+OUT = os.path.join(REPO, "maps", "byzantine-parishes")
 scratch = sys.argv[1]
 os.makedirs(scratch, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)

@@ -4,7 +4,7 @@ Run on the mini from the repo root with QGIS's Python and its data paths:
 
     A=/Applications/QGIS-final-<version>.app/Contents
     PROJ_DATA=$A/Resources/qgis/proj GDAL_DATA=$A/Resources/qgis/gdal \
-        $A/MacOS/python _writing/maps/nd-geology.py <scratch folder>
+        $A/MacOS/python _writing/maps/nd-geology/tiles.py <scratch folder>
 
 Reads the North Dakota Geology project in Drive without touching it and
 writes vectors.pmtiles (the units, each with its legend wording, the glacial
@@ -17,11 +17,12 @@ import sys
 import time
 import urllib.request
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import maptiles  # noqa: E402
+from drive import REPO, gis  # noqa: E402
 
-SRC = os.path.expanduser("~/My Drive (david@davalerio.com)/1-Practice/GIS/North Dakota Geology")
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "maps", "nd-geology")
+SRC = gis("North Dakota Geology")
+OUT = os.path.join(REPO, "maps", "nd-geology")
 scratch = sys.argv[1]
 os.makedirs(scratch, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)

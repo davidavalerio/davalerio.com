@@ -1,6 +1,6 @@
 # The Williston Basin, Exposed: a turnable model, with the print's image for print and for browsers that can't draw it.
-# Rebuilt in Drive (`build` below, under 1-Practice/GIS; Scripts/build.sh), which writes the PNG, the PDF and the model's
-# Web folder; copy the PNG here and the Web folder's .bin, .jpg and model.json into maps/basin-exploded/model/ when it
+# Rebuilt by basin-exploded/build.sh into its Drive project (`build` below, under 1-Practice/GIS), which gets the PNG,
+# the PDF and the model's Web folder; copy the PNG here and the Web folder's .bin, .jpg and model.json into maps/basin-exploded/model/ when it
 # changes. Its settings are tuned in the workbench (_writing/workbench).
 title: 'The Williston Basin, Exposed'
 date: 2026-11-22

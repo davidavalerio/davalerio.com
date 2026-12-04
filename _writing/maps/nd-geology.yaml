@@ -1,4 +1,4 @@
-# Geologic Map of North Dakota. Tiles are built by nd-geology.py beside this file,
+# Geologic Map of North Dakota. Tiles are built by nd-geology/tiles.py,
 # from the North Dakota Geology project in Drive. Unit colors and legend wording are the print map's.
 title: Geologic Map of North Dakota
 date: '2026-11-17'

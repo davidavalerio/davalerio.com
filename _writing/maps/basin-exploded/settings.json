@@ -1,0 +1,199 @@
+{
+ "about": "Settings for The Basin, Exploded, read by every step of the build (common.py) and tuned in the workbench (davalerio.com repo, _writing/workbench). Each entry declares one setting: its kind (number, color or view), range and value.",
+ "settings": [
+  {
+   "key": "ve",
+   "label": "Vertical Exaggeration",
+   "group": "Shape",
+   "type": "number",
+   "min": 5,
+   "max": 40,
+   "step": 0.5,
+   "value": 20
+  },
+  {
+   "key": "gap",
+   "label": "Spacing (Miles)",
+   "group": "Shape",
+   "type": "number",
+   "min": 20,
+   "max": 160,
+   "step": 1,
+   "value": 74
+  },
+  {
+   "key": "thick",
+   "label": "Slab Thickness (Miles)",
+   "group": "Shape",
+   "type": "number",
+   "min": 0.2,
+   "max": 4,
+   "step": 0.05,
+   "value": 1.25
+  },
+  {
+   "key": "light.key.azimuth",
+   "label": "Key Azimuth",
+   "group": "Light",
+   "type": "number",
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "value": 292.5
+  },
+  {
+   "key": "light.key.elevation",
+   "label": "Key Elevation",
+   "group": "Light",
+   "type": "number",
+   "min": 2,
+   "max": 90,
+   "step": 1,
+   "value": 22
+  },
+  {
+   "key": "light.key.strength",
+   "label": "Key Strength",
+   "group": "Light",
+   "type": "number",
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "value": 0.6
+  },
+  {
+   "key": "light.fill.azimuth",
+   "label": "Fill Azimuth",
+   "group": "Light",
+   "type": "number",
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "value": 150
+  },
+  {
+   "key": "light.fill.elevation",
+   "label": "Fill Elevation",
+   "group": "Light",
+   "type": "number",
+   "min": 2,
+   "max": 90,
+   "step": 1,
+   "value": 45
+  },
+  {
+   "key": "light.fill.strength",
+   "label": "Fill Strength",
+   "group": "Light",
+   "type": "number",
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "value": 0.2
+  },
+  {
+   "key": "light.ambient",
+   "label": "Ambient",
+   "group": "Light",
+   "type": "number",
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "value": 0.56
+  },
+  {
+   "key": "color.pierre.rim",
+   "label": "Pierre Rim",
+   "group": "Colors",
+   "type": "color",
+   "value": "#A9C28A"
+  },
+  {
+   "key": "color.pierre.bowl",
+   "label": "Pierre Bowl",
+   "group": "Colors",
+   "type": "color",
+   "value": "#6E9460"
+  },
+  {
+   "key": "color.pierre.contour",
+   "label": "Pierre Contours",
+   "group": "Colors",
+   "type": "color",
+   "value": "#4C6943"
+  },
+  {
+   "key": "color.bakken.rim",
+   "label": "Bakken Rim",
+   "group": "Colors",
+   "type": "color",
+   "value": "#4A3C34"
+  },
+  {
+   "key": "color.bakken.bowl",
+   "label": "Bakken Bowl",
+   "group": "Colors",
+   "type": "color",
+   "value": "#2A2523"
+  },
+  {
+   "key": "color.bakken.contour",
+   "label": "Bakken Contours",
+   "group": "Colors",
+   "type": "color",
+   "value": "#B59F86"
+  },
+  {
+   "key": "color.redriver.rim",
+   "label": "Red River Rim",
+   "group": "Colors",
+   "type": "color",
+   "value": "#7DB5AA"
+  },
+  {
+   "key": "color.redriver.bowl",
+   "label": "Red River Bowl",
+   "group": "Colors",
+   "type": "color",
+   "value": "#2F7A72"
+  },
+  {
+   "key": "color.redriver.contour",
+   "label": "Red River Contours",
+   "group": "Colors",
+   "type": "color",
+   "value": "#1F534E"
+  },
+  {
+   "key": "color.basement.rim",
+   "label": "Basement Rim",
+   "group": "Colors",
+   "type": "color",
+   "value": "#E0A0A0"
+  },
+  {
+   "key": "color.basement.bowl",
+   "label": "Basement Bowl",
+   "group": "Colors",
+   "type": "color",
+   "value": "#B05A66"
+  },
+  {
+   "key": "color.basement.contour",
+   "label": "Basement Contours",
+   "group": "Colors",
+   "type": "color",
+   "value": "#7C3F48"
+  },
+  {
+   "key": "camera",
+   "label": "Camera Angle",
+   "group": "Camera",
+   "type": "view",
+   "value": {
+    "azimuth": 22.5,
+    "elevation": 25
+   }
+  }
+ ]
+}
