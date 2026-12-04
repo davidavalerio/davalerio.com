@@ -12,7 +12,7 @@ argv = sys.argv[sys.argv.index('--') + 1:]
 WORK, OUT, PPM, SAMPLES = argv[0], argv[1], float(argv[2]), int(argv[3])
 scene = json.load(open(os.path.join(WORK, 'scene.json')))
 SET = {s['key']: s['value'] for s in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'settings.json')))['settings']}
-AZ, EL = math.radians(SET['camera']['azimuth']), math.radians(SET['camera']['elevation'])
+AZ, EL = math.radians(scene['camera']['azimuth']), math.radians(scene['camera']['elevation'])   # the camera prep.py laid the scene out for
 R = Vector((math.cos(AZ), -math.sin(AZ), 0)); U = Vector((math.sin(AZ) * math.sin(EL), math.cos(AZ) * math.sin(EL), math.cos(EL)))
 D = Vector((math.sin(AZ) * math.cos(EL), math.cos(AZ) * math.cos(EL), -math.sin(EL)))
 def toward(az_deg, el_deg):   # unit vector pointing at a light, from compass azimuth and elevation

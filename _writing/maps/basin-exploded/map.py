@@ -9,7 +9,7 @@ import json, math, os
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
 import text as T
-from printmap import text, labels, web, INK, STONE
+from printmap import text, labels, web, INK, STONE, BuildError
 
 NAME = 'Basin Exploded'
 PROJECT = 'Basin Exploded'  # its project in the Drive GIS folder: the data it draws, and where its PDF and PNG go
@@ -39,9 +39,11 @@ def depth_line(s):
 def pages(m):
     scene = json.load(open(m.path('Render/scene.json')))
     frame = json.load(open(m.path('Render/final.json')))['frame']
-    # the camera the render was made with (a render from before scene.json recorded it: the saved camera), so a camera
-    # saved since, but not yet rendered, cannot move the lettering off the picture
-    cam = scene.get('camera') or next(s['value'] for s in json.load(open(os.path.join(HERE, 'settings.json')))['settings'] if s['key'] == 'camera')
+    # the camera the render was made with, as prep.py recorded it, so a camera saved since but not yet rendered cannot
+    # move the lettering off the picture
+    if 'camera' not in scene:
+        raise BuildError('Render/scene.json does not record the camera its render was made with: rebuild the render (build.sh)')
+    cam = scene['camera']
     az, el = math.radians(cam['azimuth']), math.radians(cam['elevation'])
     R = np.array([math.cos(az), -math.sin(az), 0.0]); U = np.array([math.sin(az) * math.sin(el), math.cos(az) * math.sin(el), math.cos(el)])
     project = lambda p: (float(np.dot(p, R)), float(np.dot(p, U)))          # scene miles to screen miles, right and up
