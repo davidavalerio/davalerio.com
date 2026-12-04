@@ -37,20 +37,24 @@ print("vectors.pmtiles", round(os.path.getsize(os.path.join(OUT, "vectors.pmtile
 
 # The parish records, for readers to download under CC BY 4.0 with their sources credited (the map page links them
 # through the definition's `data`): as CSV with longitude and latitude, and as GeoJSON.
+import shutil  # noqa: E402
+
 from osgeo import gdal  # noqa: E402
 
 gdal.UseExceptions()
 fields = ('name, city, state, jurisdiction, eparchy, "group", status, address, sunday_liturgy, phone, website, '
           'source_url, notes, location_source, last_verified')
+made = {}
 for name, fmt, opts in (("parishes.csv", "CSV", ["GEOMETRY=AS_XY"]), ("parishes.geojson", "GeoJSON", ["RFC7946=YES"])):
-    path = os.path.join(OUT, name)
-    if os.path.exists(path):
-        os.remove(path)
-    gdal.VectorTranslate(path, gpkg, format=fmt, SQLStatement=f"SELECT {fields}, geom FROM parishes ORDER BY state, city, name",
-                         layerName="parishes", layerCreationOptions=opts)
-csv_path = os.path.join(OUT, "parishes.csv")      # GDAL heads the coordinates X and Y; readers get lon and lat
-with open(csv_path, encoding="utf-8") as f:
+    made[name] = os.path.join(scratch, name)          # made in scratch, and only both finished replace the site's copies
+    if os.path.exists(made[name]):
+        os.remove(made[name])
+    gdal.VectorTranslate(made[name], gpkg, format=fmt, dstSRS="EPSG:4326", layerName="parishes", layerCreationOptions=opts,
+                         SQLStatement=f"SELECT {fields}, geom FROM parishes ORDER BY state, city, name")
+with open(made["parishes.csv"], encoding="utf-8") as f:     # GDAL heads the coordinates X and Y; readers get lon and lat
     text = f.read()
-with open(csv_path, "w", encoding="utf-8") as f:
+with open(made["parishes.csv"], "w", encoding="utf-8") as f:
     f.write(text.replace("X,Y,", "lon,lat,", 1))
+for name, path in made.items():
+    shutil.copyfile(path, os.path.join(OUT, name))
 print("parishes.csv and parishes.geojson written")
