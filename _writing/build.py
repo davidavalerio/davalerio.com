@@ -403,14 +403,15 @@ CODE_URL = "https://github.com/davidavalerio/davalerio.com/tree/main/_writing/ma
 
 def downloads(name, m):
     """Beneath a map page's credits, one line each: its PDF (`pdf`), the data compiled for it (`data`: a list of
-    `label` and `files` in maps/<name>/, each file linked by its format), and the code that builds it, when the map
-    has a folder of its own in _writing/maps/."""
+    `label`, `files` in maps/<name>/, each file linked by its format, and an optional markdown `note`, such as where
+    it was drawn from), and the code that builds it, when the map has a folder of its own in _writing/maps/."""
     lines = []
     if m.get("pdf"):
         lines.append('<a href="/maps/{}/{}">Download the PDF</a>'.format(name, m["pdf"]))
     if m.get("data"):
-        sets = ['{} ({})'.format(esc(d["label"]), ", ".join('<a href="/maps/{}/{}">{}</a>'.format(
-            name, f, f.rsplit(".", 1)[-1].upper().replace("GEOJSON", "GeoJSON")) for f in d["files"])) for d in m["data"]]
+        sets = ['{} ({}){}'.format(esc(d["label"]), ", ".join('<a href="/maps/{}/{}">{}</a>'.format(
+            name, f, f.rsplit(".", 1)[-1].upper().replace("GEOJSON", "GeoJSON")) for f in d["files"]),
+            ", " + md_inline(d["note"]) if d.get("note") else "") for d in m["data"]]
         listed = sets[0] if len(sets) == 1 else ", ".join(sets[:-1]) + " and " + sets[-1]
         lines.append('Download the data: {}, free to reuse with credit (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)'.format(listed))
     if os.path.isdir(os.path.join(MAP_SRC, name)):

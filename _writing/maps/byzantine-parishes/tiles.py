@@ -11,7 +11,8 @@ writes vectors.pmtiles into maps/byzantine-parishes/: the parishes with what a
 reader sees on clicking one, the state boundaries (the Census Bureau's 2025
 cartographic boundary file of the states, 1:500,000), and the USGS coal fields of
 the conterminous United States by rank (East 2013, Open-File Report 2012-1205,
-kept in the project as Coal Fields.gpkg).
+kept in the project as Coal Fields.gpkg); beside it, the parish records for
+download (parishes.csv and parishes.geojson).
 """
 import os
 import sys
@@ -33,3 +34,27 @@ maptiles.vectors({
     "coal": (os.path.join(SRC, "Coal Fields.gpkg"), "SELECT rank, geom FROM coal_fields"),
 }, os.path.join(OUT, "vectors.pmtiles"), scratch, minzoom=2, maxzoom=10)
 print("vectors.pmtiles", round(os.path.getsize(os.path.join(OUT, "vectors.pmtiles")) / 1e6, 1), "MB")
+
+# The parish records, for readers to download under CC BY 4.0 with their sources credited (the map page links them
+# through the definition's `data`): as CSV with longitude and latitude, and as GeoJSON.
+import shutil  # noqa: E402
+
+from osgeo import gdal  # noqa: E402
+
+gdal.UseExceptions()
+fields = ('name, city, state, jurisdiction, eparchy, "group", status, address, sunday_liturgy, phone, website, '
+          'source_url, notes, location_source, last_verified')
+made = {}
+for name, fmt, opts in (("parishes.csv", "CSV", ["GEOMETRY=AS_XY"]), ("parishes.geojson", "GeoJSON", ["RFC7946=YES"])):
+    made[name] = os.path.join(scratch, name)          # made in scratch, and only both finished replace the site's copies
+    if os.path.exists(made[name]):
+        os.remove(made[name])
+    gdal.VectorTranslate(made[name], gpkg, format=fmt, dstSRS="EPSG:4326", layerName="parishes", layerCreationOptions=opts,
+                         SQLStatement=f"SELECT {fields}, geom FROM parishes ORDER BY state, city, name")
+with open(made["parishes.csv"], encoding="utf-8") as f:     # GDAL heads the coordinates X and Y; readers get lon and lat
+    text = f.read()
+with open(made["parishes.csv"], "w", encoding="utf-8") as f:
+    f.write(text.replace("X,Y,", "lon,lat,", 1))
+for name, path in made.items():
+    shutil.copyfile(path, os.path.join(OUT, name))
+print("parishes.csv and parishes.geojson written")
