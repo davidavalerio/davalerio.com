@@ -9,6 +9,10 @@ credits: |-
   - **Parish Records:** compiled from eparchy directories, [GCatholic.org](https://gcatholic.org/) and parish websites, checked 2026-11-14.
   - **Coal Fields:** U.S. Geological Survey, [Coal Fields of the Conterminous United States](https://doi.org/10.3133/ofr20121205) (East, 2013, Open-File Report 2012-1205).
   - **State Boundaries:** U.S. Census Bureau, [2025 Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html), States, 1:500,000.
+data:
+- label: parishes
+  files: [parishes.csv, parishes.geojson]
+  note: drawn from [GCatholic.org](https://gcatholic.org/), eparchy directories and parish websites, each record with its source
 bounds: [-179, 12, -50, 73]
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
