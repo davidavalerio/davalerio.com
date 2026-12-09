@@ -30,9 +30,6 @@ export default defineConfig({
 			}),
 		},
 		exports: {
-			Ledger: exports.durableObject({
-				state: "deleted",
-			}),
 			Caps: exports.durableObject({
 				storage: "sqlite",
 			}),
