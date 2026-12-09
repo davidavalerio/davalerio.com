@@ -11,7 +11,7 @@
 // key derived from SIGNING_KEY (AES-GCM, so it can be neither read nor forged),
 // and works until it expires after LINK_DAYS. Confirming is safe to repeat, so
 // a double click or a dropped request just works the second time. The hidden
-// "website" field is a bot trap; LIMIT_IP (wrangler.toml) caps both posts per
+// "website" field is a bot trap; LIMIT_IP (cloudflare.config.ts) caps both posts per
 // sender per minute, and the Caps Durable Object allows one confirmation email
 // per address a day and DAILY_CAP in all. Caps holds only HMAC fingerprints of
 // addresses and a count per day; addresses are never stored or logged.
