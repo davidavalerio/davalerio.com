@@ -1,0 +1,9 @@
+{
+  "name": "davalerio-subscribe",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "cf": "^1.0.0",
+    "wrangler": "^4.172.1"
+  }
+}
