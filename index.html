@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
     <title>David Valerio</title>
-    <meta name="description" content="David Valerio. Catholic cartographer and writer in Williston, ND.">
+    <meta name="description" content="David Valerio. Catholic cartographer and writer in western North Dakota.">
     <link rel="canonical" href="https://davalerio.com/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="David Valerio">
-    <meta property="og:description" content="David Valerio. Catholic cartographer and writer in Williston, ND.">
+    <meta property="og:description" content="David Valerio. Catholic cartographer and writer in western North Dakota.">
     <meta property="og:url" content="https://davalerio.com/">
     <meta property="og:image" content="https://davalerio.com/og-image.jpg">
     <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "David Valerio",
-        "description": "Catholic cartographer and writer in Williston, ND.",
+        "description": "Catholic cartographer and writer in western North Dakota.",
         "url": "https://davalerio.com",
         "email": "david@davalerio.com",
         "telephone": "+1-713-478-9395",
@@ -52,13 +52,7 @@
             --hair: #D8D4CC;
             --paper: #FDFCFA;
             --accent: #5E4B8B;
-            --hero: url(home/hero-light.jpg);
         }
-
-        @media (max-aspect-ratio: 1/1), (max-width: 900px) {
-            :root { --hero: url(home/hero-phone-light.jpg); }
-        }
-
 
         * {
             margin: 0;
@@ -108,152 +102,75 @@
             color: var(--ink);
         }
 
-        a:focus-visible, summary:focus-visible {
+        a:focus-visible {
             outline: 2px solid var(--accent);
             outline-offset: 3px;
         }
 
-        /* The first screen: the line drawing filling the screen from its top edge (the image's
-           150-pixel strip of paper sits above the screen), the card set over Williston, which is at
-           (785, 555) in the 1600 x 1000 image. --px is one image pixel as the screen shows it,
-           capped at 0.894, the scale of the map's own page. */
-
-        .card-screen {
-            --px: min(0.894px, max(100vw / 1600, 100svh / 850));
-            position: relative;
-            min-height: calc(850 * var(--px));
-            background: var(--hero) center calc(-150 * var(--px)) / calc(1600 * var(--px)) auto no-repeat, var(--paper);
+        /* One column holds the letterhead and the work */
+        .letterhead,
+        .work {
+            max-width: calc(68rem + 3rem);
+            margin: 0 auto;
+            padding: 0 1.5rem;
         }
 
-        .card {
-            position: absolute;
-            left: calc(50% - 15 * var(--px));
-            top: calc(405 * var(--px));
-            transform: translate(-50%, -50%);
-            width: calc(650 * var(--px));
-            padding: calc(36 * var(--px)) calc(44 * var(--px)) calc(30 * var(--px));
-            background: var(--paper);
-            border: 1px solid var(--hair);
+        /* The letterhead: the mark beside the name and tagline, the links at the right, all bottoms
+           aligned, closed by a 1pt plum rule */
+        .letterhead {
+            padding-top: 2.2rem;
         }
 
-        /* The letterhead: the mark beside the name and tagline, bottoms aligned, set from the card's
-           left edge and closed by a 1pt plum rule */
+        .letterhead > div {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem 2rem;
+            padding-bottom: 1.1rem;
+            border-bottom: 1pt solid var(--accent);
+        }
+
         .head {
             display: flex;
             align-items: flex-end;
-            gap: calc(18 * var(--px));
-            padding-bottom: calc(22 * var(--px));
-            border-bottom: max(1px, calc(1.5 * var(--px))) solid var(--accent);
-            text-align: left;
+            gap: 0.9rem;
         }
 
         .mark {
             flex: none;
             display: block;
-            width: calc(76 * var(--px));
-            height: calc(76 * var(--px));
-            margin-bottom: calc(-2 * var(--px));
+            width: 60px;
+            height: 60px;
+            margin-bottom: -2px;
         }
 
         .name {
-            font-size: calc(38 * var(--px));
+            font-size: 1.9rem;
             font-weight: 600;
             line-height: 1.1;
         }
 
         .tagline {
-            margin-top: calc(6 * var(--px));
-            font-size: calc(15.5 * var(--px));
+            margin-top: 0.25rem;
+            font-size: 0.95rem;
             line-height: 1.35;
             color: var(--stone);
         }
 
-        /* The links spread from one end of the plum rule to the other */
         .links {
             display: flex;
             flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 0.3rem calc(27 * var(--px));
+            gap: 0.3rem 1.6rem;
             list-style: none;
-            margin-top: calc(20 * var(--px));
-            font-size: calc(17.6 * var(--px));
+            font-size: 1.04rem;
+            line-height: 1.35;
         }
 
-        .drawing {
-            display: none;
-        }
-
-        /* On a tall or narrow screen the whole drawing comes first and the card rises onto its lower edge */
-        @media (max-aspect-ratio: 1/1), (max-width: 900px) {
-            .card-screen {
-                min-height: 0;
-                background: none;
-                padding: 1rem 1rem 0.5rem;
-            }
-
-            .drawing {
-                display: block;
-                aspect-ratio: 860 / 600;
-                width: calc(100% + 2rem);
-                margin: 0 -1rem;
-                background: var(--hero) center / cover no-repeat;
-            }
-
-            .card {
-                position: relative;
-                left: auto;
-                top: auto;
-                transform: none;
-                width: auto;
-                max-width: 30rem;
-                margin: -2.5rem auto 0;
-                padding: 1.75rem clamp(0.8rem, 4vw, 1.25rem) 1.5rem;
-            }
-
-            /* The mark, the gap, the card's sides and the tagline's size give way on the narrowest phones, so the tagline keeps its two lines */
-            .head {
-                gap: clamp(0.6rem, 3.5vw, 0.9rem);
-                padding-bottom: 1.1rem;
-                border-bottom-width: 1pt;
-            }
-
-            .mark {
-                width: clamp(52px, 16.5vw, 64px);
-                height: clamp(52px, 16.5vw, 64px);
-                margin-bottom: -2px;
-            }
-
-            .name {
-                font-size: 1.7rem;
-            }
-
-            .tagline {
-                margin-top: 0.2rem;
-                font-size: clamp(0.78rem, 4vw, 0.95rem);
-            }
-
-            /* Two lines broken by hand, so the text is no wider than its longest line */
-            .tagline span {
-                display: block;
-            }
-
-            /* The links keep one line across the rule, as on desktop, their size giving way on narrow phones;
-               they wrap inside the card only when enlarged text leaves no room */
-            .links {
-                gap: 0.4rem;
-                margin-top: 1rem;
-                font-size: clamp(0.75rem, 3.9vw, 1rem);
-            }
-        }
-
-        /* Maps, writing and podcasts, one beneath the other, centered under the drawing and scaled
-           with it: 930 of its 1600 image pixels, measured in the first screen's --px. */
-
+        /* The work: the maps as tiles, then the featured writing. The tiles' and the featured pieces'
+           styles are a copy of writing/style.css's; keep the two in step. */
         .work {
-            --px: min(0.894px, max(100vw / 1600, 100svh / 850));
-            max-width: calc(930 * var(--px) + 3rem);
-            margin: 0 auto;
-            padding: 4rem 1.5rem 3rem;
+            padding-top: 2.6rem;
+            padding-bottom: 3rem;
             display: grid;
             gap: 3.5rem;
         }
@@ -263,71 +180,66 @@
             scroll-margin-top: 1.5rem;
         }
 
-        .work h2 {
-            font-size: 1.3rem;
-            font-weight: 600;
-            line-height: 1.25;
+        .work ul {
+            list-style: none;
+        }
+
+        /* A section's heading, with the link to its full page at the right */
+        .heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1.5rem;
+            margin-bottom: 1.4rem;
             padding-bottom: 0.6rem;
             border-bottom: 1px solid var(--hair);
         }
 
-        .maplist li {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, min(17rem, 45%));
-            gap: 0.9rem;
-            align-items: center;
-            padding: 0.75rem 0;
-            border-bottom: 1px solid var(--hair);
+        .heading h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.25;
         }
 
-        .maplist .thumb {
+        .heading a {
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        .tiles {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 2.6rem 2rem;
+        }
+
+        .tiles li {
+            min-width: 0;
+            line-height: 1.3;
+        }
+
+        .tiles .thumb {
             display: block;
             aspect-ratio: 3 / 2;
-            max-width: 100%;
+            margin-bottom: 0.8rem;
             border: 1px solid var(--hair);
             overflow: hidden;
         }
 
-        .maplist img {
+        .tiles img {
             display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
 
-        .maplist div {
-            min-width: 0;
-            line-height: 1.35;
-        }
-
-        .maplist div a {
-            font-size: 1.04rem;
+        .tiles li > a:not(.thumb) {
+            font-size: 1.2rem;
             text-wrap: pretty;
         }
 
-        .work ul {
-            list-style: none;
-        }
-
-        /* Title on the left, date on the right, sharing a baseline */
-        .list li {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 1.5rem;
-            padding: 0.6rem 0;
-            border-bottom: 1px solid var(--hair);
-            line-height: 1.35;
-        }
-
-        .list li a {
-            font-size: 1.04rem;
-            text-wrap: pretty;
-        }
-
-        .work time {
+        .tiles time {
             display: block;
-            margin-top: 0.15rem;
+            margin-top: 0.2rem;
             color: var(--stone);
             font-size: 0.78rem;
             letter-spacing: 0.02em;
@@ -335,63 +247,88 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .list time {
-            flex: none;
-            margin-top: 0;
+        #writing .heading {
+            margin-bottom: 0;
         }
 
-        /* The All toggle on the left, Back to Top on the right of the same line; set over the
-           toggle's line so an opened list keeps the column's full width */
-        .more {
-            position: relative;
+        .featured {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 2rem;
         }
 
-        .top {
-            position: absolute;
-            top: 0;
-            right: 0;
+        .featured li {
+            min-width: 0;
+            padding: 0.9rem 0 1rem;
+            border-bottom: 1px solid var(--hair);
+            line-height: 1.3;
+        }
+
+        .featured a {
+            font-size: 1.2rem;
+            text-wrap: pretty;
+        }
+
+        .featured p {
+            margin-top: 0.25rem;
+            color: var(--stone);
             font-size: 0.95rem;
-            padding-top: 0.7rem;
+            line-height: 1.4;
+            text-wrap: pretty;
         }
 
-        .more:not(:has(details)) .top {
-            position: static;
-            display: block;
-            text-align: right;
-        }
-
-        .work summary {
-            list-style: none;
-            cursor: pointer;
-            color: var(--accent);
-            font-size: 0.95rem;
-            padding-top: 0.7rem;
-            transition: color 0.2s;
-        }
-
-        .work summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .work summary:hover {
-            color: var(--ink);
-        }
-
-        /* With the phone layout's drawing, the lists take the screen's width */
-        @media (max-aspect-ratio: 1/1), (max-width: 900px) {
+        @media (max-width: 640px) {
+            .letterhead,
             .work {
-                max-width: none;
+                padding-left: 1rem;
+                padding-right: 1rem;
             }
-        }
 
-        @media (max-width: 1080px) {
+            .letterhead {
+                padding-top: 1.4rem;
+            }
+
+            /* The links drop beneath the name and spread across the rule */
+            .letterhead > div {
+                display: block;
+            }
+
+            .mark {
+                width: 52px;
+                height: 52px;
+            }
+
+            .name {
+                font-size: 1.7rem;
+            }
+
+            .tagline {
+                font-size: clamp(0.78rem, 3.9vw, 0.95rem);
+            }
+
+            .links {
+                justify-content: space-between;
+                gap: 0.4rem;
+                margin-top: 1rem;
+                font-size: 1rem;
+            }
+
             .work {
+                padding-top: 2rem;
                 gap: 3rem;
-                padding: 3rem 1rem 3rem;
+            }
+
+            .tiles,
+            .featured {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .tiles {
+                row-gap: 2rem;
             }
         }
 
-        /* Posts by Email, a band below the lists. The form is a hand-made copy of
+        /* Posts by Email, a band below the work. The form is a hand-made copy of
            SUBSCRIBE in _writing/build.py, and these styles a copy of writing/style.css's; keep all in step. */
 
         .subscribe-band {
@@ -520,33 +457,31 @@
         }
 
         @media print {
-            .subscribe-band, .top, .band {
+            .subscribe-band, .band {
                 display: none;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
-            a, .work summary { transition: none; }
+            a { transition: none; }
         }
     </style>
 </head>
 <body>
     <main>
-    <header class="card-screen" id="home">
-        <div class="drawing" role="img" aria-label="Line drawing of the Missouri and the Yellowstone at Williston"></div>
-        <div class="card">
+    <header class="letterhead" id="home">
+        <div>
             <div class="head">
-                <img src="mark.svg" alt="Horizon mark: a V standing on the curve of the Earth" class="mark" width="76" height="76">
+                <img src="mark.svg" alt="Horizon mark: a V standing on the curve of the Earth" class="mark" width="60" height="60">
                 <div>
                     <h1 class="name">David Valerio</h1>
-                    <p class="tagline">Catholic cartographer <span>and writer in Williston, ND</span></p>
+                    <p class="tagline">Catholic cartographer and writer in western North Dakota</p>
                 </div>
             </div>
             <ul class="links">
-                <li><a href="#maps">Maps</a></li>
-                <li><a href="#writing">Writing</a></li>
-                <li><a href="#podcasts">Podcasts</a></li>
+                <li><a href="/maps/">Maps</a></li>
+                <li><a href="/writing/">Writing</a></li>
                 <li><a href="#subscribe">Subscribe</a></li>
                 <li><a href="mailto:david@davalerio.com">Email</a></li>
             </ul>
@@ -555,133 +490,28 @@
     <div class="work">
     <!-- maps:start (generated by _writing/build.py — do not edit by hand) -->
     <section id="maps">
-        <h2>Maps</h2>
-        <ul class="maplist">
-            <li><div><a href="/maps/elkhorn-ranchlands/">Elkhorn Ranchlands</a><time datetime="2026-12-10">2026-12-10</time></div><a class="thumb" href="/maps/elkhorn-ranchlands/"><img src="/maps/elkhorn-ranchlands/stills/surface.jpg" alt="The Elkhorn Ranchlands outlined in red over shaded Badlands relief tinted by surface owner" width="1200" height="800"></a></li>
-            <li><div><a href="/maps/nd-data-centers/">Data Centers of North Dakota</a><time datetime="2026-12-01">2026-12-01</time></div><a class="thumb" href="/maps/nd-data-centers/"><img src="/maps/nd-data-centers/stills/state.jpg" alt="North Dakota with data centers as plum marks over gray transmission lines" width="1200" height="800" loading="lazy"></a></li>
-            <li><div><a href="/maps/missouri-yellowstone/">The Missouri and the Yellowstone</a><time datetime="2026-11-22">2026-11-22</time></div><a class="thumb" href="/maps/missouri-yellowstone/"><img src="/maps/missouri-yellowstone/stills/above.jpg" alt="Line drawing of the Missouri from the Yellowstone to Williston and Lake Sakakawea, contours and waterlines" width="1200" height="800" loading="lazy"></a></li>
+        <div class="heading"><h2>Maps</h2><a href="/maps/">All Maps</a></div>
+        <ul class="tiles">
+            <li><a class="thumb" href="/maps/elkhorn-ranchlands/" tabindex="-1"><img src="/maps/elkhorn-ranchlands/stills/surface.jpg" alt="The Elkhorn Ranchlands outlined in red over shaded Badlands relief tinted by surface owner" width="1200" height="800"></a><a href="/maps/elkhorn-ranchlands/">Elkhorn Ranchlands</a><time datetime="2026-12-10">2026-12-10</time></li>
+            <li><a class="thumb" href="/maps/nd-data-centers/" tabindex="-1"><img src="/maps/nd-data-centers/stills/state.jpg" alt="North Dakota with data centers as plum marks over gray transmission lines" width="1200" height="800"></a><a href="/maps/nd-data-centers/">Data Centers of North Dakota</a><time datetime="2026-12-01">2026-12-01</time></li>
+            <li><a class="thumb" href="/maps/missouri-yellowstone/" tabindex="-1"><img src="/maps/missouri-yellowstone/stills/above.jpg" alt="Line drawing of the Missouri from the Yellowstone to Williston and Lake Sakakawea, contours and waterlines" width="1200" height="800" loading="lazy"></a><a href="/maps/missouri-yellowstone/">The Missouri and the Yellowstone</a><time datetime="2026-11-22">2026-11-22</time></li>
+            <li><a class="thumb" href="/maps/basin-exploded/" tabindex="-1"><img src="/home/map-basin.jpg" alt="Five subsurface horizons of the Williston Basin as floating discs" width="1200" height="800" loading="lazy" style="object-position: center 42%"></a><a href="/maps/basin-exploded/">The Williston Basin, Exposed</a><time datetime="2026-11-22">2026-11-22</time></li>
         </ul>
-        <div class="more">
-        <details>
-        <summary>All Maps</summary>
-        <ul class="maplist">
-            <li><div><a href="/maps/basin-exploded/">The Williston Basin, Exposed</a><time datetime="2026-11-22">2026-11-22</time></div><a class="thumb" href="/maps/basin-exploded/"><img src="home/map-basin.jpg" alt="Five subsurface horizons of the Williston Basin as floating discs" width="1200" height="800" loading="lazy" style="object-position: center 42%"></a></li>
-            <li><div><a href="/maps/nd-geology/">Geologic Map of North Dakota</a><time datetime="2026-11-17">2026-11-17</time></div><a class="thumb" href="/maps/nd-geology/"><img src="home/map-geology.jpg" alt="North Dakota seen from above, colored by surface geology over the relief" width="1200" height="800" loading="lazy"></a></li>
-            <li><div><a href="/maps/byzantine-parishes/">Byzantine-Rite Catholic Parishes of the United States</a><time datetime="2026-11-14">2026-11-14</time></div><a class="thumb" href="/maps/byzantine-parishes/"><img src="/maps/byzantine-parishes/stills/northeast.jpg" alt="Byzantine Catholic parishes from Ohio to New England as colored points" width="1200" height="800" loading="lazy"></a></li>
-        </ul>
-        </details>
-        <a class="top" href="#home">Back to Top</a>
-        </div>
     </section>
     <!-- maps:end -->
     <!-- writing:start (generated by _writing/build.py — do not edit by hand) -->
     <section id="writing">
-        <h2>Writing</h2>
-        <ul class="list">
-            <li><a href="/writing/seeking-understanding/">Seeking Understanding</a><time datetime="2026-07-02">2026-07-02</time></li>
-            <li><a href="/writing/recapitulation-and-the-salvation-of-the-flesh/">Recapitulation and the Salvation of the Flesh</a><time datetime="2026-06-18">2026-06-18</time></li>
-            <li><a href="/writing/the-whole-logos/">The Whole Logos</a><time datetime="2026-03-12">2026-03-12</time></li>
-            <li><a href="/writing/christian-realism/">Christian Realism</a><time datetime="2026-02-19">2026-02-19</time></li>
-            <li><a href="/writing/in-the-world-but-not-of-it/">In the world, but not of it</a><time datetime="2026-02-12">2026-02-12</time></li>
-            <li><a href="/writing/why-christians-need-the-church-fathers/">Why Christians need the Church Fathers</a><time datetime="2026-01-29">2026-01-29</time></li>
-            <li><a href="/writing/aligned-to-what/">Aligned to What?</a><time datetime="2026-01-15">2026-01-15</time></li>
+        <div class="heading"><h2>Writing</h2><a href="/writing/">All Writing</a></div>
+        <ul class="featured">
+            <li><a href="/writing/through-a-maps-eyes/">Through a Map&#x27;s Eyes</a><p>On the philosophy of cartography</p></li>
+            <li><a href="/writing/aesthetic-of-rigor/">Aesthetic of Rigor</a><p>On the appearance of credibility</p></li>
+            <li><a href="/writing/nature-climate-or-justice/">Nature, Climate, or Justice</a><p>Occasionally in harmony, often at odds</p></li>
+            <li><a href="/writing/earth-water-and-fire/">Earth, Water &amp; Fire</a><p>Three Classical Elements of Desert Spirituality</p></li>
+            <li><a href="/writing/vcm-reflections/">Reflections on the Voluntary Carbon Market</a><p>Takeaways from a few years in a strange industry</p></li>
+            <li><a href="/writing/first-to-draft/">First to Draft</a><p>On the contingency of text</p></li>
         </ul>
-        <div class="more">
-        <details>
-        <summary>All Writing</summary>
-        <ul class="list">
-            <li><a href="/writing/first-to-draft/">First to Draft</a><time datetime="2026-01-08">2026-01-08</time></li>
-            <li><a href="/writing/2025-in-books/">2025 in Books</a><time datetime="2026-01-01">2026-01-01</time></li>
-            <li><a href="/writing/the-incarnate-word/">The Incarnate Word</a><time datetime="2025-12-25">2025-12-25</time></li>
-            <li><a href="/writing/is-writing-thinking/">Is Writing Thinking?</a><time datetime="2025-12-18">2025-12-18</time></li>
-            <li><a href="/writing/flittering/">Flittering</a><time datetime="2025-12-11">2025-12-11</time></li>
-            <li><a href="/writing/who-is-we/">Who is &quot;We&quot;?</a><time datetime="2025-12-04">2025-12-04</time></li>
-            <li><a href="/writing/aesthetic-of-rigor/">Aesthetic of Rigor</a><time datetime="2025-11-25">2025-11-25</time></li>
-            <li><a href="/writing/vcm-reflections/">Reflections on the Voluntary Carbon Market</a><time datetime="2025-10-22">2025-10-22</time></li>
-            <li><a href="/writing/nature-climate-or-justice/">Nature, Climate, or Justice</a><time datetime="2025-10-09">2025-10-09</time></li>
-            <li><a href="/writing/cst-on-ai/">What Is Man That Thou Art Mindful of Him?</a><time datetime="2025-09-03">2025-09-03</time></li>
-            <li><a href="/writing/photosynthesis-or-photovoltaics/">Photosynthesis or Photovoltaics?</a><time datetime="2025-05-16">2025-05-16</time></li>
-            <li><a href="/writing/empty-to-full/">Empty to Full</a><time datetime="2025-02-11">2025-02-11</time></li>
-            <li><a href="/writing/faith-and-reason-in-byzantine-catholicism/">Faith and Reason in Byzantine Catholicism</a><time datetime="2024-05-06">2024-05-06</time></li>
-            <li><a href="/writing/praying-the-jesus-prayer/">Praying the Jesus Prayer</a><time datetime="2024-01-15">2024-01-15</time></li>
-            <li><a href="/writing/earth-water-and-fire/">Earth, Water &amp; Fire</a><time datetime="2023-12-18">2023-12-18</time></li>
-            <li><a href="/writing/tailspin/">Tailspin</a><time datetime="2023-08-30">2023-08-30</time></li>
-            <li><a href="/writing/christian-marriage/">Christian Marriage</a><time datetime="2022-08-22">2022-08-22</time></li>
-            <li><a href="/writing/transfigured-nature/">Transfigured Nature</a><time datetime="2022-07-10">2022-07-10</time></li>
-            <li><a href="/writing/the-draw-of-the-east/">The Draw of the East</a><time datetime="2022-02-01">2022-02-01</time></li>
-            <li><a href="/writing/rewilding-at-scale/">Rewilding at Scale</a><time datetime="2022-01-13">2022-01-13</time></li>
-            <li><a href="/writing/faith-and-works/">Faith and Works</a><time datetime="2022-01-01">2022-01-01</time></li>
-            <li><a href="/writing/the-desert/">The Desert</a><time datetime="2021-03-07">2021-03-07</time></li>
-            <li><a href="/writing/tail-of-an-arctic-blast/">Tail of an Arctic Blast</a><time datetime="2021-02-22">2021-02-22</time></li>
-            <li><a href="/writing/through-a-maps-eyes/">Through a Map&#x27;s Eyes</a><time datetime="2021-02-14">2021-02-14</time></li>
-            <li><a href="/writing/what-is-to-be-done/">What Is To Be Done?</a><time datetime="2021-01-18">2021-01-18</time></li>
-            <li><a href="/writing/decentralized-nospheres/">Decentralized Noöspheres</a><time datetime="2021-01-03">2021-01-03</time></li>
-            <li><a href="/writing/scale-in-the-earth-system/">Scale in the Earth System</a><time datetime="2020-12-27">2020-12-27</time></li>
-            <li><a href="/writing/paradox-memory-ambiguity/">Paradox, Memory, Ambiguity</a><time datetime="2020-12-13">2020-12-13</time></li>
-            <li><a href="/writing/ode-to-my-grandma/">Ode to My Grandma</a><time datetime="2020-12-06">2020-12-06</time></li>
-            <li><a href="/writing/dispossessed-downtown/">Dispossessed Downtown</a><time datetime="2020-11-30">2020-11-30</time></li>
-            <li><a href="/writing/rewilding-houstons-bayous/">Rewilding Houston&#x27;s Bayous</a><time datetime="2020-11-23">2020-11-23</time></li>
-            <li><a href="/writing/tolstoyan-complexity/">Tolstoyan Complexity</a><time datetime="2020-11-15">2020-11-15</time></li>
-            <li><a href="/writing/green-energy-isnt-green/">Green Energy Isn&#x27;t Green</a><time datetime="2020-11-09">2020-11-09</time></li>
-            <li><a href="/writing/revolutionary-roots/">Revolutionary Roots</a><time datetime="2020-11-02">2020-11-02</time></li>
-            <li><a href="/writing/pod-people/">Pod People</a><time datetime="2020-10-25">2020-10-25</time></li>
-            <li><a href="/writing/to-rewild-nature-we-must-rewild-man/">To Rewild Nature, We Must Rewild Man</a><time datetime="2020-10-19">2020-10-19</time></li>
-            <li><a href="/writing/generational-filters/">Generational Filters</a><time datetime="2020-10-09">2020-10-09</time></li>
-            <li><a href="/writing/what-would-you-really-do/">What Would You Really Do?</a><time datetime="2020-08-20">2020-08-20</time></li>
-            <li><a href="/writing/beyond-sustainability-and-towards/">Beyond Sustainability and Towards Antifragility</a><time datetime="2020-07-30">2020-07-30</time></li>
-            <li><a href="/writing/on-living-through-history/">On Living Through History</a><time datetime="2020-06-20">2020-06-20</time></li>
-            <li><a href="/writing/coronatine-walking/">Coronatine Walking</a><time datetime="2020-05-22">2020-05-22</time></li>
-            <li><a href="/writing/on-plagues-and-hurricanes/">On Plagues and Hurricanes</a><time datetime="2020-05-02">2020-05-02</time></li>
-            <li><a href="/writing/coming-back-to-the-church/">Coming Back to the Church</a><time datetime="2020-01-02">2020-01-02</time></li>
-            <li><a href="/writing/deutsch-tejas/">Deutsch Tejas</a><time datetime="2019-11-18">2019-11-18</time></li>
-            <li><a href="/writing/why-i-read/">Why I Read</a><time datetime="2019-08-12">2019-08-12</time></li>
-            <li><a href="/writing/on-biographical-history/">On Biographical History</a><time datetime="2019-06-10">2019-06-10</time></li>
-            <li><a href="/writing/anarchism-as-creative-destruction/">Anarchism as Creative Destruction</a><time datetime="2018-12-13">2018-12-13</time></li>
-            <li><a href="/writing/my-agu-2017-experience/">My AGU 2017 Experience</a><time datetime="2017-12-23">2017-12-23</time></li>
-            <li><a href="/writing/the-geologic-perspective/">The Geologic Perspective</a><time datetime="2017-10-09">2017-10-09</time></li>
-        </ul>
-        </details>
-        <a class="top" href="#home">Back to Top</a>
-        </div>
     </section>
     <!-- writing:end -->
-    <!-- podcasts:start (generated by _writing/build.py — do not edit by hand) -->
-    <section id="podcasts">
-        <h2>Podcasts</h2>
-        <ul class="list">
-            <li><a href="https://podcasts.apple.com/us/podcast/why-roughnecks-hate-the-safety-guy-and-need-him/id1642545861?i=1000734038030">Energy 101</a><time datetime="2025-10-29">2025-10-29</time></li>
-            <li><a href="/writing/candice-ammori/">Candice Ammori</a><time datetime="2025-07-28">2025-07-28</time></li>
-            <li><a href="/writing/grant-mulligan/">Grant Mulligan</a><time datetime="2025-07-15">2025-07-15</time></li>
-            <li><a href="/writing/silas-mahner/">Silas Mähner</a><time datetime="2025-07-01">2025-07-01</time></li>
-            <li><a href="/writing/max-joshua/">Max Joshua</a><time datetime="2025-06-10">2025-06-10</time></li>
-            <li><a href="/writing/heidi-steltzer/">Heidi Steltzer</a><time datetime="2025-05-27">2025-05-27</time></li>
-            <li><a href="/writing/will-clayton/">Will Clayton</a><time datetime="2025-05-01">2025-05-01</time></li>
-        </ul>
-        <div class="more">
-        <details>
-        <summary>All Podcasts</summary>
-        <ul class="list">
-            <li><a href="/writing/jason-ethier/">Jason Ethier</a><time datetime="2025-04-03">2025-04-03</time></li>
-            <li><a href="/writing/sydney-rodman/">Sydney Rodman</a><time datetime="2025-03-13">2025-03-13</time></li>
-            <li><a href="/writing/kaleo-fernandez/">Kaleo Fernandez</a><time datetime="2025-02-20">2025-02-20</time></li>
-            <li><a href="/writing/james-fitzgerald/">James FitzGerald</a><time datetime="2024-12-10">2024-12-10</time></li>
-            <li><a href="/writing/david-lagreca/">David LaGreca</a><time datetime="2024-11-21">2024-11-21</time></li>
-            <li><a href="/writing/sam-rosolina/">Sam Rosolina</a><time datetime="2024-11-07">2024-11-07</time></li>
-            <li><a href="/writing/brandon-craft/">Brandon Craft</a><time datetime="2024-10-17">2024-10-17</time></li>
-            <li><a href="/writing/elias-ayrey/">Elias Ayrey</a><time datetime="2024-10-02">2024-10-02</time></li>
-            <li><a href="/writing/ross-kenyon/">Ross Kenyon</a><time datetime="2024-09-19">2024-09-19</time></li>
-            <li><a href="/writing/roman-gonzalez/">Roman Gonzalez</a><time datetime="2024-08-28">2024-08-28</time></li>
-            <li><a href="/writing/caleb-meredith/">Caleb Meredith</a><time datetime="2024-08-13">2024-08-13</time></li>
-            <li><a href="/writing/bryan-kam/">Bryan Kam</a><time datetime="2024-07-30">2024-07-30</time></li>
-            <li><a href="/writing/my-natural-history/">My Natural History</a><time datetime="2024-07-16">2024-07-16</time></li>
-            <li><a href="/writing/discern-earth/">Discern Earth</a><time datetime="2024-06-29">2024-06-29</time></li>
-            <li><a href="https://podcasts.apple.com/us/podcast/a-conversation-with-david-valerio/id1566773049?i=1000591039307">Clerestory</a><time datetime="2022-12-22">2022-12-22</time></li>
-        </ul>
-        </details>
-        <a class="top" href="#home">Back to Top</a>
-        </div>
-    </section>
-    <!-- podcasts:end -->
     </div>
     <section class="subscribe-band" id="subscribe" aria-label="Posts by Email">
         <div>

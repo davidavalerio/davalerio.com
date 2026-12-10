@@ -83,6 +83,11 @@ header.site {
     border-bottom: 1px solid var(--hair);
 }
 
+header.site nav {
+    display: flex;
+    gap: 1.4rem;
+}
+
 header.site .home {
     color: var(--ink);
     font-weight: 600;
@@ -293,6 +298,178 @@ footer.post {
     margin-top: 4rem;
     padding: 1.4rem 0 4rem;
     border-top: 1px solid var(--hair);
+}
+
+/* The Maps page and the Writing page (maps_index and writing_index in _writing/build.py); the homepage
+   carries a copy of the tiles' and the featured pieces' styles in index.html, kept in step */
+
+body.index header.site,
+body.index main {
+    max-width: 68rem;
+}
+
+.tiles,
+.featured,
+.list {
+    list-style: none;
+}
+
+/* Maps as tiles, two across: the map's picture, its title and its date beneath */
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.6rem 2rem;
+}
+
+.tiles li {
+    min-width: 0;
+    line-height: 1.3;
+}
+
+.tiles .thumb {
+    display: block;
+    aspect-ratio: 3 / 2;
+    margin-bottom: 0.8rem;
+    border: 1px solid var(--hair);
+    overflow: hidden;
+}
+
+.tiles img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tiles li > a:not(.thumb),
+.tiles .lead div > a {
+    font-size: 1.2rem;
+    text-wrap: pretty;
+}
+
+/* With an odd number of maps the newest takes both columns: its picture in the first, its title,
+   date and note in the second */
+.tiles .lead {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+}
+
+.tiles .lead .thumb {
+    margin-bottom: 0;
+}
+
+.tiles .lead div > a {
+    font-size: 1.6rem;
+    line-height: 1.2;
+}
+
+.tiles .lead .note {
+    margin-top: 0.9rem;
+    color: var(--stone);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+.tiles time,
+.list time {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--stone);
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Featured pieces, two across: the title over its subtitle */
+.featured {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+}
+
+.featured li {
+    min-width: 0;
+    padding: 0.9rem 0 1rem;
+    border-bottom: 1px solid var(--hair);
+    line-height: 1.3;
+}
+
+.featured a {
+    font-size: 1.2rem;
+    text-wrap: pretty;
+}
+
+.featured p {
+    margin-top: 0.25rem;
+    color: var(--stone);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+}
+
+section.index {
+    margin-bottom: 3.5rem;
+    scroll-margin-top: 1.5rem;
+}
+
+section.index h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.25;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--hair);
+}
+
+/* Title on the left, date on the right, sharing a baseline */
+.list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--hair);
+    line-height: 1.35;
+}
+
+.list li a {
+    font-size: 1.04rem;
+    text-wrap: pretty;
+}
+
+.list time {
+    flex: none;
+    margin-top: 0;
+}
+
+@media (max-width: 640px) {
+    .tiles,
+    .featured {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tiles {
+        row-gap: 2rem;
+    }
+
+    .tiles .lead {
+        display: block;
+    }
+
+    .tiles .lead .thumb {
+        margin-bottom: 0.8rem;
+    }
+
+    .tiles .lead div > a {
+        font-size: 1.2rem;
+    }
+
+    .tiles .lead .note {
+        display: none;
+    }
 }
 
 /* The plum band at the foot of every page (FOOT in _writing/build.py), carrying the mark in paper,

@@ -1,5 +1,5 @@
-# The thumbnail each map shows in the homepage's Maps list, by the map's name in _writing/maps/:
-# the image, its alt text, and optionally the crop's object-position. The list's order comes from
+# The thumbnail each map's tile shows on the homepage and the Maps page, by the map's name in _writing/maps/:
+# the image, its alt text, and optionally the crop's object-position. The tiles' order comes from
 # each map's date, not from here. Kept apart from the definitions so a new thumbnail does not
 # mark the map revised.
 missouri-yellowstone:

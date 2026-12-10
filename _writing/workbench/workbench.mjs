@@ -6,7 +6,7 @@
 //
 // Every map definition in _writing/maps/ is a piece. Each has its page's text (the title, the note and the
 // credits), edited in place on the page as the workbench shows it and saved into the definition, after which
-// the map pages are rebuilt; a new title also goes into the map's entry in the homepage's Maps list. The legend
+// the map pages are rebuilt; a new title also goes into the map's tile. The legend
 // beneath the map is edited there too, whole (groups and items added, removed, moved, retyped, recoloured) and
 // saved into the definition. Beyond the text:
 //   interactive maps (a definition with views): exaggeration when it has terrain, the palette colours its
@@ -280,7 +280,7 @@ function setTextYaml(text, key, value) {
     return lines.join('\n');
 }
 
-// Writes the definition (and the palette), then rebuilds the map pages, which carry both, and the homepage's Maps list, for the workbench
+// Writes the definition (and the palette), then rebuilds the map pages, which carry both, and the map tiles, for the workbench
 // and the site to read; if the build fails, both go back as they were
 function writeAndBuild(file, text, css) {
     const original = readFileSync(file, 'utf8'), originalCss = readFileSync(CSS, 'utf8');
