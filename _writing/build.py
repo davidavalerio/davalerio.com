@@ -560,7 +560,7 @@ def writing_index(posts):
     podcasts = sorted([p for p in posts if p["kind"] == "conversation"] + appearances(), key=lambda p: p["date"], reverse=True)
     out = HEAD.format(title="Writing — David Valerio", og_title="Writing",
                       description="Essays, papers, and conversations by David Valerio.", url=SITE + "/writing/",
-                      og_type="website", og_image="", favicon=FAVICON, extra_head="", body_class="")
+                      og_type="website", og_image="", favicon=FAVICON, extra_head="", body_class=' class="index"')
     out += '    <main>\n        <header class="post">\n            <h1>Writing</h1>\n        </header>\n'
     out += section("featured", "Featured", featured(posts))
     out += section("essays", "Essays and Papers", listing([p for p in posts if p["kind"] != "conversation"]))
