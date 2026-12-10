@@ -130,11 +130,11 @@ mr['record'] = [f'{m} ({s}, {int(y)})' for m, s, y in zip(mr.minerals, mr.status
 minerals = gpd.GeoDataFrame({'kind': mr.kind.values, 'status': mr.status.values, 'record': mr.record.values, 'case_id': mr.localcaseid.values,
                              'record_acres': mr.official_acres.values, 'year': mr.actioncalyear.astype(int).values,
                              'source': f'{EDW}EDW_MineralRights_01/MapServer/0'}, geometry=mr.geometry.values, crs=CRS)
-gap = [g for g in shapely.get_parts(RANCH.difference(minerals.union_all().buffer(2))) if g.area > 5 * ACRE]
+gap = [g for g in shapely.get_parts(RANCH.difference(minerals.union_all())) if g.area > 5 * ACRE]          # the slivers where two outlines do not quite meet are far smaller
 if gap:
     minerals = pd.concat([minerals, gpd.GeoDataFrame({'kind': 'no_record', 'status': 'No mineral record in the Forest Service layer', 'record': '', 'case_id': '', 'record_acres': [round(g.area / ACRE) for g in gap],
                                                       'year': 0, 'source': f'{EDW}EDW_MineralRights_01/MapServer/0'}, geometry=gap, crs=CRS)], ignore_index=True)
-minerals['acres_text'] = [f'{a:,.2f} acres of record' if k != 'no_record' else f'About {a:,.0f} acres by GIS' for a, k in zip(minerals.record_acres, minerals.kind)]
+minerals['acres_text'] = [f'{a:,.2f} acres of record' if k != 'no_record' else f'{g.area / ACRE:,.1f} acres by GIS' for a, k, g in zip(minerals.record_acres, minerals.kind, minerals.geometry)]
 minerals['case_text'] = [f'Forest Service land status case {c}' if c else '' for c in minerals.case_id]
 layers['minerals'] = (minerals, cite_fs('Mineral Rights', 'EDW_MineralRights_01', 0))
 
@@ -197,7 +197,8 @@ layers['roads_fs'] = (roads_fs, cite_fs('Forest Service Roads', 'EDW_RoadBasic_0
 ng = pyogrio.read_dataframe(OPEN / 'NG911 Roads.gpkg', bbox=box_in('EPSG:4326')).to_crs(CRS)
 ng = clip(ng)
 ng['name'] = ng.FULL_NAME.str.title().str.replace(r'\bRd\b', 'Road', regex=True).str.replace('Bta ', 'BTA ')
-ng.loc[ng.name.isin(['Short Road', 'Us Forest Service Road']), 'name'] = ''          # a family's name and a placeholder: drawn, not named
+NAMED = {'Beaver Creek Road', 'Belle Lake Road', 'Blacktail Road', 'Buckhorn Road', 'E River Road', 'Elkhorn Road', 'Goats Pass Road', 'Magpie Road', 'Mikes Creek Road', 'BTA Cut Across Road'}
+ng.loc[~ng.name.isin(NAMED), 'name'] = ''          # only names taken from the land are written; any other road (a family's name, a placeholder) is drawn unnamed
 roads_county = ng.dissolve('name', as_index=False)[['name', 'geometry']]
 roads_county['source'] = 'https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUBRoadsNG911/FeatureServer/0'
 roads_county['geometry'] = roads_county.geometry.line_merge()
@@ -237,9 +238,9 @@ STATUS = {'A': 'Active', 'IA': 'Inactive', 'TA': 'Temporarily abandoned', 'TAO':
 PAPER = ['PNC', 'PNS', 'LOC', 'EXP']          # a permit and no hole: left off
 assert set(w.status) <= set(STATUS), set(w.status) - set(STATUS)
 TYPE = {'OG': 'Oil and gas', 'SWD': 'Saltwater disposal', 'WI': 'Water injection', 'WS': 'Water supply', 'Confidential': 'Confidential'}
-# active: the state's status A. former: plugged, or a dry hole. idle: every other well with a hole in the ground (inactive, abandoned and not yet plugged,
-# temporarily abandoned, drilling, or confidential), as the state's Well Status Designations guide describes them
-w['state'] = np.where(w.status == 'A', 'active', np.where(w.status.isin(['PA', 'DRY']), 'former', np.where(w.status.isin(PAPER), 'paper', 'idle')))
+# active: the state's status A. former: plugged, or a dry hole. other: every other well (inactive, abandoned and not yet plugged, temporarily abandoned,
+# drilling, as the state's Well Status Designations guide describes them, and confidential, whose state is not published)
+w['state'] = np.where(w.status == 'A', 'active', np.where(w.status.isin(['PA', 'DRY']), 'former', np.where(w.status.isin(PAPER), 'paper', 'other')))
 # a well is known by its state file number: its name often carries a mineral owner's surname and its operator can be a person, and no private name is written
 wells = gpd.GeoDataFrame({'file_no': w.fileno.astype(int).values,
                           'status': w.status.map(STATUS).values, 'kind': w.well_type.map(TYPE).values, 'field': w.field_name.str.title().values,
@@ -250,17 +251,18 @@ wells = gpd.GeoDataFrame({'file_no': w.fileno.astype(int).values,
 wells = wells[wells.state != 'paper'].reset_index(drop=True)
 layers['wells'] = (wells, cite_dmr('Wells', 'OGD_Wells'))
 # a pad: drilled wells within 90 m of one another
-pts = np.array([(g.x, g.y) for g in wells.geometry])
+drilled = wells[wells.status != 'Confidential'].reset_index(drop=True)          # a confidential well may not be drilled: on the map, in no pad
+pts = np.array([(g.x, g.y) for g in drilled.geometry])
 group = np.arange(len(pts))
-tree = shapely.STRtree(wells.geometry.values)
-a, b = tree.query(wells.geometry.values, predicate='dwithin', distance=90)
+tree = shapely.STRtree(drilled.geometry.values)
+a, b = tree.query(drilled.geometry.values, predicate='dwithin', distance=90)
 for i, j in zip(a, b):                       # union the groups
     gi, gj = group[i], group[j]
     if gi != gj:
         group[group == gj] = gi
 pads = []
 for gid in np.unique(group):
-    m = wells[group == gid]
+    m = drilled[group == gid]
     act = int((m.state == 'active').sum())
     pads.append({'wells': len(m), 'active': act, 'state': 'active' if act else 'former',      # active: a well the state lists as active, not one idle or shut in
                  'summary': f'{len(m)} well{"s" if len(m) > 1 else ""}' + (f', {act} active' if act else ', none active'),
@@ -268,8 +270,9 @@ for gid in np.unique(group):
 layers['pads'] = (gpd.GeoDataFrame(pads, crs=CRS), cite_dmr('Well Pads (wells within 90 m grouped)', 'OGD_Wells'))
 h = clip(gpd.read_file(f'zip://{SRC / "OGD_Horizontals_Line.zip"}', bbox=box_in('EPSG:4269')).to_crs(CRS))
 h = h[~h.linekey.str.endswith('VERT')]
-h = h[h.fileno.isin(w[w.state != 'paper'].fileno)]          # a path only where its well is drawn
-h = h.merge(pd.DataFrame({'fileno': w.fileno.astype(int), 'status': w.status.map(STATUS)}), on='fileno', how='left')
+allw = gpd.read_file(f'zip://{SRC / "OGD_Wells.zip"}', columns=['fileno', 'status'], ignore_geometry=True)          # the whole state: a path may come in from a pad outside the map
+h = h[h.fileno.isin(allw[~allw.status.isin(PAPER)].fileno)]          # a path only where a well was drilled
+h = h.merge(pd.DataFrame({'fileno': allw.fileno.astype(int), 'status': allw.status.map(STATUS)}).drop_duplicates('fileno'), on='fileno', how='left')
 laterals = gpd.GeoDataFrame({'file_no': h.fileno.astype(int).values, 'status': h.status.fillna('').values}, geometry=shapely.force_2d(h.geometry.values), crs=CRS)
 layers['laterals'] = (laterals, cite_dmr('Horizontal Well Paths', 'OGD_Horizontals_Line'))
 su = clip(gpd.read_file(f'zip://{SRC / "OGD_DrillingSpacingUnits.zip"}', bbox=box_in('EPSG:4269')).to_crs(CRS))
@@ -427,7 +430,9 @@ gn = gn[gn.within(BOX.buffer(-300))]
 rows = []
 for r in gn.itertuples():
     col, row = ~tr * (r.geometry.x, r.geometry.y)
-    win = z[0, int(row) - 75:int(row) + 76, int(col) - 75:int(col) + 76]
+    win = z[0, int(row) - 75:int(row) + 76, int(col) - 75:int(col) + 76].copy()
+    yy, xx = np.ogrid[-75:76, -75:76]
+    win[xx * xx + yy * yy > 75 * 75] = -9999          # the circle, not the square around it
     j, i = np.unravel_index(np.argmax(win), win.shape)
     x, y = tr * (int(col) - 75 + i + 0.5, int(row) - 75 + j + 0.5)
     ft = float(win.max()) / 0.3048

@@ -125,8 +125,8 @@ def pages(m):
     f.line('roads-well', GPKG, 'roads_fs', where='kind == "well"', show=m.layer('roads-well'), stroke=v('road'), weight=v('road.forest'), dash=[1.6, 1.2])
     f.line('roads-forest', GPKG, 'roads_fs', where='kind != "well"', show=m.layer('roads-forest'), stroke=v('road'), weight=v('road.forest'))
     f.line('roads-county', GPKG, 'roads_county', show=m.layer('roads-county'), stroke=v('road'), weight=v('road.county'))
-    f.data('roads-named', GPKG, 'roads_county', where='name != ""')          # a road drawn without a name takes no label
-    f.fill('gravel', GPKG, 'gravel_quarter', show=m.layer('gravel'), stroke=v('gravel'), weight=1.2)
+    f.data('roads-named', GPKG, 'roads_county', where='name != ""', show=m.layer('roads-county'))          # a road drawn without a name takes no label
+    f.fill('gravel', GPKG, 'gravel_quarter', show=m.layer('gravel'), stroke=v('gravel'), weight=1.2, dash=[3, 2])
     f.fill('tracts', GPKG, 'tracts', show=m.layer('tracts'), fill=v('ranch'), opacity=v('ranch.tint'))
     ranch = m.layer('ranchlands')
     f.fill('ranch-casing', GPKG, 'ranchlands', show=ranch, stroke='#ffffff', weight=3.0, opacity=0.7)
@@ -134,7 +134,7 @@ def pages(m):
     f.fill('park', GPKG, 'park', show=m.layer('park-line'), stroke=v('park'), weight=0.5)
     wells = m.layer('wells')
     f.point('wells-former', GPKG, 'wells', where='state == "former"', show=wells, radius=1.3, fill='#ffffff', stroke=v('well'), weight=0.5)
-    f.point('wells-idle', GPKG, 'wells', where='state == "idle"', show=wells, radius=1.3, fill=v('section'), stroke=v('well'), weight=0.5)
+    f.point('wells-other', GPKG, 'wells', where='state == "other"', show=wells, radius=1.3, fill=v('section'), stroke=v('well'), weight=0.5)
     f.point('wells-active', GPKG, 'wells', where='state == "active"', show=wells, radius=1.3, fill=v('well'), stroke='#ffffff', weight=0.4)
     f.point('pads', GPKG, 'pads', where='state == "active"', show=m.layer('pads'), radius=m['pad.size'], fill=v('well'), stroke='#ffffff', weight=0.8)
     f.point('summits', GPKG, 'summits', radius=1.0, fill=INK, stroke='#ffffff', weight=0.4)

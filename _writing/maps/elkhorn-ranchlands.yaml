@@ -179,7 +179,7 @@ layers:
   source-layer: wells
   paint:
     circle-radius: 3
-    circle-color: [match, [get, state], active, --map-well, idle, --map-contour, --paper]
+    circle-color: [match, [get, state], active, --map-well, other, --map-contour, --paper]
     circle-stroke-color: --map-well
     circle-stroke-width: 1
 - id: pads
@@ -204,16 +204,19 @@ labels:
     kind: water
   name-blacktail:
     text: Blacktail Road
-    at: [-103.492, 47.213]
+    at: [-103.4911, 47.2164]
     kind: town
+    anchor: bottom
   name-elkhorn-road:
     text: Elkhorn Road
-    at: [-103.553, 47.258]
+    at: [-103.5563, 47.2534]
     kind: town
+    anchor: left
   name-river-road:
     text: East River Road
-    at: [-103.572, 47.185]
+    at: [-103.5721, 47.187]
     kind: town
+    anchor: left
 popup:
 - layer: wells
   title: 'Well file {file_no}'
@@ -234,26 +237,6 @@ popup:
 - layer: trail-right-of-way
   title: '{name}'
   lines: ['{summary}', '{status}', 'Forest Service land status case {case_id}']
-  link: '{source}'
-- layer: minerals-reserved
-  title: Minerals of record
-  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
-  link: '{source}'
-- layer: minerals-coal
-  title: Minerals of record
-  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
-  link: '{source}'
-- layer: minerals-federal
-  title: Minerals of record
-  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
-  link: '{source}'
-- layer: minerals-none
-  title: Minerals of record
-  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
-  link: '{source}'
-- layer: tracts
-  title: '{title}'
-  lines: ['{acres_text}', '{legal}', 'Surface: {surface}', 'Minerals: {minerals}', 'Of record: {burdens}', '{record}, action of {year}']
   link: '{source}'
 - layer: roads-county
   title: '{name}'
@@ -283,6 +266,26 @@ popup:
   title: 'Horizontal well path, file {file_no}'
   lines: ['{status}', 'North Dakota Oil and Gas Division']
   link: 'https://gis.dmr.nd.gov/gisdownload.asp'
+- layer: minerals-reserved
+  title: Minerals of record
+  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
+  link: '{source}'
+- layer: minerals-coal
+  title: Minerals of record
+  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
+  link: '{source}'
+- layer: minerals-federal
+  title: Minerals of record
+  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
+  link: '{source}'
+- layer: minerals-none
+  title: Minerals of record
+  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
+  link: '{source}'
+- layer: tracts
+  title: '{title}'
+  lines: ['{acres_text}', '{legal}', 'Surface: {surface}', 'Minerals: {minerals}', 'Of record: {burdens}', '{record}, action of {year}']
+  link: '{source}'
 - layer: owner-forest
   title: National Forest System
   lines: ['Surface owner class, as BLM records it, edited 2024-11']
@@ -362,7 +365,7 @@ legend:
   items:
   - {shape: dot, color: --map-pad, label: Active well pad}
   - {shape: dot, color: --map-well, label: Active well}
-  - {shape: ring, color: --map-well, fill: --map-contour, label: 'Well not producing and not plugged: inactive, abandoned, or confidential'}
+  - {shape: ring, color: --map-well, fill: --map-contour, label: 'Other well: inactive, abandoned and not plugged, or confidential'}
   - {shape: ring, color: --map-well, label: Plugged or dry well}
   - {shape: line, color: --map-well, label: Horizontal well path}
   - {shape: line, dash: dashed, color: --map-city-line, label: Drilling spacing unit}
