@@ -72,7 +72,7 @@ function printPieces() {
         .map(d => {
             const scripts = join(MAPS, d.name);
             const py = readFileSync(join(scripts, 'map.py'), 'utf8');
-            const folder = py.match(DECLARED_PROJECT)?.[2] || d.name;
+            const folder = py.match(DECLARED_PROJECT)?.[2] || d.name;      // its Drive project; the piece is named for its own folder, since several print maps may draw one project
             // listed by the map's title: the saved one, else its web map's, else the one its map.py declares
             let title = folder, web = py.match(DECLARED_WEB)?.[2] || null;
             if (web && !existsSync(join(MAPS, web + '.yaml'))) web = null;
@@ -82,7 +82,7 @@ function printPieces() {
                     || py.match(DECLARED_TITLE)?.[5].replace(/\\(.)/g, '$1').trim()
                     || title;
             } catch { /* a settings file that will not read still lists, under its project's name */ }
-            return { name: 'print-' + folder.toLowerCase().replace(/[^a-z0-9]+/g, '-'), title, kind: 'print', folder, scripts, web, group: web ? null : 'Print Maps', date: firstDate(join(config.gis, folder)) };
+            return { name: 'print-' + d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), title, kind: 'print', folder, scripts, web, group: web ? null : 'Print Maps', date: firstDate(join(config.gis, folder)) };
         }).sort(byDate);
 }
 

@@ -285,8 +285,25 @@ function full(el) {
     state.map.once('load', () => {
         show(state, view, false);
         if (stillView) state.map.once('idle', () => (document.documentElement.dataset.still = 'ready'));
+        presets(state, el.dataset.map);
     });
     whenDrawn(state, el);
+}
+
+// A map page's preset buttons: each shows its view's layers and labels and leaves the camera where the reader has it.
+function presets(state, name) {
+    const bar = document.querySelector('.map-presets[data-map="' + name + '"]');
+    if (!bar) return;
+    bar.classList.add('live');          // shown only once the map can answer them
+    const buttons = [...bar.querySelectorAll('button')];
+    buttons.forEach(b => b.addEventListener('click', () => {
+        const v = state.def.views[b.dataset.view];
+        if (!v) return;
+        document.querySelectorAll('.maplibregl-popup-close-button').forEach(x => x.click());      // a popup of a layer about to be hidden
+        state.current = b.dataset.view;
+        layers(state, v);
+        buttons.forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+    }));
 }
 
 // A map that cannot start leaves its element as it was built: stills only.

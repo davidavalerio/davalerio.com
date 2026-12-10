@@ -403,12 +403,15 @@ CODE_URL = "https://github.com/davidavalerio/davalerio.com/tree/main/_writing/ma
 
 
 def downloads(name, m):
-    """Beneath a map page's credits, one line each: its PDF (`pdf`), the data compiled for it (`data`: a list of
+    """Beneath a map page's credits, one line each: its PDF (`pdf`, or `pdfs`, a list of `label` and `file`, for a
+    map with several printed forms), the data compiled for it (`data`: a list of
     `label`, `files` in maps/<name>/, each file linked by its format, and an optional markdown `note`, such as where
     it was drawn from), and the code that builds it, when the map has a folder of its own in _writing/maps/."""
     lines = []
     if m.get("pdf"):
         lines.append('<a href="/maps/{}/{}">Download the PDF</a>'.format(name, m["pdf"]))
+    if m.get("pdfs"):          # several printed forms of one map, each named
+        lines.append("Download the PDFs: " + ", ".join('<a href="/maps/{}/{}">{}</a>'.format(name, d["file"], esc(d["label"])) for d in m["pdfs"]))
     if m.get("data"):
         sets = ['{} ({}){}'.format(esc(d["label"]), ", ".join('<a href="/maps/{}/{}">{}</a>'.format(
             name, f, f.rsplit(".", 1)[-1].upper().replace("GEOJSON", "GeoJSON")) for f in d["files"]),
@@ -439,6 +442,12 @@ def map_page(name, m):
         out += '            <div class="subtitle">{}</div>\n'.format(md(m["note"]))
     out += '        </header>\n'
     if interactive:
+        # Views that name a preset get a button each above the map: it shows that view's layers, the camera left alone.
+        presets = [(k, v["preset"]) for k, v in m["views"].items() if v.get("preset")]
+        if len(presets) > 1:
+            out += '        <div class="map-presets" role="group" aria-label="Views" data-map="{}">{}</div>\n'.format(name, "".join(
+                '<button type="button" data-view="{}" aria-pressed="{}">{}</button>'.format(k, "true" if k == m["start"] else "false", esc(label))
+                for k, label in presets))
         # The map and its key side by side (maps/map.css stacks them on a narrow screen).
         keyed = bool(m.get("legend"))
         out += '        <div class="map-keyed">\n' if keyed else ''

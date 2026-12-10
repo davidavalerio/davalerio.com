@@ -1,0 +1,170 @@
+{
+ "about": "Settings for Elkhorn Ranchlands Gravel Exhibit, read by its build (map.py beside it, through the print engine in the davalerio.com repo, _writing/print) and tuned in the workbench. Each entry declares one setting: its kind, range and value.",
+ "settings": [
+  {
+   "key": "view",
+   "label": "Extent",
+   "group": "Page",
+   "type": "view",
+   "value": {
+    "center": [
+     -103.578,
+     47.2475
+    ],
+    "width_km": 7.4
+   },
+   "effect": "geometry"
+  },
+  {
+   "key": "title",
+   "label": "Title",
+   "group": "Text",
+   "type": "text",
+   "value": "Elkhorn Gravel Pit Proposal, 2014",
+   "effect": "structure"
+  },
+  {
+   "key": "subtitle",
+   "label": "Subtitle",
+   "group": "Text",
+   "type": "text",
+   "value": "Location and Roads of Record  ·  Billings County, North Dakota  ·  Portfolio Example, Prepared for No Proceeding",
+   "effect": "structure"
+  },
+  {
+   "key": "credits",
+   "label": "Credits",
+   "group": "Text",
+   "type": "text",
+   "value": "• Sources: the documents cited at right; USDA Forest Service land status and road records, pulled 2026-11-22; North Dakota Department of Mineral Resources section grid, file of 2026-12-09; USGS National Hydrography Dataset, 2023-12-17; North Dakota GIS Hub NG911 roads, pulled 2026-11-20.\n• Compiled from public records for reference. Not a survey: no line here locates a boundary on the ground. Not a title opinion.\n• UTM zone 13N  ·  Map by David Valerio  ·  {date}",
+   "effect": "structure"
+  },
+  {
+   "key": "fact.1",
+   "label": "Fact 1",
+   "group": "Text",
+   "type": "text",
+   "value": "An operating plan to develop a gravel pit within the NW¼ of Section 34, T144N, R102W: about 24.6 acres on National Forest System land, about 19.4 to be mined and about 5.2 of buffer. The notice gives no outline, so the whole quarter section is hatched.",
+   "effect": "structure"
+  },
+  {
+   "key": "fact.2",
+   "label": "Fact 2",
+   "group": "Text",
+   "type": "text",
+   "value": "About 3.41 miles over four existing National Forest System road segments, some 2,904 feet of it to be rebuilt. The notice does not name the segments, so no route is marked; the Forest Service’s roads of record are drawn.",
+   "effect": "structure"
+  },
+  {
+   "key": "fact.3",
+   "label": "Fact 3",
+   "group": "Text",
+   "type": "text",
+   "value": "The 2007 purchase of the surface was subject to all valid, existing mineral rights, held by about forty owners; the proposal developed private mineral rights under federal surface.",
+   "effect": "structure"
+  },
+  {
+   "key": "fact.4",
+   "label": "Fact 4",
+   "group": "Text",
+   "type": "text",
+   "value": "Environmental assessment and decision notice issued 2015-01-06; road and surface permits issued 2015-05-29; notice to proceed with the first of four mining phases, each of about five acres, 2015-12-14.",
+   "effect": "structure"
+  },
+  {
+   "key": "legend",
+   "label": "Legend",
+   "group": "Text",
+   "type": "legend",
+   "value": [
+    {
+     "items": [
+      {
+       "shape": "hatch",
+       "angle": 45,
+       "color": "#22282B",
+       "label": "NW¼ of Section 34, T144N R102W: the quarter section the notice names"
+      },
+      {
+       "shape": "line",
+       "weight": 1.3,
+       "color": "#22282B",
+       "label": "Elkhorn Ranchlands, acquired 2006 and 2007"
+      },
+      {
+       "shape": "line",
+       "weight": 0.8,
+       "color": "#22282B",
+       "label": "Named county road"
+      },
+      {
+       "shape": "line",
+       "weight": 0.4,
+       "color": "#22282B",
+       "label": "Forest Service road, with its number"
+      },
+      {
+       "shape": "line",
+       "dash": "dashed",
+       "weight": 0.4,
+       "color": "#22282B",
+       "label": "Forest Service road to a well"
+      },
+      {
+       "color": "#8A8F94",
+       "label": "Road or trail right of way of record"
+      },
+      {
+       "shape": "line",
+       "weight": 0.3,
+       "color": "#8A8F94",
+       "label": "Section line, with its number"
+      },
+      {
+       "color": "#D5D7D9",
+       "label": "Little Missouri River"
+      },
+      {
+       "shape": "line",
+       "dash": "dashed",
+       "weight": 0.7,
+       "color": "#8A8F94",
+       "label": "Elkhorn Ranch Unit, Theodore Roosevelt National Park"
+      }
+     ]
+    }
+   ],
+   "effect": "structure"
+  },
+  {
+   "key": "label.section",
+   "label": "Section Number Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 3,
+   "max": 12,
+   "step": 0.2,
+   "value": 6,
+   "effect": "structure"
+  },
+  {
+   "key": "label.road",
+   "label": "Road Name Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 3,
+   "max": 10,
+   "step": 0.2,
+   "value": 5.2,
+   "effect": "structure"
+  },
+  {
+   "key": "labels",
+   "label": "Label Positions",
+   "group": "Labels",
+   "type": "labels",
+   "value": [],
+   "effect": "structure"
+  }
+ ]
+}

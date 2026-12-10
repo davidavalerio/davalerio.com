@@ -18,6 +18,21 @@
     --map-site-ended: #A65A3A;    /* closed and cancelled */
     --map-road: #C4BEB3;
     --map-moratorium: #EAE2D6;
+    --map-owner-forest: #E2EAD2;  /* surface owner classes: light tints that sit under relief */
+    --map-owner-park: #BFD6B0;
+    --map-owner-state: #D3E0EC;
+    --map-owner-private: #F4EAD3;
+    --map-owner-water: #DCE7EE;
+    --map-ranch: #8C3B2A;         /* a holding's outline: oxide red */
+    --map-pasture: #6F8F62;
+    --map-right-of-way: #D69A3C;
+    --map-trail: #8A6A3A;
+    --map-mineral-reserved: #E2B7A6;
+    --map-mineral-coal: #CFB3D0;
+    --map-mineral-federal: #AFC6DC;
+    --map-well: #3A4145;
+    --map-pad: #3A4145;
+    --map-gravel: #B5651D;
     --map-wide: min(82rem, calc(100vw - 3rem));
     --frame: #BDB7AC;   /* the edge of anything readers can move: maps and models */
 }
@@ -245,6 +260,53 @@ body.wide main {
 
 .map-full.ready .still {
     display: none;
+}
+
+/* Preset buttons above a map page's map: each shows one view's layers */
+
+.map-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-family: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Until the live map has loaded there is nothing for them to switch: they keep their place, unseen */
+.map-presets:not(.live) {
+    visibility: hidden;
+}
+
+.map-presets button {
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--hair);
+    border-radius: 0;
+    padding: 0.35rem 0.75rem;
+    cursor: pointer;
+}
+
+.map-presets button:hover {
+    color: var(--accent);
+}
+
+.map-presets button[aria-pressed="true"] {
+    color: var(--paper);
+    background: var(--ink);
+    border-color: var(--ink);
+}
+
+.map-presets button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media print {
+    .map-presets {
+        display: none;
+    }
 }
 
 /* While the map loads, its still stands in its box at the scale and centre the map opens at (maps/map.js) */
