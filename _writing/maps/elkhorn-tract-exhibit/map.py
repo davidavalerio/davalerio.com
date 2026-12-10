@@ -46,7 +46,7 @@ SETTINGS = [
     number('label.tract', 'Tract Number Size', 'Labels', 10, 5, 18, 0.5, 'structure'),
     number('label.section', 'Section Number Size', 'Labels', 4.6, 3, 9, 0.2, 'structure'),
     number('label.road', 'Road Name Size', 'Labels', 4.8, 3, 9, 0.2, 'structure'),
-    number('table.size', 'Schedule Type Size', 'Schedule', 6.6, 5, 9, 0.1, 'structure'),
+    number('table.size', 'Schedule Type Size', 'Schedule', 6.6, 5, 7.6, 0.1, 'structure'),      # larger, and the schedule would run into the credits
     labels(),
 ]
 

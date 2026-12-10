@@ -115,6 +115,7 @@ def pages(m):
     f.fill('park', GPKG, 'park', show=m.layer('owner-park'), stroke='#5F7F52', weight=0.5)
     wells = m.layer('wells')
     f.point('wells-former', GPKG, 'wells', where='state == "former"', show=wells, radius=1.3, fill='#ffffff', stroke=v('well'), weight=0.5)
+    f.point('wells-idle', GPKG, 'wells', where='state == "idle"', show=wells, radius=1.3, fill=v('section'), stroke=v('well'), weight=0.5)
     f.point('wells-active', GPKG, 'wells', where='state == "active"', show=wells, radius=1.3, fill=v('well'), stroke='#ffffff', weight=0.4)
     f.point('pads', GPKG, 'pads', where='state == "active"', show=m.layer('pads'), radius=1.5, fill=v('well'), stroke='#ffffff', weight=0.5)
 

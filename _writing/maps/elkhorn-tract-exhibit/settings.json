@@ -184,7 +184,7 @@
    "group": "Schedule",
    "type": "number",
    "min": 5,
-   "max": 9,
+   "max": 7.6,
    "step": 0.1,
    "value": 6.6,
    "effect": "structure"

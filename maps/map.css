@@ -272,6 +272,11 @@ body.wide main {
     font-family: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
 }
 
+/* Until the live map has loaded there is nothing for them to switch: they keep their place, unseen */
+.map-presets:not(.live) {
+    visibility: hidden;
+}
+
 .map-presets button {
     font: inherit;
     font-size: 0.9rem;

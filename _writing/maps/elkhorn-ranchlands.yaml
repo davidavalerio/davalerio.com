@@ -167,7 +167,7 @@ layers:
   source-layer: wells
   paint:
     circle-radius: 3
-    circle-color: [match, [get, state], active, --map-well, --paper]
+    circle-color: [match, [get, state], active, --map-well, idle, --map-contour, --paper]
     circle-stroke-color: --map-well
     circle-stroke-width: 1
 - id: pads
@@ -192,12 +192,12 @@ labels:
     kind: water
 popup:
 - layer: wells
-  title: '{name}'
-  lines: ['{operator}', '{kind} · {status}', '{field} field', 'Spud {spud}', '{legal}', 'North Dakota Oil and Gas Division file {file_no}']
+  title: 'Well file {file_no}'
+  lines: ['{kind} · {status}', '{field} field', 'Spud {spud}', '{legal}', 'North Dakota Oil and Gas Division well file']
   link: '{source}'
 - layer: pads
   title: Well pad
-  lines: ['{summary}', 'Wells within 90 m of one another, from the state well file of 2026-12-09']
+  lines: ['{summary}', 'Wells within 90 m of one another, from the state well file']
   link: 'https://gis.dmr.nd.gov/gisdownload.asp'
 - layer: gravel
   title: '{name}'
@@ -305,6 +305,7 @@ legend:
   items:
   - {shape: dot, color: --map-pad, label: Active well pad}
   - {shape: dot, color: --map-well, label: Active well}
+  - {shape: ring, color: --map-well, fill: --map-contour, label: Inactive or temporarily abandoned well}
   - {shape: ring, color: --map-well, label: Plugged or dry well}
   - {shape: line, color: --map-well, label: Horizontal well path}
   - {shape: line, dash: dashed, color: --map-city-line, label: Drilling spacing unit}

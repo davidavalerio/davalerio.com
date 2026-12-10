@@ -8,7 +8,8 @@ Run on the mini from the repo root with QGIS's Python and its data paths:
 
 Reads the Elkhorn Ranchlands project in Drive without touching it (data.py beside this file builds it), fetches a
 coarser 3DEP elevation for the land around it, and writes vectors.pmtiles (each feature with what a reader sees on
-clicking it and the address of the record it comes from) and terrain.pmtiles into maps/elkhorn-ranchlands/.
+clicking it and the address of the record it comes from) and terrain.pmtiles into maps/elkhorn-ranchlands/, and copies
+the newest wall map and exhibit PDFs from the project beside them, so run it again after a print map is rebuilt.
 """
 import os
 import sys
@@ -40,11 +41,11 @@ maptiles.vectors({
     "rights_of_way": q("name, kind, year, holder, status, case_id, summary, source", "rights_of_way"),
     "roads_county": q("name", "roads_county"),
     "roads_fs": q("route, name, surface, maintenance, kind", "roads_fs"),
-    "laterals": q("file_no, name, operator, status", "laterals"),
+    "laterals": q("file_no, status", "laterals"),
     "gravel": q("name, legal, summary, source", "gravel_quarter"),
     "tracts": q("tract, title, phase, year, acres_text, legal, surface, minerals, burdens, record, source", "tracts"),
     "ranchlands": q("phase, year, label", "ranchlands"),
-    "wells": q("file_no, name, operator, status, kind, field, spud, state, legal, source", "wells"),
+    "wells": q("file_no, status, kind, field, spud, state, legal, source", "wells"),
     "pads": q("wells, active, state, summary", "pads"),
 }, os.path.join(OUT, "vectors.pmtiles"), scratch, minzoom=8, maxzoom=14)
 
@@ -62,5 +63,13 @@ n = maptiles.terrain([coarse, fine], os.path.join(OUT, "terrain.pmtiles"), scrat
                      region=(-103.95, 46.95, -103.1, 47.5), core=(-103.68, 47.13, -103.4, 47.31),
                      region_maxzoom=11, core_maxzoom=14, minzoom=8)
 print("terrain tiles:", n)
+# The printed forms the page offers: the newest wall map and exhibit PDFs in the project, under the names the definition gives.
+import glob  # noqa: E402
+import shutil  # noqa: E402
+for stem in ("Elkhorn-Ranchlands-Map", "Elkhorn-Ranchlands-Tract-Exhibit", "Elkhorn-Ranchlands-Gravel-Exhibit"):
+    built = sorted(glob.glob(os.path.join(SRC, "????-??-??-" + stem + ".pdf")))
+    if built:
+        shutil.copyfile(built[-1], os.path.join(OUT, stem + ".pdf"))
+        print(stem + ".pdf", "from", os.path.basename(built[-1]))
 for f in ("vectors.pmtiles", "terrain.pmtiles"):
     print(f, round(os.path.getsize(os.path.join(OUT, f)) / 1e6, 1), "MB")

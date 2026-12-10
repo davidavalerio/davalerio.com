@@ -30,7 +30,11 @@ CRS = 'EPSG:32613'
 X0, Y0, X1, Y1 = 600000, 5220000, 620000, 5240000          # the ground the four elevation tiles cover
 BOX = box(X0, Y0, X1, Y1)
 ACRE = 4046.8564224
-PULLED = '2026-12-10'
+import zipfile
+from datetime import date
+_dmr = SRC / 'OGD_Wells.zip'
+PULLED = date.fromtimestamp(_dmr.stat().st_mtime).isoformat()                                            # the day the state's files were downloaded
+FILED = '%04d-%02d-%02d' % max(i.date_time for i in zipfile.ZipFile(_dmr).infolist())[:3]                 # the day the state wrote them
 LAND, OPEN = Path(gis('Western North Dakota Land Status')), Path(gis('Western North Dakota Open Data'))
 FS, BLM = LAND / 'Forest Service Dakota Prairie Grasslands.gpkg', LAND / 'BLM Land Status.gpkg'
 EDW = 'https://apps.fs.usda.gov/arcx/rest/services/EDW/'
@@ -56,7 +60,7 @@ def cite_fs(what, service, n):
 
 
 cite_dmr = lambda what, f: (f'{what}: North Dakota Department of Mineral Resources, Oil and Gas Division, {PULLED}\n'
-                            f'North Dakota Department of Mineral Resources, Oil and Gas Division, GIS data download, {f}.zip, file of 2026-12-09. '
+                            f'North Dakota Department of Mineral Resources, Oil and Gas Division, GIS data download, {f}.zip, file of {FILED}. '
                             f'https://gis.dmr.nd.gov/downloads/oilgas/shapefile/{f}.zip . NAD 83. Pulled {PULLED}.')
 cite_nhd = lambda what: (f'{what}: USGS National Hydrography Dataset, 2023-12-17\n'
                          'U.S. Geological Survey, National Hydrography Dataset Best Resolution, staged GeoPackages for subbasins 10110203 and 10110205, '
@@ -75,7 +79,7 @@ phases = gpd.GeoDataFrame({'phase': acq.phase.values, 'year': acq.actioncalyear.
                            'label': [f'{p}, {int(y)}' for p, y in zip(acq.phase, acq.actioncalyear)]}, geometry=acq.geometry.values, crs=CRS)
 layers['ranchlands'] = (phases, cite_fs('Acquisition and Surface Ownership', 'EDW_SurfaceOwnership_01', 0))
 
-# its tracts: each separate piece of ground, numbered west to east within its phase
+# its tracts: each separate piece of ground, numbered largest first within its phase
 rows = []
 for r in phases.itertuples():
     for part in sorted(shapely.get_parts(r.geometry), key=lambda p: (-p.area,)):
@@ -217,8 +221,9 @@ w = clip(gpd.read_file(f'zip://{SRC / "OGD_Wells.zip"}', bbox=box_in('EPSG:4269'
 STATUS = {'A': 'Active', 'IA': 'Inactive', 'TA': 'Temporarily abandoned', 'TAO': 'Temporarily abandoned', 'PA': 'Plugged and abandoned', 'DRY': 'Dry hole',
           'AB': 'Abandoned', 'PNC': 'Permit cancelled', 'LOC': 'Permitted, not drilled', 'EXP': 'Permit expired', 'Confidential': 'Confidential'}
 TYPE = {'OG': 'Oil and gas', 'SWD': 'Saltwater disposal', 'WI': 'Water injection', 'WS': 'Water supply', 'Confidential': 'Confidential'}
-w['state'] = np.where(w.status.isin(['A', 'IA', 'TA', 'TAO']), 'active', np.where(w.status.isin(['PA', 'DRY', 'AB']), 'former', 'paper'))
-wells = gpd.GeoDataFrame({'file_no': w.fileno.astype(int).values, 'name': w.well_name.str.title().values, 'operator': w.operator.str.title().values,
+w['state'] = np.where(w.status == 'A', 'active', np.where(w.status.isin(['IA', 'TA', 'TAO']), 'idle', np.where(w.status.isin(['PA', 'DRY', 'AB']), 'former', 'paper')))
+# a well is known by its state file number: its name often carries a mineral owner's surname and its operator can be a person, and no private name is written
+wells = gpd.GeoDataFrame({'file_no': w.fileno.astype(int).values,
                           'status': w.status.map(STATUS).values, 'kind': w.well_type.map(TYPE).values, 'field': w.field_name.str.title().values,
                           'spud': w.spud_date.astype(str).str[:10].replace('NaT', '').replace('None', '').values, 'state': w.state.values,
                           'legal': [f'{q} Sec. {s}, T{t}N R{r}W' for q, s, t, r in zip(w.qq, w.sec, w.twp, w.rng)],
@@ -239,15 +244,14 @@ pads = []
 for gid in np.unique(group):
     m = wells[group == gid]
     act = int((m.state == 'active').sum())
-    pads.append({'wells': len(m), 'active': act, 'state': 'active' if act else 'former',
+    pads.append({'wells': len(m), 'active': act, 'state': 'active' if act else 'former',      # active: a well the state lists as active, not one idle or shut in
                  'summary': f'{len(m)} well{"s" if len(m) > 1 else ""}' + (f', {act} active' if act else ', none active'),
                  'geometry': Point(m.geometry.x.mean(), m.geometry.y.mean())})
 layers['pads'] = (gpd.GeoDataFrame(pads, crs=CRS), cite_dmr('Well Pads (wells within 90 m grouped)', 'OGD_Wells'))
 h = clip(gpd.read_file(f'zip://{SRC / "OGD_Horizontals_Line.zip"}', bbox=box_in('EPSG:4269')).to_crs(CRS))
 h = h[~h.linekey.str.endswith('VERT')]
-h = h.merge(pd.DataFrame({'fileno': w.fileno.astype(int), 'name': w.well_name.str.title(), 'operator': w.operator.str.title(), 'status': w.status.map(STATUS)}), on='fileno', how='left')
-laterals = gpd.GeoDataFrame({'file_no': h.fileno.astype(int).values, 'name': h.name.fillna('').values, 'operator': h.operator.fillna('').values,
-                             'status': h.status.fillna('').values}, geometry=shapely.force_2d(h.geometry.values), crs=CRS)
+h = h.merge(pd.DataFrame({'fileno': w.fileno.astype(int), 'status': w.status.map(STATUS)}), on='fileno', how='left')
+laterals = gpd.GeoDataFrame({'file_no': h.fileno.astype(int).values, 'status': h.status.fillna('').values}, geometry=shapely.force_2d(h.geometry.values), crs=CRS)
 layers['laterals'] = (laterals, cite_dmr('Horizontal Well Paths', 'OGD_Horizontals_Line'))
 su = clip(gpd.read_file(f'zip://{SRC / "OGD_DrillingSpacingUnits.zip"}', bbox=box_in('EPSG:4269')).to_crs(CRS))
 units = gpd.GeoDataFrame({'formation': su.formation.values, 'acres': su.dssize.astype(int).values,
@@ -256,9 +260,12 @@ layers['spacing_units'] = (units, cite_dmr('Drilling Spacing Units', 'OGD_Drilli
 
 # ---- the 2014 gravel proposal: the quarter section the Forest Service's notice names, cut from the section grid
 s34 = sections[(sections.township == 144) & (sections.range == 102) & (sections.section == 34)].geometry.iloc[0]
-c = s34.centroid
-bx0, by0, bx1, by1 = s34.bounds
-nw = s34.intersection(box(bx0 - 10, c.y, c.x, by1 + 10))
+# its north-west quarter, from the section's own corners (the grid's sections lean a little in this projection): the
+# north-west corner, the middles of the north and west sides, and the middle of the section
+ring = np.array(s34.minimum_rotated_rectangle.exterior.coords[:-1])
+ctr = ring.mean(axis=0)
+corner = {('N' if y > ctr[1] else 'S') + ('W' if x < ctr[0] else 'E'): np.array([x, y]) for x, y in ring}
+nw = shapely.Polygon([corner['NW'], (corner['NW'] + corner['NE']) / 2, ctr, (corner['NW'] + corner['SW']) / 2]).intersection(s34)
 gravel = gpd.GeoDataFrame({'name': ['Gravel proposal, 2014'], 'legal': ['NW¼ Sec. 34, T144N R102W'], 'acres': [round(nw.area / ACRE, 1)],
                            'summary': ['24.6 acres within this quarter section: 19.4 to be mined, 5.2 of buffer'],
                            'source': ['https://www.fs.usda.gov/r01/dpg/projects/37369']}, geometry=[nw], crs=CRS)
@@ -296,7 +303,7 @@ def burden_text(geom):
         t = f'{r.name if "right of way" not in r.name else ("County road" if r.holder == "Billings County" else "Road")} right of way, {r.year}'
         if t not in out:
             out.append(t)
-    al_ = sorted({a.allotment for a in allot.itertuples() if a.geometry.intersection(geom).area > 5 * ACRE})
+    al_ = sorted({a.allotment for a in allot.itertuples() if a.geometry.intersection(geom).area > min(5 * ACRE, geom.area / 2)})
     if al_:
         out.append('Grazing allotment' + ('s ' if len(al_) > 1 else ' ') + ', '.join(al_))
     return '; '.join(out)
@@ -318,7 +325,7 @@ with open(OUT / 'Tract Schedule.csv', 'w', newline='', encoding='utf-8') as f:
     for r in tracts.itertuples():
         wr.writerow([r.tract, r.phase, r.year, r.legal, f'{r.gis_acres:.1f}', r.surface, r.minerals, r.burdens, r.record])
     for r in phases.itertuples():
-        wr.writerow(['', r.phase + ' total', r.year, '', f'{r.gis_acres:.1f}', f'Record acres {r.record_acres:,.2f}', '', '', f'Forest Service land status case {r.case_id}'])
+        wr.writerow(['', r.phase + ' total', r.year, '', f'{tracts[tracts.phase == r.phase].gis_acres.sum():.1f}', f'Record acres {r.record_acres:,.2f}', '', '', f'Forest Service land status case {r.case_id}'])
 
 # ---- hatching for the black-and-white exhibit: parallel lines across each phase, drawn as lines so they print as vectors
 def hatch(geom, spacing, angle):
