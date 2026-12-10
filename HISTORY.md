@@ -19,3 +19,7 @@ Also retired: "The consulting offer (AI training and implementation) is currentl
 ## Consulting Page Removed
 
 In November 2026 David had the archived `consulting.html` removed from the site. It remains in git history (last version in PR [#47](https://github.com/davidavalerio/davalerio.com/pull/47)).
+
+## Homepage Leads With the Work
+
+In December 2026 the calling-card first screen (the Williston line drawing with the name card over it) and the three date lists beneath it gave way to a letterhead over the work: the newest maps as tiles and six featured pieces. The full lists moved to a Maps page and a Writing page, the podcasts to a section of the Writing page, and `home/hero-light.jpg` and `home/hero-phone-light.jpg` were removed.
