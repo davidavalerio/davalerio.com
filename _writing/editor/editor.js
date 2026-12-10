@@ -173,7 +173,7 @@ function tidy(root) {
     for (const e of [...root.querySelectorAll('strong strong, em em, del del')]) e.replaceWith(...e.childNodes);
     root.normalize();
     for (const e of [...root.querySelectorAll('strong, em, del')]) {
-        while (e.isConnected && e.nextSibling && e.nextSibling.nodeType === 1 && e.nextSibling.tagName === e.tagName) {
+        while (e.parentNode && e.nextSibling && e.nextSibling.nodeType === 1 && e.nextSibling.tagName === e.tagName) {
             e.append(...e.nextSibling.childNodes);
             e.nextSibling.remove();
         }
@@ -192,12 +192,12 @@ async function edit(name) {
         const tpl = el('template');
         tpl.innerHTML = n.html;
         const kids = [...tpl.content.childNodes].filter(c => c.nodeType === 1 || (c.nodeType === 3 && c.data.trim()));
-        if (kids.length === 1 && kids[0].nodeType === 1 && simple(kids[0])) return kids[0];
+        if (!n.lock && kids.length === 1 && kids[0].nodeType === 1 && simple(kids[0])) return kids[0];
         const box = el('div', { className: 'locked', contentEditable: 'false', title: 'This part is edited in Obsidian' });
         box.append(tpl.content);
-        if (box.querySelector('img[src^="http"]:not([src^="https://davalerio.com/"])')) {
+        if (n.off || box.querySelector('img[src^="http"]:not([src^="https://davalerio.com/"])')) {
             box.classList.add('elsewhere');
-            box.title = 'This image is not on the site, so the published page leaves it out';
+            box.title = 'The published page leaves this out';
         }
         return box;
     };
@@ -242,7 +242,7 @@ async function edit(name) {
             if (node.nodeType !== 1) continue;
             const html = node.outerHTML;
             const kept = node._src != null && (node._html === html || node.classList.contains('locked'));
-            const src = kept ? node._src : block(tidy(node.cloneNode(true)));
+            const src = kept ? node._src : node.classList.contains('locked') ? '' : block(tidy(node.cloneNode(true)));
             if (!src) continue;
             const sep = node._src != null && node._prev === prev ? node._sep : prev ? '\n\n' : '';
             binds.push([node, { _src: src, _sep: sep, _prev: prev, _html: html }]);
@@ -267,7 +267,7 @@ async function edit(name) {
             const r = await api('/api/save', {
                 name: note.name, hash: note.hash, title: h1.textContent.replace(/\s+/g, ' ').trim(),
                 subtitle: sub.textContent.replace(/\s+/g, ' ').trim(), body: out.body, force, rename,
-            }, leaving && out.body.length < 30000);
+            }, leaving && new Blob([out.body]).size < 50000);
             if (rename) retitled = false;
             for (const [node, keep] of out.binds) Object.assign(node, keep);
             if (r.name !== note.name) history.replaceState(null, '', '/e/' + encodeURIComponent(r.name));
@@ -281,7 +281,7 @@ async function edit(name) {
             saved = 'Not Saved';
             if (e.status === 409) {
                 clash = true;
-                say('This note changed in Obsidian while it was being edited here.', act('Keep This Version', () => save(true)), act('Load the Obsidian Version', reload));
+                say('This note changed in Obsidian while it was being edited here.', act('Keep This Version', () => save(true)), act('Load the Obsidian Version', () => reload()));
             } else say(`Not saved: ${e.message}`, act('Try Again', () => save()));
         }
         saving = false;
@@ -315,6 +315,14 @@ async function edit(name) {
         if (!body.firstChild) body.append(el('p', {}, el('br')));
     };
 
+    // Everything typed so far, saved: waits out a save under way, then saves what came after it
+    const flush = async () => {
+        for (let i = 0; i < 100 && saving; i++) await new Promise(ok => setTimeout(ok, 50));
+        again = false;
+        if (dirty && !clash) await save();
+        return !dirty && !saving;
+    };
+
     const changed = () => {
         settle();
         dirty = true;
@@ -324,10 +332,12 @@ async function edit(name) {
         timer = setTimeout(save, 800);
     };
 
-    const reload = async () => {
+    const reload = async quiet => {
         const y = scrollY;
         try {
-            show(await api('/api/note?name=' + encodeURIComponent(note.name)));
+            const fresh = await api('/api/note?name=' + encodeURIComponent(note.name));
+            if (quiet && (dirty || saving)) return;
+            show(fresh);
             clash = false;
             say();
             scrollTo(0, y);
@@ -427,6 +437,7 @@ async function edit(name) {
     };
 
     const publish = async () => {
+        if (clash) return;
         if (!go.armed) {
             go.armed = setTimeout(() => {
                 go.armed = 0;
@@ -442,8 +453,7 @@ async function edit(name) {
         go.textContent = 'Publishing…';
         const was = note.status === 'published';
         try {
-            await save();
-            if (dirty || saving) throw new Error('The latest changes are not saved yet; try again in a moment');
+            if (!await flush()) throw new Error('The latest changes are not saved yet; try again in a moment');
             Object.assign(note, await api('/api/publish', { name: note.name, hash: note.hash }));
             say(`${was ? 'Updated' : 'Published'}. The live page shows it in about a minute.`, el('a', { href: note.url, target: '_blank', textContent: ' View Live Page' }));
         } catch (e) {
@@ -473,7 +483,16 @@ async function edit(name) {
     }));
     state = el('span');
     go = el('button', { type: 'button', className: 'go', onclick: publish });
-    bar.replaceChildren(el('a', { href: '/', textContent: '← Essays' }), tools, el('div', { className: 'side' }, state, go));
+    const back = el('a', { href: '/', textContent: '← Essays' });
+    back.onclick = async e => {
+        if (!dirty && !saving) return;
+        e.preventDefault();
+        if (await flush()) location.href = '/';
+    };
+    bar.replaceChildren(back, tools, el('div', { className: 'side' }, state, go));
+    window.addEventListener('beforeunload', e => {
+        if (dirty || saving) e.preventDefault();
+    });
 
     meta = el('p', { className: 'meta' });
     h1 = el('h1', { contentEditable: 'plaintext-only' });
@@ -548,7 +567,7 @@ async function edit(name) {
         if (document.hidden || dirty || saving || busy || clash) return;
         try {
             const r = await api('/api/hash?name=' + encodeURIComponent(note.name));
-            if (r.hash !== note.hash && !dirty && !saving) await reload();
+            if (r.hash !== note.hash && !dirty && !saving) await reload(true);
         } catch (e) {
             if (e.status === 404) {
                 clash = true;

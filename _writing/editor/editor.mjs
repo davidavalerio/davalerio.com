@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
-import { basename, dirname, join, normalize } from 'node:path';
+import { basename, dirname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, sendFile } from '../serve.mjs';
 
@@ -91,11 +91,11 @@ const slugOf = note => (new RegExp(`^${URL_BASE}([a-z0-9-]+)/$`).exec(note.url) 
 const slugify = title => title.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ')
     .replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// A published piece leaves out the images a note carries from elsewhere on the web: the site shows
-// only images it holds itself, and the editor marks the others as not shown.
+// A published piece leaves out the images a note carries from elsewhere on the web (the site shows
+// only images it holds itself) and Obsidian's own comments (%%…%%); the editor marks both as not shown.
 const ELSEWHERE = String.raw`!\[[^\]]*\]\(\s*<?https?:\/\/(?!davalerio\.com\/)[^)\s>]*>?(?:\s+"[^"]*")?\s*\)`;
-const forSite = md => md.replace(new RegExp(String.raw`\[\s*${ELSEWHERE}\s*\]\([^)]*\)`, 'g'), '').replace(new RegExp(ELSEWHERE, 'g'), '')
-    .replace(/\n[ \t]*\n(\s*\n)+/g, '\n\n');
+const forSite = md => md.replace(/%%[\s\S]*?%%/g, '').replace(new RegExp(String.raw`\[\s*${ELSEWHERE}\s*\]\([^)]*\)`, 'g'), '')
+    .replace(new RegExp(ELSEWHERE, 'g'), '').replace(/\n[ \t]*\n(\s*\n)+/g, '\n\n');
 
 // --- A note's body as blocks: each top-level piece of markdown with the HTML it becomes ---
 
@@ -139,12 +139,25 @@ function blocks(body) {
         open = Math.max(0, open + balance(parts[i]));
         sep = trail;
     });
+    for (const b of out) {
+        // a link or footnote definition rides in the source of the block above it and shows nowhere, and an
+        // Obsidian comment is not published: such a block is kept as typed, never written again by the page
+        if (/^ {0,3}\[[^\]]+\]:/m.test(b.src) || /%%/.test(b.src)) b.lock = true;
+        if (/%%/.test(b.src)) b.off = true;
+    }
+    // the notes Pandoc gathers at the foot come after the last block: shown, and no part of it
+    const last = out[out.length - 1], foot = last.html.search(/<(section|aside)[^>]*\bfootnotes\b/);
+    if (foot !== -1) {
+        out.push({ src: '', sep: '', html: last.html.slice(foot), lock: true });
+        last.html = last.html.slice(0, foot).trim();
+    }
     return { head: body.slice(0, offs[starts[0] - 1]), tail: sep, blocks: out };
 }
 
 // --- The site: a checkout held at origin/main, read for what is live and built from to publish ---
 
 function refresh() {
+    if (resolve(SITE) === resolve(ROOT)) throw new Error('EDITOR_SITE must be a checkout of its own, not this one');
     if (!existsSync(SITE)) {
         mkdirSync(dirname(SITE), { recursive: true });
         run('git', ['-C', ROOT, 'fetch', 'origin', 'main']);
@@ -187,9 +200,9 @@ function list() {
             const n = read(name);
             return { name, title: n.title, subtitle: n.subtitle, status: n.status, date: n.date, words: (n.body.match(/\S+/g) || []).length };
         } catch {
-            return null;
+            return { name, title: name.slice(0, -3), subtitle: '', status: '', date: '', words: 0 };
         }
-    }).filter(Boolean);
+    });
 }
 
 function open(name) {
@@ -210,7 +223,7 @@ function save({ name, hash: seen, title, subtitle, body, force, rename }) {
     writeFileSync(path, raw);
     // the vault keeps a note's title in its file name too; the page asks once the title is settled
     const renamed = title.replace(/[/\\:]/g, '-').trim() + '.md';
-    if (rename && renamed !== name && !renamed.startsWith('.') && !readdirSync(ESSAYS).some(f => f.toLowerCase() === renamed.toLowerCase())) {
+    if (rename && renamed !== name && !renamed.startsWith('.') && !readdirSync(ESSAYS).some(f => f !== name && f.toLowerCase() === renamed.toLowerCase())) {
         renameSync(path, join(ESSAYS, renamed));
         name = renamed;
     }
@@ -225,11 +238,16 @@ function publish({ name, hash: seen }) {
     if (!text.trim()) throw new Fail(422, 'There is no text to publish yet');
     const link = /!?\[\[[^\]]*\]\]/.exec(text);
     if (link) throw new Fail(422, `This note has an Obsidian link or embed, which the site cannot show: ${link[0]}`);
-    for (const m of text.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/g)) {
-        if (!m[1].startsWith('/') && !m[1].startsWith('https://davalerio.com/')) throw new Fail(422, `This image is not on the site yet: ${m[1]}`);
-    }
+    if (get(n.fm, 'map')) throw new Fail(422, 'A piece with a map is published from a session, not from here');
     refresh();
+    // every image the page would show has to be one the site holds, however the note writes it
+    for (const m of pandoc(['-f', MD, '-t', 'html', '--wrap=none'], text).matchAll(/<img\b[^>]*?\ssrc="([^"]*)"/g)) {
+        const src = m[1].replace(/^https:\/\/davalerio\.com(?=\/)/, '').split(/[?#]/)[0];
+        if (!src.startsWith('/') || !existsSync(join(SITE, decodeURIComponent(src)))) throw new Fail(422, `This image is not on the site: ${m[1]}`);
+    }
     let slug = slugOf(n);
+    const twin = slug && readdirSync(ESSAYS).find(f => f !== name && f.endsWith('.md') && get((split(readFileSync(join(ESSAYS, f), 'utf8')) || {}).fm || '', 'url') === n.url);
+    if (twin) throw new Fail(422, `Another note carries this piece's address: ${twin.slice(0, -3)}`);
     const old = slug && post(slug);
     if (slug && !old) throw new Fail(422, `The site has no piece at /writing/${slug}/ to update`);
     if (!slug) {
@@ -237,7 +255,7 @@ function publish({ name, hash: seen }) {
         if (!slug) throw new Fail(422, 'The title has nothing to make a web address from');
         if (post(slug)) throw new Fail(422, `Another piece is already published at /writing/${slug}/`);
     }
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(n.date) ? n.date : today();
+    const date = old ? get(old.fm, 'date').slice(0, 10) : /^\d{4}-\d{2}-\d{2}$/.test(n.date) ? n.date : today();
     let fm = old ? set(old.fm, 'title', n.title) : `title: ${scalar(n.title)}\ndate: '${date}'\nkind: essay\n`;
     fm = n.subtitle ? set(fm, 'subtitle', n.subtitle) : drop(fm, 'subtitle');
     if (old) rmSync(old.path);
@@ -253,8 +271,10 @@ function publish({ name, hash: seen }) {
         try { refresh(); } catch {}
         throw new Fail(500, `Publishing failed, and nothing went live: ${String(e.stderr || e.message).trim().split('\n').slice(-3).join(' ')}`);
     }
+    // the note as it stands now, in case it was changed while the site was building
+    n = read(name);
     let note = set(set(n.fm, 'status', 'published'), 'url', `${URL_BASE}${slug}/`);
-    if (!old || !n.date) note = set(note, 'date', date);
+    if (!n.date) note = set(note, 'date', date);
     writeFileSync(notePath(name), `---\n${note}---\n${n.body}`);
     n = read(name);
     return { hash: n.hash, status: n.status, date: n.date, url: n.url, live: live(n) };
@@ -273,9 +293,10 @@ function json(res, status, data) {
 
 function body(req) {
     return new Promise((ok, fail) => {
-        let text = '';
-        req.on('data', c => { text += c; if (text.length > 1 << 24) req.destroy(); });
-        req.on('end', () => { try { ok(JSON.parse(text)); } catch { fail(new Fail(400, 'Not understood')); } });
+        const chunks = [];
+        let size = 0;
+        req.on('data', c => { chunks.push(c); if ((size += c.length) > 1 << 24) req.destroy(); });
+        req.on('end', () => { try { ok(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { fail(new Fail(400, 'Not understood')); } });
         req.on('error', fail);
     });
 }
@@ -295,9 +316,9 @@ try {
 
 createServer(async (req, res) => {
     if (req.headers['tailscale-user-login'] !== OWNER) return res.writeHead(403).end('Not yours');
-    const url = new URL(req.url, 'http://x');
-    const path = normalize(decodeURIComponent(url.pathname));
     try {
+        const url = new URL(req.url, 'http://x');
+        const path = normalize(decodeURIComponent(url.pathname));
         if (path.startsWith('/api/')) {
             if (req.method === 'POST') {
                 if (req.headers['x-editor'] !== '1') throw new Fail(403, 'Not from the editor');
@@ -316,6 +337,6 @@ createServer(async (req, res) => {
         sendFile(req, res, join(ROOT, path));
     } catch (e) {
         if (!(e instanceof Fail)) console.error(e);
-        json(res, e.status || 500, { error: e instanceof Fail ? e.message : 'Something went wrong on the mini', ...(e.data || {}) });
+        json(res, e instanceof Fail ? e.status : 500, { error: e instanceof Fail ? e.message : 'Something went wrong on the mini' });
     }
 }).listen(PORT, '127.0.0.1', () => console.log(`editor on http://127.0.0.1:${PORT}/ for ${OWNER}`));
