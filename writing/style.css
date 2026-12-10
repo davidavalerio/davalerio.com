@@ -5,7 +5,7 @@
     --paper: #FDFCFA;
     --accent: #5E4B8B;
     --quote: #3A4145;
-    --measure: 41rem;
+    --measure: 68rem;
 }
 
 * {
@@ -302,11 +302,6 @@ footer.post {
 
 /* The Maps page and the Writing page (maps_index and writing_index in _writing/build.py); the homepage
    carries a copy of the tiles' and the featured pieces' styles in index.html, kept in step */
-
-body.index header.site,
-body.index main {
-    max-width: 68rem;
-}
 
 .tiles,
 .featured,
