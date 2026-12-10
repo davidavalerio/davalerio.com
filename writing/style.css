@@ -507,15 +507,19 @@ footer.band img {
 .subscribe {
     position: relative;
     max-width: 26rem;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 footer.post .subscribe {
-    margin: 0.6rem 0 2.2rem;
+    margin-top: 0.6rem;
+    margin-bottom: 2.2rem;
 }
 
 .subscribe label {
     display: block;
     margin-bottom: 0.55rem;
+    text-align: center;
     font-size: 0.9rem;
     color: var(--stone);
 }

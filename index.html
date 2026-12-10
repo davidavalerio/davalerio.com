@@ -328,7 +328,7 @@
             }
         }
 
-        /* Posts by Email, a band below the work, at the column's left edge. The form is a hand-made copy of
+        /* Posts by Email, a band below the work, centered in the column. The form is a hand-made copy of
            SUBSCRIBE in _writing/build.py, and these styles a copy of writing/style.css's; keep all in step. */
 
         .subscribe-band {
@@ -345,11 +345,14 @@
             position: relative;
             width: 100%;
             max-width: 26rem;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .subscribe label {
             display: block;
             margin-bottom: 0.55rem;
+            text-align: center;
             font-size: 0.9rem;
             color: var(--stone);
         }
