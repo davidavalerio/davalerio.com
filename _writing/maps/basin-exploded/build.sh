@@ -15,6 +15,6 @@ blender -b --python "$HERE/render.py" -- "$W/work" "$W/work/test.png" 4 48      
 $PY "$HERE/gray.py" "$W/work/test.png" "$W/work/test_gray.png"       # the grayscale bowl test
 blender -b --python "$HERE/render.py" -- "$W/work" "$W/work/final.png" 12.963 128 # final, 350 dpi at page size
 $PY "$HERE/finish.py" "$W/work" "$W/work/final.png" "$OUT"            # the render and where things fall in it, into $OUT/Render
-P=$HERE/../../print; uv run -q --project "$P" python "$P/build.py" "$HERE" --project "$OUT" --png --move   # the page: PDF and PNG into $OUT
+P=$HERE/../../print; uv run -q --project "$P" python "$P/build.py" "$HERE" --project "$OUT" --move   # the page: PDF and PNG into $OUT
 $PY "$HERE/prep.py" "$W/downloads" "$W/web" notex 290                  # the sheets again at web resolution
 $PY "$HERE/web.py" "$W/work" "$W/web" "$OUT/Web"                       # the model's files: sheets, colours, model.json

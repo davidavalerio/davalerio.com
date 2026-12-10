@@ -13,6 +13,7 @@ from printmap import text, labels, web, INK, STONE, BuildError
 
 NAME = 'Basin Exploded'
 PROJECT = 'Basin Exploded'  # its project in the Drive GIS folder: the data it draws, and where its PDF and PNG go
+PNG = True                  # every build draws the PNG: the map's page on the site shows it
 WEB = 'basin-exploded'
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAMES = {'ground': ('Ground Surface', None), 'pierre': ('Pierre Shale and Colorado Group', 'Cretaceous, 97–70 Million Years'),

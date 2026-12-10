@@ -2,7 +2,7 @@
 
 <map> is the map's folder in the repo, as a path or by its name (nd-geology for _writing/maps/nd-geology/). Reads its
 map.py and settings.json, writes each page as HTML, prints it in the pinned Chromium, joins the pages and checks the
-PDF; with --png it also draws a PNG from it, for a look at the build or a picture of the map. The data is read from the map's project in the Drive GIS folder (PROJECT in its map.py), or
+PDF; with --png, or for a map whose map.py says PNG = True, it also draws a PNG from it. The data is read from the map's project in the Drive GIS folder (PROJECT in its map.py), or
 from --project. Everything is made in the out folder (default: a folder of this build's own under
 ~/.local/share/workbench/print/<map>-<mark of the project folder>/); with --move, a build that passes every check is
 then moved into the project folder as YYYY-MM-DD-Name-Map.pdf (with its PNG, when one was drawn). A map's relief is
@@ -51,6 +51,7 @@ def load(scripts, project=None, **opts):
     saved = opts.pop('saved', None)
     m = pm.Map(project, mod.SETTINGS, pm.load_settings(scripts) if saved is None else saved, web=getattr(mod, 'WEB', None), **opts)
     m.name = mod.NAME
+    m.png = bool(getattr(mod, 'PNG', False))          # a map whose picture is used elsewhere has one drawn on every build
     m.output = getattr(mod, 'OUTPUT', None) or mod.NAME.replace(' ', '-') + '-Map'      # the files' name, after the date
     mod.pages(m)
     m.check_web()
@@ -122,6 +123,7 @@ def build(scripts, project=None, out=None, labels=True, move=False, quiet=False,
         ok &= r['ok']
         reports.append(f'page {p.n} ({p.size}):\n{r["report"]}')
     dpi = 200 if max(m.pages[0].w_in, m.pages[0].h_in) <= 17 else 100
+    png = png or m.png
     if not png:
         images = []
     elif len(pdfs) == 1:
