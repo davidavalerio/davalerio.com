@@ -496,7 +496,7 @@ def map_tiles(maps, shown=None, lead=False):
 
     def tile(i, name, m):
         t, href = thumbs[name], "/maps/{}/".format(name)
-        extra = ' loading="lazy"' if i > 1 else ""
+        extra = ' loading="lazy"' if i > 2 else ""
         if t.get("position"):
             extra += ' style="object-position: {}"'.format(esc(t["position"]))
         thumb = '<a class="thumb" href="{}" tabindex="-1"><img src="/{}" alt="{}" width="1200" height="800"{}></a>'.format(
