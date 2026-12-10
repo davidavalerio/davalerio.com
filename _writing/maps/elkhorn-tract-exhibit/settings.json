@@ -52,7 +52,7 @@
    "label": "Credits",
    "group": "Text",
    "type": "text",
-   "value": "• Sources: USDA Forest Service land status records, pulled 2026-11-22; North Dakota Department of Mineral Resources section grid, file of 2026-12-09; USGS National Hydrography Dataset, 2023-12-17; North Dakota GIS Hub NG911 roads, pulled 2026-11-20.\n• Compiled from public records for reference. Not a survey: no line here locates a boundary on the ground. Not a title opinion: it states what the cited records state, as of the dates given.\n• UTM zone 13N  ·  Map by David Valerio  ·  {date}",
+   "value": "• Sources: USDA Forest Service land status records, pulled 2026-11-22; North Dakota Department of Mineral Resources section grid, file of 2026-12-09; USGS National Hydrography Dataset, 2023-12-17; North Dakota GIS Hub NG911 roads, pulled 2026-11-20.\n• Compiled from public records for reference. Not a survey: no line here locates a boundary on the ground. Not a title opinion: it states what the cited records state, as of the dates given.\n• NAD 83, UTM zone 13N  ·  Map by David Valerio  ·  {date}",
    "effect": "structure"
   },
   {
@@ -68,7 +68,7 @@
    "label": "Schedule Note",
    "group": "Text",
    "type": "text",
-   "value": "Acres by GIS are measured from the Forest Service’s mapped outlines and differ from the acres of record, which the land status record gives only for each purchase. A section marked (pt) is held in part. Minerals are as the Forest Service’s mineral rights layer states them; it describes the reservation in each acquisition deed, not who holds the minerals today. A road right of way is drawn and listed as the record maps it; its width is in its instrument, not here.",
+   "value": "Acres by GIS, the mineral acres among them, are measured from the Forest Service’s mapped outlines and differ from the acres of record, which the land status record gives only for each purchase. Sections are named whole or in part (pt); the public layer carries no aliquot descriptions, which are in the deeds. Minerals are as the Forest Service’s mineral rights layer states them, each with its case; it describes the reservation in each acquisition deed, not who holds the minerals today. A right of way is listed with its case where the record maps it on the tract; its width is in its instrument, not here.",
    "effect": "structure"
   },
   {

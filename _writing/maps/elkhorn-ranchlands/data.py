@@ -26,7 +26,7 @@ SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from drive import gis  # noqa: E402
 OUT.mkdir(parents=True, exist_ok=True)
-CRS = 'EPSG:32613'
+CRS = 'EPSG:26913'            # NAD 83, UTM zone 13N: the datum of the elevation and of the state's files
 X0, Y0, X1, Y1 = 600000, 5220000, 620000, 5240000          # the ground the four elevation tiles cover
 BOX = box(X0, Y0, X1, Y1)
 ACRE = 4046.8564224
@@ -130,16 +130,26 @@ mr['record'] = [f'{m} ({s}, {int(y)})' for m, s, y in zip(mr.minerals, mr.status
 minerals = gpd.GeoDataFrame({'kind': mr.kind.values, 'status': mr.status.values, 'record': mr.record.values, 'case_id': mr.localcaseid.values,
                              'record_acres': mr.official_acres.values, 'year': mr.actioncalyear.astype(int).values,
                              'source': f'{EDW}EDW_MineralRights_01/MapServer/0'}, geometry=mr.geometry.values, crs=CRS)
+gap = [g for g in shapely.get_parts(RANCH.difference(minerals.union_all())) if g.area > 5 * ACRE]          # the slivers where two outlines do not quite meet are far smaller
+if gap:
+    minerals = pd.concat([minerals, gpd.GeoDataFrame({'kind': 'no_record', 'status': 'No mineral record in the Forest Service layer', 'record': '', 'case_id': '', 'record_acres': [round(g.area / ACRE) for g in gap],
+                                                      'year': 0, 'source': f'{EDW}EDW_MineralRights_01/MapServer/0'}, geometry=gap, crs=CRS)], ignore_index=True)
+minerals['acres_text'] = [f'{a:,.2f} acres of record' if k != 'no_record' else f'{g.area / ACRE:,.1f} acres by GIS' for a, k, g in zip(minerals.record_acres, minerals.kind, minerals.geometry)]
+minerals['case_text'] = [f'Forest Service land status case {c}' if c else '' for c in minerals.case_id]
 layers['minerals'] = (minerals, cite_fs('Mineral Rights', 'EDW_MineralRights_01', 0))
 
 # ---- rights of way: road and trail corridors of record, named for the road or trail, never the party
 rw = clip(fs('rights_of_way'))
+PLACE_ROADS = {'Blacktail Creek Road', 'Blacktail/Whitetail Road', 'Magpie Road', 'Goat Pass Road', 'Ash Coulee Road', 'Dry Creek Road', 'Buckhorn Road', 'River Road',
+               'Maah Daah Hey Trail'}          # road and trail names taken from the land; any other name in the record may be a person's and is not written
 def rw_name(r):
     n = str(r.rightname) if isinstance(r.rightname, str) and r.rightname.strip() else ''
-    if not n and not str(r.casename).startswith(('EBERTS', )) and re.search(r'ROAD|TRAIL', str(r.casename), re.I):
-        n = re.sub(r'\s*\(.*\)$', '', str(r.casename))
-    n = re.sub(r'\s+(No\.?\s*\d+\w*|Fdr)$', '', n.title(), flags=re.I).replace('Northash', 'North Ash')
-    return n or ('Trail right of way' if 'Trail' in str(r.righttype) else 'Road right of way')
+    n = re.sub(r'\s+(No\.?\s*\d+\w*|Fdr)$', '', n.title(), flags=re.I)
+    if n in PLACE_ROADS:
+        return n
+    route = str(r.rw_routeno).strip() if isinstance(r.rw_routeno, str) else ''
+    kind = 'Trail' if 'Trail' in str(r.righttype) else 'Road'
+    return f'Forest {kind} {route}' if route else f'{kind} right of way'
 rw['name'] = [rw_name(r) for r in rw.itertuples()]
 rw['on_ranch'] = rw.intersects(RANCH.buffer(5))
 rw['holder'] = rw.claimanttype.map({'County': 'Billings County', 'US': 'United States'}).fillna('Not stated')
@@ -159,7 +169,7 @@ allot = gpd.GeoDataFrame({'allotment': al.allot_name.values, 'status': al.allot_
                           'label': ['Allotment ' + a for a in al.allot_name]}, geometry=al.geometry.values, crs=CRS)
 layers['allotments'] = (allot, cite_fs('Range Allotments', 'EDW_RangeManagement_01', 0))
 pa = clip(fs('range_pastures'))
-past = gpd.GeoDataFrame({'pasture': pa.pasture_name.str.split(' SEC').str[0].values, 'allotment': pa.allot_name.values, 'status': pa.pasture_status.str.title().values,
+past = gpd.GeoDataFrame({'pasture': pa.pasture_name.str.split(r' SEC|\(', regex=True).str[0].str.strip().values, 'allotment': pa.allot_name.values, 'status': pa.pasture_status.str.title().values,
                          'acres': pa.gis_acres.round(0).values, 'on_ranch': pa.intersection(RANCH).area.values > 20 * ACRE,
                          'source': f'{EDW}EDW_RangeManagement_01/MapServer/3'}, geometry=pa.geometry.values, crs=CRS)
 past['label'] = 'Pasture ' + past.pasture
@@ -167,13 +177,14 @@ layers['pastures'] = (past, cite_fs('Range Pastures', 'EDW_RangeManagement_01', 
 
 # ---- roads: Forest Service system roads, and the county's from the NG911 centerlines
 fr = clip(fs('system_roads'))
+GEOGRAPHIC = {'Goat Pass', 'Ash Coulee', 'Blacktail/Whitetail', 'Buckhorn (Magpie)', 'Elkhorn Campground Road', 'Mikes Divide'}
 def road_name(n, route):
     n = '' if not isinstance(n, str) else n
     well = 'O/G' in n
     n = re.sub(r'\(FDR\)|\(HIR\)|O/G|\bFDR\b', ' ', n)
     words = ' '.join(t for t in n.split() if not re.fullmatch(r'[\d-]+[A-Z]?(-\d+)?|\d+[A-Z]\d*', t))
     words = words.title().replace(' Cg ', ' Campground ').replace(' Rd', ' Road')
-    return (words if re.search(r'[A-Za-z]{4}', words) else f'Forest Road {route}'), well
+    return (words if words in GEOGRAPHIC else f'Forest Road {route}'), well          # a name not taken from the land may be a person's: the route number instead
 fr[['label', 'well_road']] = [road_name(n, r) for n, r in zip(fr.name, fr.id)]
 fr['surface'] = fr.surface_type.str.split(' - ').str[1].str.capitalize()
 fr['level'] = fr.oper_maint_level.str.split(' - ').str[1].str.capitalize()
@@ -185,8 +196,11 @@ roads_fs['geometry'] = roads_fs.geometry.line_merge()
 layers['roads_fs'] = (roads_fs, cite_fs('Forest Service Roads', 'EDW_RoadBasic_01', 0))
 ng = pyogrio.read_dataframe(OPEN / 'NG911 Roads.gpkg', bbox=box_in('EPSG:4326')).to_crs(CRS)
 ng = clip(ng)
-ng['name'] = ng.FULL_NAME.str.title().str.replace(r'\bRd\b', 'Road', regex=True).str.replace('Bta ', 'BTA ').str.replace('Us Forest', 'US Forest')
+ng['name'] = ng.FULL_NAME.str.title().str.replace(r'\bRd\b', 'Road', regex=True).str.replace('Bta ', 'BTA ')
+NAMED = {'Beaver Creek Road', 'Belle Lake Road', 'Blacktail Road', 'Buckhorn Road', 'E River Road', 'Elkhorn Road', 'Goats Pass Road', 'Magpie Road', 'Mikes Creek Road', 'BTA Cut Across Road'}
+ng.loc[~ng.name.isin(NAMED), 'name'] = ''          # only names taken from the land are written; any other road (a family's name, a placeholder) is drawn unnamed
 roads_county = ng.dissolve('name', as_index=False)[['name', 'geometry']]
+roads_county['source'] = 'https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUBRoadsNG911/FeatureServer/0'
 roads_county['geometry'] = roads_county.geometry.line_merge()
 layers['roads_county'] = (roads_county, 'Named Roads: North Dakota GIS Hub, NG911 road centerlines, pulled 2026-11-20\n'
                           'State of North Dakota, ND GIS Hub, NDGISHUBRoadsNG911, road centerlines from Billings County 911. '
@@ -218,10 +232,15 @@ layers['waterbodies'] = (gpd.GeoDataFrame({'name': wb.gnis_name.fillna('').value
 
 # ---- oil and gas: wells, the pads they stand on, horizontal well paths and spacing units
 w = clip(gpd.read_file(f'zip://{SRC / "OGD_Wells.zip"}', bbox=box_in('EPSG:4269')).to_crs(CRS))
-STATUS = {'A': 'Active', 'IA': 'Inactive', 'TA': 'Temporarily abandoned', 'TAO': 'Temporarily abandoned', 'PA': 'Plugged and abandoned', 'DRY': 'Dry hole',
-          'AB': 'Abandoned', 'PNC': 'Permit cancelled', 'LOC': 'Permitted, not drilled', 'EXP': 'Permit expired', 'Confidential': 'Confidential'}
+STATUS = {'A': 'Active', 'IA': 'Inactive', 'TA': 'Temporarily abandoned', 'TAO': 'Temporarily abandoned', 'TAI': 'Temporarily abandoned', 'TASC': 'Temporarily abandoned',
+          'TATD': 'Temporarily abandoned', 'PA': 'Plugged and abandoned', 'DRY': 'Dry hole', 'AB': 'Abandoned, not plugged', 'DRL': 'Drilling', 'NC': 'Drilled, not completed',
+          'PNC': 'Permit cancelled', 'PNS': 'Permit suspended', 'LOC': 'Permitted, not drilled', 'EXP': 'Permit expired', 'Confidential': 'Confidential'}
+PAPER = ['PNC', 'PNS', 'LOC', 'EXP']          # a permit and no hole: left off
+assert set(w.status) <= set(STATUS), set(w.status) - set(STATUS)
 TYPE = {'OG': 'Oil and gas', 'SWD': 'Saltwater disposal', 'WI': 'Water injection', 'WS': 'Water supply', 'Confidential': 'Confidential'}
-w['state'] = np.where(w.status == 'A', 'active', np.where(w.status.isin(['IA', 'TA', 'TAO']), 'idle', np.where(w.status.isin(['PA', 'DRY', 'AB']), 'former', 'paper')))
+# active: the state's status A. former: plugged, or a dry hole. other: every other well (inactive, abandoned and not yet plugged, temporarily abandoned,
+# drilling, as the state's Well Status Designations guide describes them, and confidential, whose state is not published)
+w['state'] = np.where(w.status == 'A', 'active', np.where(w.status.isin(['PA', 'DRY']), 'former', np.where(w.status.isin(PAPER), 'paper', 'other')))
 # a well is known by its state file number: its name often carries a mineral owner's surname and its operator can be a person, and no private name is written
 wells = gpd.GeoDataFrame({'file_no': w.fileno.astype(int).values,
                           'status': w.status.map(STATUS).values, 'kind': w.well_type.map(TYPE).values, 'field': w.field_name.str.title().values,
@@ -232,17 +251,18 @@ wells = gpd.GeoDataFrame({'file_no': w.fileno.astype(int).values,
 wells = wells[wells.state != 'paper'].reset_index(drop=True)
 layers['wells'] = (wells, cite_dmr('Wells', 'OGD_Wells'))
 # a pad: drilled wells within 90 m of one another
-pts = np.array([(g.x, g.y) for g in wells.geometry])
+drilled = wells[wells.status != 'Confidential'].reset_index(drop=True)          # a confidential well may not be drilled: on the map, in no pad
+pts = np.array([(g.x, g.y) for g in drilled.geometry])
 group = np.arange(len(pts))
-tree = shapely.STRtree(wells.geometry.values)
-a, b = tree.query(wells.geometry.values, predicate='dwithin', distance=90)
+tree = shapely.STRtree(drilled.geometry.values)
+a, b = tree.query(drilled.geometry.values, predicate='dwithin', distance=90)
 for i, j in zip(a, b):                       # union the groups
     gi, gj = group[i], group[j]
     if gi != gj:
         group[group == gj] = gi
 pads = []
 for gid in np.unique(group):
-    m = wells[group == gid]
+    m = drilled[group == gid]
     act = int((m.state == 'active').sum())
     pads.append({'wells': len(m), 'active': act, 'state': 'active' if act else 'former',      # active: a well the state lists as active, not one idle or shut in
                  'summary': f'{len(m)} well{"s" if len(m) > 1 else ""}' + (f', {act} active' if act else ', none active'),
@@ -250,11 +270,13 @@ for gid in np.unique(group):
 layers['pads'] = (gpd.GeoDataFrame(pads, crs=CRS), cite_dmr('Well Pads (wells within 90 m grouped)', 'OGD_Wells'))
 h = clip(gpd.read_file(f'zip://{SRC / "OGD_Horizontals_Line.zip"}', bbox=box_in('EPSG:4269')).to_crs(CRS))
 h = h[~h.linekey.str.endswith('VERT')]
-h = h.merge(pd.DataFrame({'fileno': w.fileno.astype(int), 'status': w.status.map(STATUS)}), on='fileno', how='left')
+allw = gpd.read_file(f'zip://{SRC / "OGD_Wells.zip"}', columns=['fileno', 'status'], ignore_geometry=True)          # the whole state: a path may come in from a pad outside the map
+h = h[h.fileno.isin(allw[~allw.status.isin(PAPER)].fileno)]          # a path only where a well was drilled
+h = h.merge(pd.DataFrame({'fileno': allw.fileno.astype(int), 'status': allw.status.map(STATUS)}).drop_duplicates('fileno'), on='fileno', how='left')
 laterals = gpd.GeoDataFrame({'file_no': h.fileno.astype(int).values, 'status': h.status.fillna('').values}, geometry=shapely.force_2d(h.geometry.values), crs=CRS)
 layers['laterals'] = (laterals, cite_dmr('Horizontal Well Paths', 'OGD_Horizontals_Line'))
 su = clip(gpd.read_file(f'zip://{SRC / "OGD_DrillingSpacingUnits.zip"}', bbox=box_in('EPSG:4269')).to_crs(CRS))
-units = gpd.GeoDataFrame({'formation': su.formation.values, 'acres': su.dssize.astype(int).values,
+units = gpd.GeoDataFrame({'formation': su.formation.values, 'acres': su.dssize.astype(int).values, 'source': 'https://gis.dmr.nd.gov/gisdownload.asp',
                           'label': [f'{f} spacing unit, {int(a):,} acres' for f, a in zip(su.formation, su.dssize)]}, geometry=su.geometry.values, crs=CRS)
 layers['spacing_units'] = (units, cite_dmr('Drilling Spacing Units', 'OGD_DrillingSpacingUnits'))
 
@@ -286,21 +308,22 @@ def trs_list(geom):
     return '; '.join(out)
 
 def mineral_text(geom):
+    """What the mineral rights layer states under a tract: each record's part of it, measured by GIS, with its case."""
     out = []
-    for k, words in (('reserved_all', 'all minerals reserved in the acquisition deed'), ('reserved_less_coal', 'all minerals except an unstated share of coal reserved in the acquisition deed'),
-                     ('united_states', 'minerals held by the United States (donated 1937)')):
-        ac = minerals[minerals.kind == k].intersection(geom).area.sum() / ACRE
+    words = {'reserved_all': 'all minerals reserved in the acquisition deed', 'reserved_less_coal': 'all minerals except an unstated share of coal reserved in the acquisition deed',
+             'united_states': 'minerals held by the United States (donated 1937)', 'no_record': 'no mineral record in the layer'}
+    for r in minerals.itertuples():
+        ac = r.geometry.intersection(geom).area / ACRE
         if ac >= 1:
-            out.append(f'{ac:,.0f} ac: {words}')
-    rest = geom.difference(minerals.union_all()).area / ACRE
-    if rest >= 1:
-        out.append(f'{rest:,.0f} ac: no mineral record in the layer')
+            out.append(f'{ac:,.1f} ac by GIS: {words[r.kind]}' + (f' (case {r.case_id})' if r.case_id else ''))
     return '; '.join(out)
 
 def burden_text(geom):
+    """The rights of way of record that lie on a tract (a tenth of an acre of it, or a fifth of a small one, not one that only touches its edge), each with its case, and its allotments."""
     out = []
-    for r in rights[rights.intersects(geom)].sort_values('year').itertuples():
-        t = f'{r.name if "right of way" not in r.name else ("County road" if r.holder == "Billings County" else "Road")} right of way, {r.year}'
+    on = rights.intersection(geom).area
+    for r in rights[(on > 0.1 * ACRE) | ((on > 0.02 * ACRE) & (on / rights.area > 0.2))].sort_values('year').itertuples():
+        t = f'{r.name if "right of way" not in r.name else ("County road" if r.holder == "Billings County" else "Road")} right of way, {r.year} (case {r.case_id})'
         if t not in out:
             out.append(t)
     al_ = sorted({a.allotment for a in allot.itertuples() if a.geometry.intersection(geom).area > min(5 * ACRE, geom.area / 2)})
@@ -326,6 +349,7 @@ with open(OUT / 'Tract Schedule.csv', 'w', newline='', encoding='utf-8') as f:
         wr.writerow([r.tract, r.phase, r.year, r.legal, f'{r.gis_acres:.1f}', r.surface, r.minerals, r.burdens, r.record])
     for r in phases.itertuples():
         wr.writerow(['', r.phase + ' total', r.year, '', f'{tracts[tracts.phase == r.phase].gis_acres.sum():.1f}', f'Record acres {r.record_acres:,.2f}', '', '', f'Forest Service land status case {r.case_id}'])
+    wr.writerow(['', 'Both purchases', '', '', f'{tracts.gis_acres.sum():.1f}', f'Record acres {phases.record_acres.sum():,.2f}', '', '', ''])
 
 # ---- hatching for the black-and-white exhibit: parallel lines across each phase, drawn as lines so they print as vectors
 def hatch(geom, spacing, angle):
@@ -338,6 +362,34 @@ def hatch(geom, spacing, angle):
 import shapely.affinity  # noqa: E402
 hat = gpd.GeoDataFrame({'phase': [*phases.phase.values, 'gravel']}, geometry=[*[hatch(g, 110, a) for g, a in zip(phases.geometry, (45, 135))], hatch(nw, 45, 45)], crs=CRS)
 layers['hatch'] = (hat, layers['ranchlands'][1].replace('Acquisition and Surface Ownership', 'Hatching of the acquisition'))
+# ground inside a tract's outline that the purchase left out
+holes = [shapely.Polygon(i) for g in shapely.get_parts(RANCH) for i in g.interiors]
+holes = [h for h in holes if h.area > 0.5 * ACRE]
+if holes:
+    layers['exclusions'] = (gpd.GeoDataFrame({'name': 'Not part of the acquisition', 'acres': [round(h.area / ACRE, 1) for h in holes]}, geometry=holes, crs=CRS),
+                            layers['ranchlands'][1].replace('Acquisition and Surface Ownership', 'Ground the acquisition left out'))
+
+# ---- the locator: western North Dakota's counties, its two highways and towns, and where the ranchlands lie
+GENZ = 'https://www2.census.gov/geo/tiger/GENZ2025/shp/'
+cite_cb = lambda what, f: (f'{what}: U.S. Census Bureau, 2025 Cartographic Boundary Files, 1:500,000\n'
+                           f'U.S. Census Bureau, 2025 Cartographic Boundary Files, 1:500,000, {f}.zip. {GENZ}{f}.zip . NAD 83. Pulled {PULLED}.')
+shp = lambda f: gpd.read_file(f'zip://{SRC / f}.zip')
+co = shp('cb_2025_us_county_500k')
+co = co[(co.STATEFP == '38')].to_crs(CRS)
+co = co[co.geometry.centroid.x < 760000]
+west = co.union_all()
+layers['locator_counties'] = (gpd.GeoDataFrame({'name': co.NAME.values, 'here': (co.NAME == 'Billings').values}, geometry=co.geometry.values, crs=CRS), cite_cb('Counties', 'cb_2025_us_county_500k'))
+rd = shp('tl_2025_38_prisecroads')
+rd = rd[rd.FULLNAME.isin(['I- 94', 'US Hwy 85'])].to_crs(CRS).dissolve('FULLNAME', as_index=False)
+rd['geometry'] = rd.geometry.intersection(west)
+layers['locator_highways'] = (gpd.GeoDataFrame({'name': rd.FULLNAME.str.replace('I- 94', 'I-94').str.replace('US Hwy 85', 'US 85').values}, geometry=rd.geometry.values, crs=CRS),
+                              'Highways: U.S. Census Bureau, TIGER/Line 2025\nU.S. Census Bureau, TIGER/Line 2025, primary and secondary roads, tl_2025_38_prisecroads.zip. '
+                              f'https://www2.census.gov/geo/tiger/TIGER2025/PRISECROADS/tl_2025_38_prisecroads.zip . NAD 83. Pulled {PULLED}.')
+pl = shp('cb_2025_38_place_500k').to_crs(CRS)
+pl = pl[pl.NAME.isin(['Medora', 'Belfield', 'Beach', 'Watford City', 'Dickinson', 'Williston', 'Killdeer'])].drop_duplicates('NAME')
+layers['locator_towns'] = (gpd.GeoDataFrame({'name': pl.NAME.values}, geometry=pl.geometry.representative_point().values, crs=CRS), cite_cb('Towns', 'cb_2025_38_place_500k'))
+layers['locator_ranch'] = (gpd.GeoDataFrame({'name': ['Elkhorn Ranchlands']}, geometry=[RANCH.envelope.buffer(1500).envelope], crs=CRS),
+                           layers['ranchlands'][1].replace('Acquisition and Surface Ownership', 'Extent of the ranchlands'))
 layers['study_area'] = (gpd.GeoDataFrame({'name': ['Elkhorn Ranchlands']}, geometry=[BOX], crs=CRS), 'Extent of the elevation tiles')
 
 # ---- write the GeoPackage
@@ -367,6 +419,35 @@ with rasterio.open(OUT / 'Elevation 2m.tif', 'w', **prof) as dst:
                     'U.S. Geological Survey, 3D Elevation Program, 1-meter Digital Elevation Model, project ND_SouthWest_2021_D21, tiles x60y523, x60y524, x61y523 and x61y524, '
                     'published 2023-06-13, each cell the mean of four 1 m cells. https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ND_SouthWest_2021_D21/TIFF/ . '
                     f'UTM zone 13N, NAD 83. Pulled {PULLED}.')
+# ---- named summits with their heights: the names from GNIS, each height the highest ground the elevation shows within 150 m of the name's point
+import io
+with zipfile.ZipFile(SRC / 'DomesticNames_ND_Text.zip') as zf:
+    gn = pd.read_csv(io.BytesIO(zf.read('Text/DomesticNames_ND.txt')), sep='|', dtype=str, encoding='utf-8-sig')
+    gn_date = '%04d-%02d-%02d' % zf.getinfo('Text/DomesticNames_ND.txt').date_time[:3]
+gn = gn[gn.feature_class.isin(['Summit', 'Pillar'])]
+gn = gpd.GeoDataFrame(gn, geometry=gpd.points_from_xy(gn.prim_long_dec.astype(float), gn.prim_lat_dec.astype(float)), crs='EPSG:4269').to_crs(CRS)
+gn = gn[gn.within(BOX.buffer(-300))]
+rows = []
+for r in gn.itertuples():
+    col, row = ~tr * (r.geometry.x, r.geometry.y)
+    win = z[0, int(row) - 75:int(row) + 76, int(col) - 75:int(col) + 76].copy()
+    yy, xx = np.ogrid[-75:76, -75:76]
+    win[xx * xx + yy * yy > 75 * 75] = -9999          # the circle, not the square around it
+    j, i = np.unravel_index(np.argmax(win), win.shape)
+    x, y = tr * (int(col) - 75 + i + 0.5, int(row) - 75 + j + 0.5)
+    ft = float(win.max()) / 0.3048
+    rows.append({'name': r.feature_name, 'elev_ft': round(ft), 'label': f'{r.feature_name}  {ft:,.0f} ft', 'geometry': Point(x, y)})
+summits = gpd.GeoDataFrame(rows, crs=CRS)
+summits.to_file(gpkg, layer='summits', driver='GPKG', engine='pyogrio')
+con = sqlite3.connect(gpkg)
+con.execute('update gpkg_contents set description = ? where table_name = ?', (
+    f'Summit Names: USGS Geographic Names Information System, file of {gn_date}; heights from the elevation\n'
+    f'U.S. Geological Survey, Geographic Names Information System, Domestic Names, North Dakota, DomesticNames_ND_Text.zip, file of {gn_date}. '
+    f'https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/DomesticNames_ND_Text.zip . Each height is the highest cell of Elevation 2m.tif within 150 m of the name\'s point. Pulled {PULLED}.', 'summits'))
+con.commit()
+assert con.execute('pragma integrity_check').fetchone()[0] == 'ok'
+con.close()
+print(summits[['label']].to_string())
 good = z[z > -9000]
 print('elevation', z.shape, 'range', round(float(good.min()), 1), round(float(good.max()), 1), 'empty cells', int((z <= -9000).sum()))
 print(tracts[['tract', 'phase', 'gis_acres', 'legal', 'minerals', 'burdens']].to_string())

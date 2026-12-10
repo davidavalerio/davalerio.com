@@ -3,7 +3,8 @@
 title: Elkhorn Ranchlands
 date: '2026-12-10'
 page: true
-note: The ranch the Forest Service bought in 2006 and 2007 across the Little Missouri from Theodore Roosevelt's Elkhorn Ranch, about 5,150 acres in eight tracts, mapped from public records as an example of a landowner's map. It shows who owns the surface, what is recorded of the minerals beneath it, and the roads, rights of way, and pastures that cross it. It is compiled from public records and is not a survey or a title opinion.
+note: >-
+  The ranch the Forest Service bought in 2006 and 2007 across the Little Missouri from Theodore Roosevelt's Elkhorn Ranch, about 5,150 acres in eight tracts, mapped from public records as an example of a landowner's map. It shows who owns the surface, what is recorded of the minerals beneath it, and the roads, rights of way, and pastures that cross it. A map made for a private owner adds what the owner's own records hold: fences, water lines, tanks, and leases. This one is compiled from public records and is not a survey or a title opinion.
 start: surface
 credits: |-
   - **Land Status, Range, and Forest Roads:** USDA Forest Service, [Enterprise Data Warehouse](https://data.fs.usda.gov/geodata/edw/datasets.php), pulled 2026-11-22.
@@ -17,7 +18,7 @@ pdfs:
 - {label: wall map, file: Elkhorn-Ranchlands-Map.pdf}
 - {label: tract exhibit, file: Elkhorn-Ranchlands-Tract-Exhibit.pdf}
 - {label: gravel proposal exhibit, file: Elkhorn-Ranchlands-Gravel-Exhibit.pdf}
-bounds: [-103.69, 47.10, -103.40, 47.335]
+bounds: [-103.70, 47.118, -103.39, 47.318]
 exaggeration: 1.5
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
@@ -72,10 +73,21 @@ layers:
   source-layer: minerals
   filter: ['==', [get, kind], united_states]
   paint: {fill-color: --map-mineral-federal, fill-opacity: 0.9}
+- id: minerals-none
+  type: fill
+  source: vectors
+  source-layer: minerals
+  filter: ['==', [get, kind], no_record]
+  paint: {fill-color: --map-mineral-none, fill-opacity: 0.9}
 - id: hillshade
   type: hillshade
   source: relief
   paint: {hillshade-shadow-color: --map-shadow, hillshade-highlight-color: --map-highlight, hillshade-accent-color: --map-shadow, hillshade-exaggeration: 0.45}
+- id: park-line
+  type: line
+  source: vectors
+  source-layer: park
+  paint: {line-color: --map-park-line, line-width: 1.2}
 - id: river
   type: fill
   source: vectors
@@ -150,7 +162,7 @@ layers:
   type: line
   source: vectors
   source-layer: gravel
-  paint: {line-color: --map-gravel, line-width: 2.5}
+  paint: {line-color: --map-gravel, line-width: 2, line-dasharray: [2, 1.5]}
 - id: tracts
   type: fill
   source: vectors
@@ -167,7 +179,7 @@ layers:
   source-layer: wells
   paint:
     circle-radius: 3
-    circle-color: [match, [get, state], active, --map-well, idle, --map-contour, --paper]
+    circle-color: [match, [get, state], active, --map-well, other, --map-contour, --paper]
     circle-stroke-color: --map-well
     circle-stroke-width: 1
 - id: pads
@@ -183,13 +195,28 @@ labels:
     kind: place
   name-park:
     text: Elkhorn Ranch Unit
-    at: [-103.6255, 47.2325]
+    at: [-103.6272, 47.2337]
     kind: town
     anchor: right
   name-river:
     text: Little Missouri River
     at: [-103.612, 47.2]
     kind: water
+  name-blacktail:
+    text: Blacktail Road
+    at: [-103.4911, 47.2164]
+    kind: town
+    anchor: bottom
+  name-elkhorn-road:
+    text: Elkhorn Road
+    at: [-103.5563, 47.2534]
+    kind: town
+    anchor: left
+  name-river-road:
+    text: East River Road
+    at: [-103.5721, 47.187]
+    kind: town
+    anchor: left
 popup:
 - layer: wells
   title: 'Well file {file_no}'
@@ -211,17 +238,49 @@ popup:
   title: '{name}'
   lines: ['{summary}', '{status}', 'Forest Service land status case {case_id}']
   link: '{source}'
+- layer: roads-county
+  title: '{name}'
+  lines: ['Named county road, NG911 road centerlines']
+  link: '{source}'
+- layer: roads-forest
+  title: '{name}'
+  lines: ['Forest Service road {route}', '{surface}', '{maintenance}']
+  link: 'https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0'
+- layer: roads-well
+  title: '{name}'
+  lines: ['Forest Service road {route}, to a well', '{surface}', '{maintenance}']
+  link: 'https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0'
+- layer: spacing-units
+  title: Drilling spacing unit
+  lines: ['{label}', 'North Dakota Oil and Gas Division']
+  link: '{source}'
+- layer: pastures
+  title: 'Pasture {pasture}'
+  lines: ['Grazing allotment {allotment}', 'Forest Service range record']
+  link: 'https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RangeManagement_01/MapServer/3'
+- layer: allotments
+  title: 'Grazing allotment {allotment}'
+  lines: ['Forest Service range record']
+  link: 'https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RangeManagement_01/MapServer/0'
+- layer: laterals
+  title: 'Horizontal well path, file {file_no}'
+  lines: ['{status}', 'North Dakota Oil and Gas Division']
+  link: 'https://gis.dmr.nd.gov/gisdownload.asp'
 - layer: minerals-reserved
   title: Minerals of record
-  lines: ['{status}', '{record}', '{record_acres} acres of record', 'Forest Service land status case {case_id}']
+  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
   link: '{source}'
 - layer: minerals-coal
   title: Minerals of record
-  lines: ['{status}', '{record}', '{record_acres} acres of record', 'Forest Service land status case {case_id}']
+  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
   link: '{source}'
 - layer: minerals-federal
   title: Minerals of record
-  lines: ['{status}', '{record}', '{record_acres} acres of record', 'Forest Service land status case {case_id}']
+  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
+  link: '{source}'
+- layer: minerals-none
+  title: Minerals of record
+  lines: ['{status}', '{record}', '{acres_text}', '{case_text}']
   link: '{source}'
 - layer: tracts
   title: '{title}'
@@ -253,7 +312,7 @@ views:
     center: [-103.5355, 47.2257]
     zoom: 11.5
     show: [owner-forest, owner-park, owner-state, owner-private, owner-water, hillshade, river, ponds, streams, sections, allotments, pastures, roads-county,
-      roads-forest, roads-well, tracts, ranchlands, pads, name-ranchlands, name-park, name-river]
+      roads-forest, roads-well, tracts, ranchlands, pads, name-ranchlands, name-park, name-river, park-line]
     alt: The Elkhorn Ranchlands outlined in red over shaded Badlands relief, tinted by who owns the surface, with pasture lines, roads, and
       the Little Missouri along the west side.
     caption: Surface ownership, pastures, and roads.
@@ -261,8 +320,8 @@ views:
     preset: Minerals and Wells
     center: [-103.5355, 47.2257]
     zoom: 11.5
-    show: [minerals-reserved, minerals-coal, minerals-federal, hillshade, river, streams, sections, spacing-units, laterals, gravel, tracts,
-      ranchlands, wells, name-ranchlands, name-park, name-river]
+    show: [minerals-reserved, minerals-coal, minerals-federal, minerals-none, hillshade, river, streams, sections, spacing-units, laterals, gravel, tracts,
+      ranchlands, wells, name-ranchlands, name-park, name-river, park-line]
     alt: The Elkhorn Ranchlands colored by the mineral record under each tract, with wells, horizontal well paths, and drilling spacing
       units around them.
     caption: Minerals of record, wells, and spacing units.
@@ -271,7 +330,7 @@ views:
     center: [-103.5355, 47.2257]
     zoom: 11.5
     show: [owner-forest, owner-park, owner-state, owner-private, owner-water, hillshade, river, streams, sections, rights-of-way, trail-right-of-way,
-      roads-county, roads-forest, roads-well, gravel, tracts, ranchlands, name-ranchlands, name-park, name-river]
+      roads-county, roads-forest, roads-well, gravel, tracts, ranchlands, name-ranchlands, name-park, name-river, park-line, name-blacktail, name-elkhorn-road, name-river-road]
     alt: The Elkhorn Ranchlands with county and Forest Service roads and the recorded road and trail rights of way that cross them.
     caption: Roads and rights of way of record.
 legend:
@@ -281,14 +340,14 @@ legend:
 - heading: Surface Owner
   items:
   - {color: --map-owner-forest, label: National Forest System}
-  - {color: --map-owner-park, label: National Park Service}
+  - {color: --map-owner-park, label: 'National Park Service, Elkhorn Ranch Unit'}
   - {color: --map-owner-state, label: State of North Dakota}
   - {color: --map-owner-private, label: Private}
   - {color: --map-owner-water, label: 'Water, as BLM classes the riverbed'}
 - heading: Range
   items:
   - {shape: line, color: --map-pasture, weight: 1.3, label: Grazing allotment}
-  - {shape: line, dash: dashed, color: --map-pasture, label: Pasture}
+  - {shape: line, dash: dashed, color: --map-pasture, label: 'Pasture, numbered by allotment and pasture'}
 - heading: Roads and Rights of Way
   items:
   - {shape: line, color: --map-shadow, weight: 1.3, label: Named county road}
@@ -301,16 +360,17 @@ legend:
   - {color: --map-mineral-reserved, label: All minerals reserved in the deed}
   - {color: --map-mineral-coal, label: 'Reserved in the deed, except an unstated share of coal'}
   - {color: --map-mineral-federal, label: Held by the United States}
+  - {color: --map-mineral-none, label: No mineral record in the layer}
 - heading: Oil and Gas
   items:
   - {shape: dot, color: --map-pad, label: Active well pad}
   - {shape: dot, color: --map-well, label: Active well}
-  - {shape: ring, color: --map-well, fill: --map-contour, label: Inactive or temporarily abandoned well}
+  - {shape: ring, color: --map-well, fill: --map-contour, label: 'Other well: inactive, abandoned and not plugged, or confidential'}
   - {shape: ring, color: --map-well, label: Plugged or dry well}
   - {shape: line, color: --map-well, label: Horizontal well path}
   - {shape: line, dash: dashed, color: --map-city-line, label: Drilling spacing unit}
 - heading: Other
   items:
-  - {shape: line, color: --map-gravel, weight: 1.6, label: 'Quarter section of the 2014 gravel proposal'}
+  - {shape: line, dash: dashed, color: --map-gravel, weight: 1.6, label: 'Quarter section of the 2014 gravel proposal'}
   - {shape: line, color: --map-contour, label: Section line}
   - {color: --map-water, label: Water}
