@@ -545,7 +545,7 @@ def homepage_sections(posts, maps):
 
 def maps_index(maps):
     """/maps/: every map as a tile."""
-    out = HEAD.format(title="Maps — David Valerio", og_title="Maps", description="Maps by David Valerio.",
+    out = HEAD.format(title="Maps – David Valerio", og_title="Maps", description="Maps by David Valerio.",
                       url=SITE + "/maps/", og_type="website", og_image="", favicon=FAVICON, extra_head="", body_class=' class="index"')
     out += '    <main>\n        <header class="post">\n            <h1>Maps</h1>\n        </header>\n'
     out += map_tiles(maps, lead=True)[0]
@@ -574,7 +574,7 @@ def writing_index(posts):
         return '        <ul class="list">\n' + "".join(row(p) for p in items) + '        </ul>\n'
 
     podcasts = sorted([p for p in posts if p["kind"] == "conversation"] + appearances(), key=lambda p: p["date"], reverse=True)
-    out = HEAD.format(title="Writing — David Valerio", og_title="Writing",
+    out = HEAD.format(title="Writing – David Valerio", og_title="Writing",
                       description="Essays, papers, and conversations by David Valerio.", url=SITE + "/writing/",
                       og_type="website", og_image="", favicon=FAVICON, extra_head="", body_class=' class="index"')
     out += '    <main>\n        <header class="post">\n            <h1>Writing</h1>\n        </header>\n'
