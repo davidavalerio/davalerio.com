@@ -1,6 +1,9 @@
 """Relief computed from an elevation raster: shading from several lights and a tint by elevation, as image tiles."""
 import hashlib
+import json
 import math
+import os
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -79,9 +82,25 @@ def render(frame, dem, dpi, stops, low, high, empty=None, exaggeration=1.0, azim
     return np.clip(rgb + 0.5, 0, 255).astype('uint8')
 
 
-def tiles(frame, dem, out, name, dpi, margin=0.0, **opts):
+def tiles(frame, dem, out, name, dpi, margin=0.0, store=None, **opts):
     """Write the relief as JPEG tiles into `out`; returns [(file, x, y, w, h)] in frame units. The file names
-    carry a mark of the pixels, so a changed relief is a new file and an unchanged one is not rewritten."""
+    carry a mark of the pixels, so a changed relief is a new file and an unchanged one is not rewritten.
+    With `store`, a folder that outlasts the build, the tiles are kept there under a mark of everything the relief
+    is drawn from (the elevation file as it stands, the frame, the resolution, the options, this file), and a build
+    that finds its mark there copies them instead of drawing them; one relief is kept for each name."""
+    kept = None
+    if store:
+        st = os.stat(dem)
+        made_from = (str(dem), st.st_mtime_ns, st.st_size, frame.crs.to_wkt(), frame.ground, frame.w, frame.h, frame.page.k,
+                     dpi, margin, sorted(opts.items()), hashlib.sha1(Path(__file__).read_bytes()).hexdigest())
+        kept = Path(store) / name / (hashlib.sha1(repr(made_from).encode()).hexdigest()[:16] + '.json')
+        if kept.exists():
+            res = [tuple(r) for r in json.loads(kept.read_text())]
+            if all((kept.parent / r[0]).exists() for r in res):
+                for r in res:
+                    if not (Path(out) / r[0]).exists():
+                        shutil.copyfile(kept.parent / r[0], Path(out) / r[0])
+                return res
     rgb = render(frame, dem, dpi, margin=margin, **opts)
     H, W = rgb.shape[:2]
     mark = hashlib.sha1(rgb.tobytes()).hexdigest()[:10]
@@ -95,4 +114,10 @@ def tiles(frame, dem, out, name, dpi, margin=0.0, **opts):
             if not (Path(out) / f).exists():
                 Image.fromarray(part).save(Path(out) / f, quality=93, subsampling=0)
             res.append((f, ox + tx * ux, oy + ty * uy, part.shape[1] * ux, part.shape[0] * uy))
+    if kept:
+        shutil.rmtree(kept.parent, ignore_errors=True)        # the relief kept before, now replaced
+        kept.parent.mkdir(parents=True)
+        for r in res:
+            shutil.copyfile(Path(out) / r[0], kept.parent / r[0])
+        kept.write_text(json.dumps(res))                      # written last: a store without it is not used
     return res

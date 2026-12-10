@@ -1,18 +1,20 @@
-"""Build a print map: uv run build.py <map> [--project DIR] [--out DIR] [--no-labels] [--move]
+"""Build a print map: uv run build.py <map> [--project DIR] [--out DIR] [--no-labels] [--png] [--move]
 
 <map> is the map's folder in the repo, as a path or by its name (nd-geology for _writing/maps/nd-geology/). Reads its
-map.py and settings.json, writes each page as HTML, prints it in the pinned Chromium, joins the pages, checks the PDF,
-and draws the PNG from it. The data is read from the map's project in the Drive GIS folder (PROJECT in its map.py), or
+map.py and settings.json, writes each page as HTML, prints it in the pinned Chromium, joins the pages and checks the
+PDF; with --png it also draws a PNG from it, for a look at the build or a picture of the map. The data is read from the map's project in the Drive GIS folder (PROJECT in its map.py), or
 from --project. Everything is made in the out folder (default: a folder of this build's own under
 ~/.local/share/workbench/print/<map>-<mark of the project folder>/); with --move, a build that passes every check is
-then moved into the project folder as YYYY-MM-DD-Name-Map.pdf and .png.
+then moved into the project folder as YYYY-MM-DD-Name-Map.pdf (with its PNG, when one was drawn). A map's relief is
+kept in its working folder from one build to the next and drawn again only when its elevation, extent or settings
+have changed.
 """
 import argparse, fcntl, hashlib, importlib.util, os, re, shutil, sys, tempfile, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import printmap as pm
-from export import print_pdf, pdf_checks, png
+from export import print_pdf, pdf_checks, png as draw_png
 sys.path.append(str(pm.REPO / '_writing' / 'maps'))
 from drive import gis  # noqa: E402
 
@@ -66,7 +68,7 @@ def write_pages(m, out):
     return files
 
 
-def build(scripts, project=None, out=None, labels=True, move=False, quiet=False, **opts):
+def build(scripts, project=None, out=None, labels=True, move=False, quiet=False, png=False, **opts):
     scripts, project = folder(scripts), project_of(scripts, project)
     say = (lambda *a: None) if quiet else print
     t0 = time.time()
@@ -88,6 +90,7 @@ def build(scripts, project=None, out=None, labels=True, move=False, quiet=False,
     m = load(scripts, project, labels=labels, **opts)
     home = scratch(project, m.name)
     home.mkdir(parents=True, exist_ok=True)
+    m.relief_store = home / 'relief'
     for old in home.glob('build-*'):        # with the lock held, any working folder left here is from a build that has ended
         shutil.rmtree(old, ignore_errors=True)
     own = out is None
@@ -119,17 +122,19 @@ def build(scripts, project=None, out=None, labels=True, move=False, quiet=False,
         ok &= r['ok']
         reports.append(f'page {p.n} ({p.size}):\n{r["report"]}')
     dpi = 200 if max(m.pages[0].w_in, m.pages[0].h_in) <= 17 else 100
-    if len(pdfs) == 1:
-        images = [png(pdf, out / f'{stem}.png', dpi)]
+    if not png:
+        images = []
+    elif len(pdfs) == 1:
+        images = [draw_png(pdf, out / f'{stem}.png', dpi)]
     else:                                     # a picture of every page
-        images = [png(one, out / f'{stem}-Page-{p.n}.png', dpi) for p, one in zip(m.pages, pdfs)]
-    image = images[0]
+        images = [draw_png(one, out / f'{stem}-Page-{p.n}.png', dpi) for p, one in zip(m.pages, pdfs)]
+    image = images[0] if images else None
     t3 = time.time()
     unplaced = [(f.id, l) for p in m.pages for f in p.frames if f.label_result for l in f.label_result.unplaced]
     placed = sum(len(f.label_result.placed) for p in m.pages for f in p.frames if f.label_result)
     say('\n'.join(reports))
     say(f'labels: {placed} placed, {len(unplaced)} left off' + ''.join(f'\n  left off: {fid} {u}' for fid, u in unplaced))
-    say(f'time: pages {t1 - t0:.2f}s, Chromium {t2 - t1:.2f}s, checks and PNG {t3 - t2:.2f}s')
+    say(f'time: pages {t1 - t0:.2f}s, Chromium {t2 - t1:.2f}s, checks{" and PNG" if png else ""} {t3 - t2:.2f}s')
     result = {'ok': ok, 'pdf': pdf, 'png': image, 'pngs': images, 'pages': files, 'map': m}
     if ok and move:
         for f in (pdf, *images):        # beside its place first, under a name of this build's own, then renamed over it: a failed copy leaves the last one whole
@@ -141,8 +146,8 @@ def build(scripts, project=None, out=None, labels=True, move=False, quiet=False,
                 part.unlink(missing_ok=True)
         if own:                         # the outputs are in the project; this build's working folder is done with
             shutil.rmtree(out, ignore_errors=True)
-            pdf, image = Path(project) / pdf.name, Path(project) / image.name
-            result.update(pdf=pdf, png=image)
+            pdf, images = Path(project) / pdf.name, [Path(project) / i.name for i in images]
+            result.update(pdf=pdf, png=images[0] if images else None, pngs=images)
         say('moved into', project)
     say('BUILD', 'PASSED' if ok else 'FAILED', pdf)
     return result
@@ -152,6 +157,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument('map'); a.add_argument('--project'); a.add_argument('--out')
     a.add_argument('--no-labels', action='store_true'); a.add_argument('--move', action='store_true')
+    a.add_argument('--png', action='store_true', help='also draw a PNG from the finished PDF')
     a.add_argument('--write-settings', action='store_true', help='print the settings file the map declares, with saved values, and stop')
     o = a.parse_args()
     if o.write_settings:
@@ -159,7 +165,7 @@ def main():
         print(pm.settings_file(m.name, m.settings), end='')
         return 0
     try:
-        return 0 if build(o.map, o.project, o.out, labels=not o.no_labels, move=o.move)['ok'] else 1
+        return 0 if build(o.map, o.project, o.out, labels=not o.no_labels, move=o.move, png=o.png)['ok'] else 1
     except pm.BuildError as e:
         print('BUILD STOPPED:', e)
         return 1

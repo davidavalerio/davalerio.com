@@ -994,7 +994,8 @@ class Frame:
             if L['kind'] == 'relief':
                 import relief
                 key = ('relief', str(m.path(L['dem'])), self.crs.to_wkt(), self.at, k, m.dpi, repr(sorted(L['opts'].items())), str(raster_dir))
-                tiles = cached(key, lambda: relief.tiles(self, m.path(L['dem']), Path(raster_dir), gid, m.dpi, margin=m.margin, **L['opts']))
+                tiles = cached(key, lambda: relief.tiles(self, m.path(L['dem']), Path(raster_dir), gid, m.dpi, margin=m.margin,
+                                                         store=getattr(m, 'relief_store', None), **L['opts']))
                 out.append((gid, f'<g id="{gid}">' + ''.join(
                     f'<image href="{m.raster_base}{f}" x="{fmt(x)}" y="{fmt(y)}" width="{w:.4f}" height="{h:.4f}" preserveAspectRatio="none"/>'
                     for f, x, y, w, h in tiles) + '</g>'))
