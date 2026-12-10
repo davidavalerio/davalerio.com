@@ -309,10 +309,10 @@ footer.post {
     list-style: none;
 }
 
-/* Maps as tiles, two across: the map's picture, its title and its date beneath */
+/* Maps as tiles, three across: the map's picture, its title and its date beneath */
 .tiles {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2.6rem 2rem;
 }
 
@@ -342,8 +342,8 @@ footer.post {
     text-wrap: pretty;
 }
 
-/* With an odd number of maps the newest takes both columns: its picture in the first, its title,
-   date and note in the second */
+/* With one map over a multiple of three the newest takes a row to itself: its picture in the first
+   column, its title, date and note across the other two */
 .tiles .lead {
     grid-column: 1 / -1;
     display: grid;
@@ -353,6 +353,10 @@ footer.post {
 
 .tiles .lead .thumb {
     margin-bottom: 0;
+}
+
+.tiles .lead div {
+    grid-column: 2 / -1;
 }
 
 .tiles .lead div > a {
