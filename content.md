@@ -7,7 +7,7 @@ The homepage is a letterhead over the work: the newest maps as tiles and the fea
 ## Site Metadata
 
 - **Title:** David Valerio
-- **Description:** David Valerio. Catholic cartographer and writer in Williston, ND.
+- **Description:** David Valerio. Catholic cartographer and writer in western North Dakota.
 
 ---
 
@@ -17,7 +17,7 @@ The homepage is a letterhead over the work: the newest maps as tiles and the fea
 
 **Name:** David Valerio
 
-**Tagline:** Catholic cartographer and writer in Williston, ND
+**Tagline:** Catholic cartographer and writer in western North Dakota
 
 **Links:**
 
