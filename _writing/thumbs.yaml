@@ -1,12 +1,10 @@
 # The thumbnail each map's tile shows on the homepage and the Maps page, by the map's name in _writing/maps/:
-# the image, its alt text, optionally the crop's object-position, and `home: false` for a map kept off
-# the homepage (it stays on the Maps page). The tiles' order comes from
+# the image, its alt text, and optionally the crop's object-position. The tiles' order comes from
 # each map's date, not from here. Kept apart from the definitions so a new thumbnail does not
 # mark the map revised.
 missouri-yellowstone:
   image: /maps/missouri-yellowstone/stills/above.jpg
   alt: Line drawing of the Missouri from the Yellowstone to Williston and Lake Sakakawea, contours and waterlines
-  home: false
 basin-exploded:
   image: home/map-basin.jpg
   alt: Five subsurface horizons of the Williston Basin as floating discs
