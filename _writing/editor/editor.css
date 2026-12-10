@@ -1,0 +1,248 @@
+/* The essay editor: the site's own stylesheet (writing/style.css) sets the piece; this adds the bar
+   above it, the list of notes, and the marks of an editable page. */
+
+body {
+    padding-bottom: 6rem;
+}
+
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0 var(--gutter);
+    background: var(--paper);
+    border-bottom: 1px solid var(--hair);
+}
+
+.bar-in {
+    max-width: var(--measure);
+    margin: 0 auto;
+    padding-top: 0.55rem;
+    min-height: 3.2rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.2rem;
+    font-size: 0.9rem;
+    color: var(--stone);
+}
+
+.bar-in .name {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+/* the tools sit on a line of their own under the note's name and state, at every width */
+.bar-in .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    order: 3;
+    flex-basis: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    margin: 0 -0.5rem;
+    padding-bottom: 0.35rem;
+}
+
+.bar-in .tools[hidden] {
+    display: none;
+}
+
+.bar-in .side {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.bar button {
+    -webkit-appearance: none;
+    appearance: none;
+    font: inherit;
+    color: var(--stone);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    padding: 0.35rem 0.5rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s;
+}
+
+.bar button:hover,
+.bar button.on {
+    color: var(--accent);
+}
+
+.bar button:focus-visible,
+.note button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.bar button.b { font-weight: 600; }
+.bar button.i { font-style: italic; }
+
+.bar button.go {
+    color: var(--paper);
+    background: var(--accent);
+    font-weight: 600;
+    padding: 0.35rem 0.9rem;
+    transition: background 0.2s;
+}
+
+.bar button.go:hover {
+    background: var(--ink);
+}
+
+.bar button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.bar input {
+    flex: 1;
+    min-width: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--hair);
+    border-radius: 0;
+    padding: 0.3rem 0.6rem;
+}
+
+.bar input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+/* A message under the bar: a failed save, a note changed in Obsidian, a piece gone live */
+
+.note {
+    max-width: var(--measure);
+    width: 100%;
+    margin: 1rem auto 0;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--hair);
+    border-left: 2px solid var(--accent);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.note button {
+    -webkit-appearance: none;
+    appearance: none;
+    font: inherit;
+    color: var(--accent);
+    background: none;
+    border: 0;
+    padding: 0;
+    margin-left: 1rem;
+    cursor: pointer;
+}
+
+.note button:hover {
+    color: var(--ink);
+}
+
+/* The page being edited */
+
+[contenteditable]:focus {
+    outline: none;
+}
+
+header.post h1:empty::before,
+header.post .subtitle:empty::before {
+    content: attr(data-ph);
+    color: var(--hair);
+}
+
+.body {
+    min-height: 40vh;
+}
+
+.body > p:only-child:has(> br:only-child)::before {
+    content: 'Write here';
+    color: var(--hair);
+    position: absolute;
+    pointer-events: none;
+}
+
+/* A part the editor shows but does not change (an image, an embed, a footnote): it is edited in Obsidian */
+.body .locked {
+    cursor: default;
+}
+
+.body .locked:hover {
+    outline: 1px dashed var(--hair);
+    outline-offset: 0.4rem;
+}
+
+/* An image the note carries from elsewhere on the web, which the published page leaves out */
+.body .elsewhere img {
+    opacity: 0.3;
+}
+
+.body .elsewhere::after {
+    content: 'Not Shown on the Site';
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--stone);
+    text-align: center;
+}
+
+/* The list of notes */
+
+.shelf {
+    padding: 2.2rem 0 0;
+}
+
+.shelf h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--hair);
+    margin-top: 2.4rem;
+}
+
+.shelf ul {
+    list-style: none;
+}
+
+.shelf li {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--hair);
+}
+
+.shelf li a {
+    font-size: 1.08rem;
+}
+
+.shelf li span {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--stone);
+}
+
+.shelf li time {
+    margin-left: auto;
+    font-size: 0.85rem;
+    color: var(--stone);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.bar-in:not(:has(.tools)) {
+    padding-bottom: 0.55rem;
+}

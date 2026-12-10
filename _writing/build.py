@@ -117,6 +117,12 @@ def esc(s):
     return html.escape(s or "", quote=True)
 
 
+# A piece's markdown (.md in posts/ and drafts/) is read as Obsidian writes it: CommonMark, a single
+# line break kept as a break, quotes and dashes left as typed. The editor (_writing/editor/editor.mjs)
+# shows a note through the same reading, so its page and the published one match; keep the two in step.
+POST_MD = "commonmark+footnotes+fenced_divs+attributes+bracketed_spans+pipe_tables+strikeout+hard_line_breaks"
+
+
 # A map's note and credits are markdown: each new line a line break, a blank line a new
 # paragraph, lines starting "- " a list, [text](url) a link, and a full web address (https://…)
 # a link. Raw HTML is not let through.
@@ -156,7 +162,7 @@ def load(maps=None, folder=SRC, draft=False):
         _, fm, body = raw.split("---\n", 2)
         meta = yaml.safe_load(fm)
         if ext == ".md":
-            body = subprocess.run(["pandoc", "-f", "markdown", "-t", "html"], input=body,
+            body = subprocess.run(["pandoc", "-f", POST_MD, "-t", "html", "--wrap=none"], input=body,
                                   capture_output=True, text=True, check=True).stdout
         date = meta["date"]
         if not isinstance(date, datetime.date):
