@@ -114,7 +114,8 @@ function blocks(body) {
     const whole = () => ({ head: '', tail: '', blocks: body.trim() ? [{ src: body, sep: '', html: pandoc(['-f', MD, '-t', 'html', '--wrap=none'], body), whole: true }] : [] });
     const placed = JSON.parse(pandoc(['-f', MD + '+sourcepos', '-t', 'json'], body)).blocks;
     const doc = JSON.parse(pandoc(['-f', MD, '-t', 'json'], body));
-    if (!placed.length) return { head: body, tail: '', blocks: [] };
+    // nothing to show: an empty note, or one holding only what shows nowhere (a definition), kept whole
+    if (!placed.length) return body.trim() ? whole() : { head: body, tail: '', blocks: [] };
     const starts = placed.map(b => +(/"data-pos","[^"]*?(\d+):\d+-\d+:\d+"/.exec(JSON.stringify(b)) || [])[1]);
     if (placed.length !== doc.blocks.length || starts.some((s, i) => !s || (i && s <= starts[i - 1]))) return whole();
     const offs = [0];
@@ -139,8 +140,14 @@ function blocks(body) {
         open = Math.max(0, open + balance(parts[i]));
         sep = trail;
     });
+    // source lying above the first block (a definition at the head of the note) belongs with that block
+    let head = body.slice(0, offs[starts[0] - 1]);
+    if (head.trim()) {
+        out[0].src = head + out[0].src;
+        head = '';
+    }
     for (const b of out) {
-        // a link or footnote definition rides in the source of the block above it and shows nowhere, and an
+        // a link or footnote definition rides in the source of the block beside it and shows nowhere, and an
         // Obsidian comment is not published: such a block is kept as typed, never written again by the page
         if (/^ {0,3}\[[^\]]+\]:/m.test(b.src) || /%%/.test(b.src)) b.lock = true;
         if (/%%/.test(b.src)) b.off = true;
@@ -151,7 +158,7 @@ function blocks(body) {
         out.push({ src: '', sep: '', html: last.html.slice(foot), lock: true });
         last.html = last.html.slice(0, foot).trim();
     }
-    return { head: body.slice(0, offs[starts[0] - 1]), tail: sep, blocks: out };
+    return { head, tail: sep, blocks: out };
 }
 
 // --- The site: a checkout held at origin/main, read for what is live and built from to publish ---
@@ -241,9 +248,14 @@ function publish({ name, hash: seen }) {
     if (get(n.fm, 'map')) throw new Fail(422, 'A piece with a map is published from a session, not from here');
     refresh();
     // every image the page would show has to be one the site holds, however the note writes it
-    for (const m of pandoc(['-f', MD, '-t', 'html', '--wrap=none'], text).matchAll(/<img\b[^>]*?\ssrc="([^"]*)"/g)) {
-        const src = m[1].replace(/^https:\/\/davalerio\.com(?=\/)/, '').split(/[?#]/)[0];
-        if (!src.startsWith('/') || !existsSync(join(SITE, decodeURIComponent(src)))) throw new Fail(422, `This image is not on the site: ${m[1]}`);
+    const page = pandoc(['-f', MD, '-t', 'html', '--wrap=none'], text);
+    const sources = [...page.matchAll(/<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)].map(m => m[1] ?? m[2] ?? m[3]);
+    if (sources.length !== (page.match(/<img\b/gi) || []).length) throw new Fail(422, 'This note has an image written in a way the editor cannot check');
+    for (const given of sources) {
+        const src = given.replace(/&amp;/g, '&').replace(/^https:\/\/davalerio\.com(?=\/)/, '').split(/[?#]/)[0];
+        let held = false;
+        try { held = src.startsWith('/') && !src.includes('..') && existsSync(join(SITE, decodeURIComponent(src))); } catch {}
+        if (!held) throw new Fail(422, `This image is not on the site: ${given}`);
     }
     let slug = slugOf(n);
     const twin = slug && readdirSync(ESSAYS).find(f => f !== name && f.endsWith('.md') && get((split(readFileSync(join(ESSAYS, f), 'utf8')) || {}).fm || '', 'url') === n.url);

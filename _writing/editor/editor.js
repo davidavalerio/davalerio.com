@@ -215,7 +215,7 @@ async function edit(name) {
             Object.assign(node, { _src: b.src, _sep: i ? b.sep : n.head, _prev: prev, _html: node.outerHTML });
             prev = node;
         });
-        if (!prev) body.append(el('p', {}, el('br')));
+        if (![...body.children].some(c => !c.classList.contains('locked'))) body.append(el('p', {}, el('br')));
         dirty = false;
         saved = 'Saved';
         status();
