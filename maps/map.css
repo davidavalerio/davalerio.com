@@ -22,7 +22,7 @@
     --map-owner-park: #BFD6B0;
     --map-owner-state: #D3E0EC;
     --map-owner-private: #F4EAD3;
-    --map-owner-water: #DCE7EE;
+    --map-owner-water: #E6E7E6;   /* the riverbed as BLM classes it: a neutral grey, so it is not read as the State's blue */
     --map-ranch: #8C3B2A;         /* a holding's outline: oxide red */
     --map-pasture: #6F8F62;
     --map-right-of-way: #D69A3C;
@@ -30,6 +30,8 @@
     --map-mineral-reserved: #E2B7A6;
     --map-mineral-coal: #CFB3D0;
     --map-mineral-federal: #AFC6DC;
+    --map-mineral-none: #DADBDA;
+    --map-park-line: #5F7F52;
     --map-well: #3A4145;
     --map-pad: #3A4145;
     --map-gravel: #B5651D;

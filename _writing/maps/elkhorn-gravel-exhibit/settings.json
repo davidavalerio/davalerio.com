@@ -8,10 +8,10 @@
    "type": "view",
    "value": {
     "center": [
-     -103.578,
-     47.2475
+     -103.591,
+     47.2445
     ],
-    "width_km": 7.4
+    "width_km": 7.6
    },
    "effect": "geometry"
   },
@@ -36,7 +36,7 @@
    "label": "Credits",
    "group": "Text",
    "type": "text",
-   "value": "• Sources: the documents cited at right; USDA Forest Service land status and road records, pulled 2026-11-22; North Dakota Department of Mineral Resources section grid, file of 2026-12-09; USGS National Hydrography Dataset, 2023-12-17; North Dakota GIS Hub NG911 roads, pulled 2026-11-20.\n• Compiled from public records for reference. Not a survey: no line here locates a boundary on the ground. Not a title opinion.\n• UTM zone 13N  ·  Map by David Valerio  ·  {date}",
+   "value": "• Sources: the documents cited at right; USDA Forest Service land status and road records, pulled 2026-11-22; North Dakota Department of Mineral Resources section grid, file of 2026-12-09; USGS National Hydrography Dataset, 2023-12-17; North Dakota GIS Hub NG911 roads, pulled 2026-11-20.\n• Compiled from public records for reference. Not a survey: no line here locates a boundary on the ground; the quarter section is drawn by halving the sides of the section in the state grid. Not a title opinion.\n• NAD 83, UTM zone 13N  ·  Map by David Valerio  ·  {date}",
    "effect": "structure"
   },
   {
@@ -60,7 +60,7 @@
    "label": "Fact 3",
    "group": "Text",
    "type": "text",
-   "value": "The 2007 purchase of the surface was subject to all valid, existing mineral rights, held by about forty owners; the proposal developed private mineral rights under federal surface.",
+   "value": "The 2007 purchase of the surface was subject to all valid, existing mineral rights, held by about forty owners of surface minerals, subsurface minerals, or both; the proposal developed privately held gravel rights under federal surface.",
    "effect": "structure"
   },
   {
@@ -68,7 +68,7 @@
    "label": "Fact 4",
    "group": "Text",
    "type": "text",
-   "value": "Environmental assessment and decision notice issued 2015-01-06; road and surface permits issued 2015-05-29; notice to proceed with the first of four mining phases, each of about five acres, 2015-12-14.",
+   "value": "Environmental assessment and decision notice issued 2015-01-06; road and surface permits issued 2015-05-29; notice to proceed with the first of four mining phases, each of about five acres, 2015-12-14. On 2016-03-31 the court granted summary judgment to the Forest Service and the operator, leaving the approval in place.",
    "effect": "structure"
   },
   {
@@ -87,7 +87,8 @@
       },
       {
        "shape": "line",
-       "weight": 1.3,
+       "dash": "dashed",
+       "weight": 1.5,
        "color": "#22282B",
        "label": "Elkhorn Ranchlands, acquired 2006 and 2007"
       },
