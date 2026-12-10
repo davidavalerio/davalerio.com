@@ -285,8 +285,21 @@ function full(el) {
     state.map.once('load', () => {
         show(state, view, false);
         if (stillView) state.map.once('idle', () => (document.documentElement.dataset.still = 'ready'));
+        presets(state, el.dataset.map);
     });
     whenDrawn(state, el);
+}
+
+// A map page's preset buttons: each shows its view's layers and labels and leaves the camera where the reader has it.
+function presets(state, name) {
+    const buttons = [...document.querySelectorAll('.map-presets[data-map="' + name + '"] button')];
+    buttons.forEach(b => b.addEventListener('click', () => {
+        const v = state.def.views[b.dataset.view];
+        if (!v) return;
+        state.current = b.dataset.view;
+        layers(state, v);
+        buttons.forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+    }));
 }
 
 // A map that cannot start leaves its element as it was built: stills only.

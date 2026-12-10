@@ -1,0 +1,490 @@
+{
+ "about": "Settings for Elkhorn Ranchlands, read by its build (map.py beside it, through the print engine in the davalerio.com repo, _writing/print) and tuned in the workbench. Each entry declares one setting: its kind, range and value.",
+ "settings": [
+  {
+   "key": "view",
+   "label": "Extent",
+   "group": "Page",
+   "type": "view",
+   "value": {
+    "center": [
+     -103.5375,
+     47.2262
+    ],
+    "width_km": 15.96
+   },
+   "effect": "geometry"
+  },
+  {
+   "key": "subtitle",
+   "label": "Subtitle",
+   "group": "Text",
+   "type": "text",
+   "value": "Billings County, North Dakota  ·  1:24,000",
+   "effect": "structure"
+  },
+  {
+   "key": "note",
+   "label": "Note",
+   "group": "Text",
+   "type": "text",
+   "value": "The Forest Service bought this ranch in two purchases, 1,915.72 acres of record in 2006 and 3,233.98 in 2007, across the Little Missouri from the cabin site of Theodore Roosevelt’s Elkhorn Ranch. The acquisition deeds reserved minerals, so most of the ground is federal surface over minerals in other hands. To offset the purchase, Congress directed the sale of between 5,195 and 5,205 acres of national grassland elsewhere in Billings County (Public Law 110-161, sec. 424).",
+   "effect": "structure"
+  },
+  {
+   "key": "layer.minerals-reserved",
+   "label": "Minerals Reserved",
+   "group": "Layers",
+   "type": "toggle",
+   "value": false,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.minerals-coal",
+   "label": "Minerals Coal",
+   "group": "Layers",
+   "type": "toggle",
+   "value": false,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.minerals-federal",
+   "label": "Minerals Federal",
+   "group": "Layers",
+   "type": "toggle",
+   "value": false,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.spacing-units",
+   "label": "Spacing Units",
+   "group": "Layers",
+   "type": "toggle",
+   "value": false,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.laterals",
+   "label": "Laterals",
+   "group": "Layers",
+   "type": "toggle",
+   "value": false,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.wells",
+   "label": "Wells",
+   "group": "Layers",
+   "type": "toggle",
+   "value": false,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.gravel",
+   "label": "Gravel",
+   "group": "Layers",
+   "type": "toggle",
+   "value": false,
+   "effect": "structure"
+  },
+  {
+   "key": "relief.exaggeration",
+   "label": "Exaggeration",
+   "group": "Relief",
+   "type": "number",
+   "min": 0.5,
+   "max": 6,
+   "step": 0.1,
+   "value": 1.6,
+   "effect": "geometry"
+  },
+  {
+   "key": "relief.strength",
+   "label": "Shading Strength",
+   "group": "Relief",
+   "type": "number",
+   "min": 0,
+   "max": 1.5,
+   "step": 0.05,
+   "value": 0.75,
+   "effect": "geometry"
+  },
+  {
+   "key": "relief.azimuth",
+   "label": "Light From (Degrees)",
+   "group": "Relief",
+   "type": "number",
+   "min": 0,
+   "max": 360,
+   "step": 5,
+   "value": 315,
+   "effect": "geometry"
+  },
+  {
+   "key": "relief.altitude",
+   "label": "Light Height (Degrees)",
+   "group": "Relief",
+   "type": "number",
+   "min": 10,
+   "max": 80,
+   "step": 1,
+   "value": 45,
+   "effect": "geometry"
+  },
+  {
+   "key": "owner.opacity",
+   "label": "Tint Opacity",
+   "group": "Surface Owner",
+   "type": "number",
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "value": 0.9,
+   "effect": "paint"
+  },
+  {
+   "key": "ranch.weight",
+   "label": "Outline Weight",
+   "group": "Ranchlands",
+   "type": "number",
+   "min": 0.3,
+   "max": 4,
+   "step": 0.05,
+   "value": 1.5,
+   "effect": "paint"
+  },
+  {
+   "key": "ranch.tint",
+   "label": "Tract Tint",
+   "group": "Ranchlands",
+   "type": "number",
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "value": 0.07,
+   "effect": "paint"
+  },
+  {
+   "key": "allotment.weight",
+   "label": "Allotment Weight",
+   "group": "Range",
+   "type": "number",
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "value": 0.8,
+   "effect": "paint"
+  },
+  {
+   "key": "pasture.weight",
+   "label": "Pasture Weight",
+   "group": "Range",
+   "type": "number",
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "value": 0.4,
+   "effect": "paint"
+  },
+  {
+   "key": "road.county",
+   "label": "County Road Weight",
+   "group": "Roads",
+   "type": "number",
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "value": 0.8,
+   "effect": "paint"
+  },
+  {
+   "key": "road.forest",
+   "label": "Forest Road Weight",
+   "group": "Roads",
+   "type": "number",
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "value": 0.4,
+   "effect": "paint"
+  },
+  {
+   "key": "row.opacity",
+   "label": "Right of Way Opacity",
+   "group": "Roads",
+   "type": "number",
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "value": 0.55,
+   "effect": "paint"
+  },
+  {
+   "key": "stream.weight",
+   "label": "Stream Weight",
+   "group": "Water",
+   "type": "number",
+   "min": 0,
+   "max": 2,
+   "step": 0.05,
+   "value": 0.5,
+   "effect": "paint"
+  },
+  {
+   "key": "section.weight",
+   "label": "Section Line Weight",
+   "group": "Survey Grid",
+   "type": "number",
+   "min": 0,
+   "max": 1.5,
+   "step": 0.05,
+   "value": 0.25,
+   "effect": "paint"
+  },
+  {
+   "key": "label.tract",
+   "label": "Tract Label Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 3,
+   "max": 14,
+   "step": 0.2,
+   "value": 6.2,
+   "effect": "structure"
+  },
+  {
+   "key": "label.water",
+   "label": "River Name Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 4,
+   "max": 16,
+   "step": 0.5,
+   "value": 8,
+   "effect": "structure"
+  },
+  {
+   "key": "label.stream",
+   "label": "Stream Name Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 3,
+   "max": 12,
+   "step": 0.2,
+   "value": 5.4,
+   "effect": "structure"
+  },
+  {
+   "key": "label.road",
+   "label": "Road Name Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 3,
+   "max": 10,
+   "step": 0.2,
+   "value": 4.6,
+   "effect": "structure"
+  },
+  {
+   "key": "label.pasture",
+   "label": "Pasture Name Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 3,
+   "max": 10,
+   "step": 0.2,
+   "value": 4.2,
+   "effect": "structure"
+  },
+  {
+   "key": "label.section",
+   "label": "Section Number Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 3,
+   "max": 10,
+   "step": 0.2,
+   "value": 4.2,
+   "effect": "structure"
+  },
+  {
+   "key": "label.park",
+   "label": "Park Name Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 3,
+   "max": 12,
+   "step": 0.2,
+   "value": 5.4,
+   "effect": "structure"
+  },
+  {
+   "key": "labels",
+   "label": "Label Positions",
+   "group": "Labels",
+   "type": "labels",
+   "value": [],
+   "effect": "structure"
+  },
+  {
+   "key": "layer.owner-forest",
+   "label": "Owner Forest",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.owner-park",
+   "label": "Owner Park",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.owner-state",
+   "label": "Owner State",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.owner-private",
+   "label": "Owner Private",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.owner-water",
+   "label": "Owner Water",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.hillshade",
+   "label": "Hillshade",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.river",
+   "label": "River",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.ponds",
+   "label": "Ponds",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.streams",
+   "label": "Streams",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.sections",
+   "label": "Sections",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.allotments",
+   "label": "Allotments",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.pastures",
+   "label": "Pastures",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.rights-of-way",
+   "label": "Rights Of Way",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.trail-right-of-way",
+   "label": "Trail Right Of Way",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.roads-county",
+   "label": "Roads County",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.roads-forest",
+   "label": "Roads Forest",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.roads-well",
+   "label": "Roads Well",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.tracts",
+   "label": "Tracts",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.ranchlands",
+   "label": "Ranchlands",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  },
+  {
+   "key": "layer.pads",
+   "label": "Pads",
+   "group": "Layers",
+   "type": "toggle",
+   "value": true,
+   "effect": "structure"
+  }
+ ]
+}

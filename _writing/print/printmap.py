@@ -451,7 +451,7 @@ class Page:
         self.W, self.H = self.w_in * 72, self.h_in * 72
         self.k = max(1.0, min(self.W, self.H) / 792)          # reference points to page points
         self.title, self.subtitle, self.credits = title, subtitle, credits
-        self.frames, self.notes = [], []
+        self.frames, self.notes, self.hairlines = [], [], []
         self._legend, self._final = None, False
         self.L = None             # where each piece goes
         self.custom = False
@@ -462,8 +462,8 @@ class Page:
     CREDIT_SIZE, CREDIT_LEAD, BAR_FRACTION = 6.5, 9.5, 0.26
 
     def legend(self, groups, width=130, gap=14, rect=None, columns=1, swatch=(10.5, 6.6), size=7, lead=9.6, split='group'):
-        """The legend: groups, each an optional heading and its items, each a label with a swatch (fill, dot or
-        line; a line solid, dashed or dotted) in a colour or a colour setting's key, and an optional code. In the
+        """The legend: groups, each an optional heading and its items, each a label with a swatch (fill, dot, line
+        or hatch; a line solid, dashed or dotted; a hatch ruled at its `angle`, 45 or 135) in a colour or a colour setting's key, and an optional code. In the
         standard layout it is a column `width` wide to the right of the frame (call it before `frame`); with
         `rect` (x, y, w, h) it fills that rectangle in `columns`, whole groups to a column (`split='group'`) or
         item by item (`split='item'`)."""
@@ -479,6 +479,10 @@ class Page:
     def note(self, text, x, y, style='sans', size=7, color=STONE, lead=None, width=None):
         """A line or paragraph of text set on the page at (x, y), wrapped to `width` when given."""
         self.notes.append(dict(text=text, x=x, y=y, style=style, size=size, color=color, lead=lead or size * 1.36, width=width))
+
+    def hairline(self, x, y, w, color=STONE, weight=0.35):
+        """A thin horizontal rule on the page, as between the rows of a table."""
+        self.hairlines.append((x, y, w, color, weight))
 
     def _layout(self):
         k = self.k
@@ -632,6 +636,16 @@ class Page:
                 elif shape == 'line':
                     dash = {'dashed': ' stroke-dasharray="3 1.6"', 'dotted': ' stroke-dasharray="0.1 2.2" stroke-linecap="round"'}.get(it.get('dash'), '')
                     out.append(f'<path d="M0,{fmt(mid)} H{fmt(sw)}" fill="none" stroke-width="{it.get("weight", 1.1)}"{dash} style="stroke:{c}"/>')
+                elif shape == 'hatch':         # an outlined swatch ruled with parallel lines, for a black-and-white map
+                    top, lean = mid - sh / 2, 1 if it.get('angle', 45) < 90 else -1
+                    segs = []
+                    for hx in np.arange(-sh, sw + sh, 2.6):
+                        (xa, ya), (xb, yb) = ((hx, top + sh), (hx + sh, top)) if lean > 0 else ((hx, top), (hx + sh, top + sh))
+                        ta, tb = max(0.0, (0 - xa) / sh), min(1.0, (sw - xa) / sh)
+                        if ta < tb:
+                            segs.append(f'M{fmt(xa + ta * sh)},{fmt(ya + ta * (yb - ya))} L{fmt(xa + tb * sh)},{fmt(ya + tb * (yb - ya))}')
+                    out.append(f'<path d="{"".join(segs)}" fill="none" stroke-width="0.35" style="stroke:{c}"/>')
+                    out.append(f'<rect x="0" y="{fmt(top)}" width="{fmt(sw)}" height="{fmt(sh)}" fill="none" stroke-width="0.7" style="stroke:{c}"/>')
                 elif shape in ('ring', 'target'):
                     fill = m.color(it.get('fill', '#fff')) if shape == 'ring' else '#fff'
                     out.append(f'<circle cx="{fmt(sw / 2)}" cy="{fmt(mid)}" r="2.4" stroke-width="{it.get("weight", 1)}" style="fill:{fill};stroke:{c}"/>')
@@ -717,6 +731,8 @@ class Page:
             rows = self._wrap(t['text'], t['style'], t['size'], t['width']) if t['width'] else t['text'].split('\n')
             parts.append((f'{i}-note-{n + 1}', f'<div id="{i}-note-{n + 1}" class="note" style="{T.css(t["style"])};color:{t["color"]};left:{pt(t["x"])};top:{pt(t["y"])};'
                           f'font-size:{pt(t["size"])};line-height:{pt(t["lead"])}">' + '<br>'.join(esc(r) for r in rows) + '</div>'))
+        for x, y, w, color, weight in self.hairlines:
+            parts.append((None, f'<div style="left:{pt(x)};top:{pt(y)};width:{pt(w)};height:{pt(weight)};background:{color}"></div>'))
         head = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>{esc(self.title)}</title>
 <style>

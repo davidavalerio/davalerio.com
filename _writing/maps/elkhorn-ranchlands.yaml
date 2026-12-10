@@ -1,0 +1,315 @@
+# Elkhorn Ranchlands, an example landowner map. Tiles are built by elkhorn-ranchlands/tiles.py, from the Elkhorn
+# Ranchlands project in Drive. Its views are presets: each shows its own layers, and the map page sets a button for each.
+title: Elkhorn Ranchlands
+date: '2026-12-10'
+page: true
+note: The ranch the Forest Service bought in 2006 and 2007 across the Little Missouri from Theodore Roosevelt's Elkhorn Ranch, about 5,150 acres in eight tracts, mapped from public records as an example of a landowner's map. It shows who owns the surface, what is recorded of the minerals beneath it, and the roads, rights of way, and pastures that cross it. It is compiled from public records and is not a survey or a title opinion.
+start: surface
+credits: |-
+  - **Land Status, Range, and Forest Roads:** USDA Forest Service, [Enterprise Data Warehouse](https://data.fs.usda.gov/geodata/edw/datasets.php), pulled 2026-11-22.
+  - **Surface Owner Classes:** Bureau of Land Management, [North Dakota Surface Management Agency](https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_ND_SMA_Surface_Ownership_Polygon/FeatureServer/2), edited 2024-11.
+  - **Wells, Spacing Units, and Sections:** North Dakota Department of Mineral Resources, [Oil and Gas Division GIS data](https://gis.dmr.nd.gov/gisdownload.asp), files of 2026-12-09.
+  - **Elevation:** U.S. Geological Survey, [3DEP 1-meter DEM](https://www.usgs.gov/3d-elevation-program), published 2023-06-13.
+  - **Water:** U.S. Geological Survey, [National Hydrography Dataset](https://www.usgs.gov/national-hydrography/national-hydrography-dataset), published 2023-12-17.
+  - **Named Roads:** [North Dakota GIS Hub](https://www.gis.nd.gov/), NG911 centerlines, pulled 2026-11-20.
+  - **Gravel Proposal:** USDA Forest Service notice of 2014-04-29 for the [Elkhorn Gravel Pit](https://www.fs.usda.gov/r01/dpg/projects/37369).
+pdfs:
+- {label: wall map, file: Elkhorn-Ranchlands-Map.pdf}
+- {label: tract exhibit, file: Elkhorn-Ranchlands-Tract-Exhibit.pdf}
+- {label: gravel proposal exhibit, file: Elkhorn-Ranchlands-Gravel-Exhibit.pdf}
+bounds: [-103.69, 47.10, -103.40, 47.335]
+exaggeration: 1.5
+sources:
+  vectors: {type: vector, url: vectors.pmtiles}
+  terrain: {type: raster-dem, url: terrain.pmtiles, encoding: terrarium, tileSize: 256, maxzoom: 14}
+  relief: {type: raster-dem, url: terrain.pmtiles, encoding: terrarium, tileSize: 256, maxzoom: 14}
+layers:
+- id: owner-forest
+  type: fill
+  source: vectors
+  source-layer: owners
+  filter: ['==', [get, owner], National Forest System]
+  paint: {fill-color: --map-owner-forest}
+- id: owner-park
+  type: fill
+  source: vectors
+  source-layer: owners
+  filter: ['==', [get, owner], National Park Service]
+  paint: {fill-color: --map-owner-park}
+- id: owner-state
+  type: fill
+  source: vectors
+  source-layer: owners
+  filter: ['==', [get, owner], State of North Dakota]
+  paint: {fill-color: --map-owner-state}
+- id: owner-private
+  type: fill
+  source: vectors
+  source-layer: owners
+  filter: ['==', [get, owner], Private]
+  paint: {fill-color: --map-owner-private}
+- id: owner-water
+  type: fill
+  source: vectors
+  source-layer: owners
+  filter: ['==', [get, owner], Water]
+  paint: {fill-color: --map-owner-water}
+- id: minerals-reserved
+  type: fill
+  source: vectors
+  source-layer: minerals
+  filter: ['==', [get, kind], reserved_all]
+  paint: {fill-color: --map-mineral-reserved, fill-opacity: 0.9}
+- id: minerals-coal
+  type: fill
+  source: vectors
+  source-layer: minerals
+  filter: ['==', [get, kind], reserved_less_coal]
+  paint: {fill-color: --map-mineral-coal, fill-opacity: 0.9}
+- id: minerals-federal
+  type: fill
+  source: vectors
+  source-layer: minerals
+  filter: ['==', [get, kind], united_states]
+  paint: {fill-color: --map-mineral-federal, fill-opacity: 0.9}
+- id: hillshade
+  type: hillshade
+  source: relief
+  paint: {hillshade-shadow-color: --map-shadow, hillshade-highlight-color: --map-highlight, hillshade-accent-color: --map-shadow, hillshade-exaggeration: 0.45}
+- id: river
+  type: fill
+  source: vectors
+  source-layer: river
+  paint: {fill-color: --map-water}
+- id: ponds
+  type: fill
+  source: vectors
+  source-layer: ponds
+  paint: {fill-color: --map-water}
+- id: streams
+  type: line
+  source: vectors
+  source-layer: streams
+  filter: ['!=', [get, kind], unnamed]
+  paint: {line-color: --map-water, line-width: 1}
+- id: sections
+  type: line
+  source: vectors
+  source-layer: sections
+  paint: {line-color: --map-contour, line-width: 0.5, line-opacity: 0.7}
+- id: spacing-units
+  type: line
+  source: vectors
+  source-layer: spacing_units
+  paint: {line-color: --map-city-line, line-width: 1, line-dasharray: [4, 3]}
+- id: allotments
+  type: line
+  source: vectors
+  source-layer: allotments
+  paint: {line-color: --map-pasture, line-width: 1.6}
+- id: pastures
+  type: line
+  source: vectors
+  source-layer: pastures
+  paint: {line-color: --map-pasture, line-width: 0.7, line-dasharray: [3, 2]}
+- id: rights-of-way
+  type: fill
+  source: vectors
+  source-layer: rights_of_way
+  filter: ['==', [get, kind], road]
+  paint: {fill-color: --map-right-of-way, fill-opacity: 0.55}
+- id: trail-right-of-way
+  type: fill
+  source: vectors
+  source-layer: rights_of_way
+  filter: ['==', [get, kind], trail]
+  paint: {fill-color: --map-trail, fill-opacity: 0.6}
+- id: roads-county
+  type: line
+  source: vectors
+  source-layer: roads_county
+  paint: {line-color: --map-shadow, line-width: 1.6}
+- id: roads-forest
+  type: line
+  source: vectors
+  source-layer: roads_fs
+  filter: ['!=', [get, kind], well]
+  paint: {line-color: --map-shadow, line-width: 0.8}
+- id: roads-well
+  type: line
+  source: vectors
+  source-layer: roads_fs
+  filter: ['==', [get, kind], well]
+  paint: {line-color: --map-shadow, line-width: 0.8, line-dasharray: [2, 2]}
+- id: laterals
+  type: line
+  source: vectors
+  source-layer: laterals
+  paint: {line-color: --map-well, line-width: 0.8, line-opacity: 0.75}
+- id: gravel
+  type: line
+  source: vectors
+  source-layer: gravel
+  paint: {line-color: --map-gravel, line-width: 2.5}
+- id: tracts
+  type: fill
+  source: vectors
+  source-layer: tracts
+  paint: {fill-color: --map-ranch, fill-opacity: 0.06}
+- id: ranchlands
+  type: line
+  source: vectors
+  source-layer: ranchlands
+  paint: {line-color: --map-ranch, line-width: 2.2}
+- id: wells
+  type: circle
+  source: vectors
+  source-layer: wells
+  paint:
+    circle-radius: 3
+    circle-color: [match, [get, state], active, --map-well, --paper]
+    circle-stroke-color: --map-well
+    circle-stroke-width: 1
+- id: pads
+  type: circle
+  source: vectors
+  source-layer: pads
+  filter: ['==', [get, state], active]
+  paint: {circle-radius: 3.2, circle-color: --map-pad, circle-stroke-color: --paper, circle-stroke-width: 1}
+labels:
+  name-ranchlands:
+    text: Elkhorn Ranchlands
+    at: [-103.578, 47.262]
+    kind: place
+  name-park:
+    text: Elkhorn Ranch Unit
+    at: [-103.6255, 47.2325]
+    kind: town
+    anchor: right
+  name-river:
+    text: Little Missouri River
+    at: [-103.612, 47.2]
+    kind: water
+popup:
+- layer: wells
+  title: '{name}'
+  lines: ['{operator}', '{kind} · {status}', '{field} field', 'Spud {spud}', '{legal}', 'North Dakota Oil and Gas Division file {file_no}']
+  link: '{source}'
+- layer: pads
+  title: Well pad
+  lines: ['{summary}', 'Wells within 90 m of one another, from the state well file of 2026-12-09']
+  link: 'https://gis.dmr.nd.gov/gisdownload.asp'
+- layer: gravel
+  title: '{name}'
+  lines: ['{legal}', '{summary}', 'Forest Service notice of 2014-04-29; the notice gives no outline']
+  link: '{source}'
+- layer: rights-of-way
+  title: '{name}'
+  lines: ['{summary}', '{status}', 'Forest Service land status case {case_id}']
+  link: '{source}'
+- layer: trail-right-of-way
+  title: '{name}'
+  lines: ['{summary}', '{status}', 'Forest Service land status case {case_id}']
+  link: '{source}'
+- layer: minerals-reserved
+  title: Minerals of record
+  lines: ['{status}', '{record}', '{record_acres} acres of record', 'Forest Service land status case {case_id}']
+  link: '{source}'
+- layer: minerals-coal
+  title: Minerals of record
+  lines: ['{status}', '{record}', '{record_acres} acres of record', 'Forest Service land status case {case_id}']
+  link: '{source}'
+- layer: minerals-federal
+  title: Minerals of record
+  lines: ['{status}', '{record}', '{record_acres} acres of record', 'Forest Service land status case {case_id}']
+  link: '{source}'
+- layer: tracts
+  title: '{title}'
+  lines: ['{acres_text}', '{legal}', 'Surface: {surface}', 'Minerals: {minerals}', 'Of record: {burdens}', '{record}, action of {year}']
+  link: '{source}'
+- layer: owner-forest
+  title: National Forest System
+  lines: ['Surface owner class, as BLM records it, edited 2024-11']
+  link: 'https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_ND_SMA_Surface_Ownership_Polygon/FeatureServer/2'
+- layer: owner-park
+  title: National Park Service
+  lines: ['Elkhorn Ranch Unit, Theodore Roosevelt National Park', 'Surface owner class, as BLM records it, edited 2024-11']
+  link: 'https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_ND_SMA_Surface_Ownership_Polygon/FeatureServer/2'
+- layer: owner-state
+  title: State of North Dakota
+  lines: ['Surface owner class, as BLM records it, edited 2024-11']
+  link: 'https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_ND_SMA_Surface_Ownership_Polygon/FeatureServer/2'
+- layer: owner-water
+  title: Water
+  lines: ['Surface class, as BLM records the riverbed, edited 2024-11']
+  link: 'https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_ND_SMA_Surface_Ownership_Polygon/FeatureServer/2'
+- layer: owner-private
+  title: Private
+  lines: ['Surface owner class, as BLM records it, edited 2024-11']
+  link: 'https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_ND_SMA_Surface_Ownership_Polygon/FeatureServer/2'
+views:
+  surface:
+    preset: Surface and Grazing
+    center: [-103.5355, 47.2257]
+    zoom: 11.5
+    show: [owner-forest, owner-park, owner-state, owner-private, owner-water, hillshade, river, ponds, streams, sections, allotments, pastures, roads-county,
+      roads-forest, roads-well, tracts, ranchlands, pads, name-ranchlands, name-park, name-river]
+    alt: The Elkhorn Ranchlands outlined in red over shaded Badlands relief, tinted by who owns the surface, with pasture lines, roads, and
+      the Little Missouri along the west side.
+    caption: Surface ownership, pastures, and roads.
+  minerals:
+    preset: Minerals and Wells
+    center: [-103.5355, 47.2257]
+    zoom: 11.5
+    show: [minerals-reserved, minerals-coal, minerals-federal, hillshade, river, streams, sections, spacing-units, laterals, gravel, tracts,
+      ranchlands, wells, name-ranchlands, name-park, name-river]
+    alt: The Elkhorn Ranchlands colored by the mineral record under each tract, with wells, horizontal well paths, and drilling spacing
+      units around them.
+    caption: Minerals of record, wells, and spacing units.
+  access:
+    preset: Access and Rights of Way
+    center: [-103.5355, 47.2257]
+    zoom: 11.5
+    show: [owner-forest, owner-park, owner-state, owner-private, owner-water, hillshade, river, streams, sections, rights-of-way, trail-right-of-way,
+      roads-county, roads-forest, roads-well, gravel, tracts, ranchlands, name-ranchlands, name-park, name-river]
+    alt: The Elkhorn Ranchlands with county and Forest Service roads and the recorded road and trail rights of way that cross them.
+    caption: Roads and rights of way of record.
+legend:
+- heading: The Ranchlands
+  items:
+  - {shape: line, color: --map-ranch, weight: 1.6, label: 'Acquired 2006 (Phase I) and 2007 (Phase II)'}
+- heading: Surface Owner
+  items:
+  - {color: --map-owner-forest, label: National Forest System}
+  - {color: --map-owner-park, label: National Park Service}
+  - {color: --map-owner-state, label: State of North Dakota}
+  - {color: --map-owner-private, label: Private}
+  - {color: --map-owner-water, label: 'Water, as BLM classes the riverbed'}
+- heading: Range
+  items:
+  - {shape: line, color: --map-pasture, weight: 1.3, label: Grazing allotment}
+  - {shape: line, dash: dashed, color: --map-pasture, label: Pasture}
+- heading: Roads and Rights of Way
+  items:
+  - {shape: line, color: --map-shadow, weight: 1.3, label: Named county road}
+  - {shape: line, color: --map-shadow, label: Forest Service road}
+  - {shape: line, dash: dashed, color: --map-shadow, label: Forest Service road to a well}
+  - {color: --map-right-of-way, label: Road right of way of record}
+  - {color: --map-trail, label: Trail right of way of record}
+- heading: Minerals of Record
+  items:
+  - {color: --map-mineral-reserved, label: All minerals reserved in the deed}
+  - {color: --map-mineral-coal, label: 'Reserved in the deed, except an unstated share of coal'}
+  - {color: --map-mineral-federal, label: Held by the United States}
+- heading: Oil and Gas
+  items:
+  - {shape: dot, color: --map-pad, label: Active well pad}
+  - {shape: dot, color: --map-well, label: Active well}
+  - {shape: ring, color: --map-well, label: Plugged or dry well}
+  - {shape: line, color: --map-well, label: Horizontal well path}
+  - {shape: line, dash: dashed, color: --map-city-line, label: Drilling spacing unit}
+- heading: Other
+  items:
+  - {shape: line, color: --map-gravel, weight: 1.6, label: 'Quarter section of the 2014 gravel proposal'}
+  - {shape: line, color: --map-contour, label: Section line}
+  - {color: --map-water, label: Water}

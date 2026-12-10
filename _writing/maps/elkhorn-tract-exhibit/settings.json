@@ -1,0 +1,201 @@
+{
+ "about": "Settings for Elkhorn Ranchlands Tract Exhibit, read by its build (map.py beside it, through the print engine in the davalerio.com repo, _writing/print) and tuned in the workbench. Each entry declares one setting: its kind, range and value.",
+ "settings": [
+  {
+   "key": "view",
+   "label": "Extent",
+   "group": "Page",
+   "type": "view",
+   "value": {
+    "center": [
+     -103.5375,
+     47.2262
+    ],
+    "width_km": 19.2
+   },
+   "effect": "geometry"
+  },
+  {
+   "key": "title",
+   "label": "Title, Page 1",
+   "group": "Text",
+   "type": "text",
+   "value": "Elkhorn Ranchlands: Tracts of the 2006 and 2007 Acquisition",
+   "effect": "structure"
+  },
+  {
+   "key": "subtitle",
+   "label": "Subtitle, Page 1",
+   "group": "Text",
+   "type": "text",
+   "value": "Exhibit Map  ·  Billings County, North Dakota  ·  Portfolio Example, Prepared for No Proceeding",
+   "effect": "structure"
+  },
+  {
+   "key": "title2",
+   "label": "Title, Page 2",
+   "group": "Text",
+   "type": "text",
+   "value": "Elkhorn Ranchlands: Tract Schedule",
+   "effect": "structure"
+  },
+  {
+   "key": "subtitle2",
+   "label": "Subtitle, Page 2",
+   "group": "Text",
+   "type": "text",
+   "value": "What the Public Records State of Each Tract  ·  Portfolio Example, Prepared for No Proceeding",
+   "effect": "structure"
+  },
+  {
+   "key": "credits",
+   "label": "Credits",
+   "group": "Text",
+   "type": "text",
+   "value": "• Sources: USDA Forest Service land status records, pulled 2026-11-22; North Dakota Department of Mineral Resources section grid, file of 2026-12-09; USGS National Hydrography Dataset, 2023-12-17; North Dakota GIS Hub NG911 roads, pulled 2026-11-20.\n• Compiled from public records for reference. Not a survey: no line here locates a boundary on the ground. Not a title opinion: it states what the cited records state, as of the dates given.\n• UTM zone 13N  ·  Map by David Valerio  ·  {date}",
+   "effect": "structure"
+  },
+  {
+   "key": "credits2",
+   "label": "Credits, Page 2",
+   "group": "Text",
+   "type": "text",
+   "value": "• Source: USDA Forest Service, Enterprise Data Warehouse, land status layers (surface ownership, mineral rights, rights of way) and range allotments, pulled 2026-11-22; sections from the North Dakota Department of Mineral Resources grid.\n• Compiled from public records for reference. Not a survey: no line here locates a boundary on the ground. Not a title opinion: it states what the cited records state, as of the dates given.\n• Compiled by David Valerio  ·  {date}",
+   "effect": "structure"
+  },
+  {
+   "key": "note2",
+   "label": "Schedule Note",
+   "group": "Text",
+   "type": "text",
+   "value": "Acres by GIS are measured from the Forest Service’s mapped outlines and differ from the acres of record, which the land status record gives only for each purchase. A section marked (pt) is held in part. Minerals are as the Forest Service’s mineral rights layer states them; it describes the reservation in each acquisition deed, not who holds the minerals today. A road right of way is drawn and listed as the record maps it; its width is in its instrument, not here.",
+   "effect": "structure"
+  },
+  {
+   "key": "legend",
+   "label": "Legend",
+   "group": "Text",
+   "type": "legend",
+   "value": [
+    {
+     "heading": "The Acquisition",
+     "items": [
+      {
+       "shape": "hatch",
+       "angle": 45,
+       "color": "#22282B",
+       "label": "Phase I, purchased 2006"
+      },
+      {
+       "shape": "hatch",
+       "angle": 135,
+       "color": "#22282B",
+       "label": "Phase II, purchased 2007"
+      },
+      {
+       "shape": "line",
+       "weight": 1.3,
+       "color": "#22282B",
+       "label": "Tract, with its number in the schedule"
+      }
+     ]
+    },
+    {
+     "heading": "Of Record",
+     "items": [
+      {
+       "color": "#8A8F94",
+       "label": "Road or trail right of way"
+      },
+      {
+       "shape": "line",
+       "weight": 0.7,
+       "color": "#22282B",
+       "label": "Named county road"
+      }
+     ]
+    },
+    {
+     "heading": "Reference",
+     "items": [
+      {
+       "shape": "line",
+       "weight": 0.6,
+       "color": "#8A8F94",
+       "label": "Township line"
+      },
+      {
+       "shape": "line",
+       "weight": 0.3,
+       "color": "#8A8F94",
+       "label": "Section line, with its number"
+      },
+      {
+       "color": "#D5D7D9",
+       "label": "Little Missouri River"
+      },
+      {
+       "shape": "line",
+       "dash": "dashed",
+       "color": "#22282B",
+       "label": "Elkhorn Ranch Unit, Theodore Roosevelt National Park"
+      }
+     ]
+    }
+   ],
+   "effect": "structure"
+  },
+  {
+   "key": "label.tract",
+   "label": "Tract Number Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 5,
+   "max": 18,
+   "step": 0.5,
+   "value": 10,
+   "effect": "structure"
+  },
+  {
+   "key": "label.section",
+   "label": "Section Number Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 3,
+   "max": 9,
+   "step": 0.2,
+   "value": 4.6,
+   "effect": "structure"
+  },
+  {
+   "key": "label.road",
+   "label": "Road Name Size",
+   "group": "Labels",
+   "type": "number",
+   "min": 3,
+   "max": 9,
+   "step": 0.2,
+   "value": 4.8,
+   "effect": "structure"
+  },
+  {
+   "key": "table.size",
+   "label": "Schedule Type Size",
+   "group": "Schedule",
+   "type": "number",
+   "min": 5,
+   "max": 9,
+   "step": 0.1,
+   "value": 6.6,
+   "effect": "structure"
+  },
+  {
+   "key": "labels",
+   "label": "Label Positions",
+   "group": "Labels",
+   "type": "labels",
+   "value": [],
+   "effect": "structure"
+  }
+ ]
+}
