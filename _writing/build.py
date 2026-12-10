@@ -489,7 +489,7 @@ def map_tiles(maps, shown=None, lead=False):
         extra = ' loading="lazy"' if i > 1 else ""
         if t.get("position"):
             extra += ' style="object-position: {}"'.format(esc(t["position"]))
-        thumb = '<a class="thumb" href="{}" tabindex="-1" aria-hidden="true"><img src="/{}" alt="{}" width="1200" height="800"{}></a>'.format(
+        thumb = '<a class="thumb" href="{}" tabindex="-1"><img src="/{}" alt="{}" width="1200" height="800"{}></a>'.format(
             href, esc(t["image"].lstrip("/")), esc(t["alt"]), extra)
         text = '<a href="{0}">{1}</a><time datetime="{2}">{2}</time>'.format(href, esc(m["title"]), m["date"].isoformat())
         # The odd one out: its picture in the first column, its title, date and note beside it in the second.
@@ -611,7 +611,7 @@ def feed(posts):
 
 def sitemap(posts, maps):
     urls = [(SITE + "/", posts[0]["date"])]
-    urls += [(SITE + "/maps/", None), (SITE + "/writing/", posts[0]["date"])]
+    urls += [(SITE + "/maps/", None), (SITE + "/writing/", None)]
     urls += [("{}/writing/{}/".format(SITE, p["slug"]), p["date"]) for p in posts]
     urls += [("{}/maps/{}/".format(SITE, n), m.get("revised") or m["date"]) for n, m in sorted(maps.items()) if m.get("page")]
     rows = "".join("  <url><loc>{}</loc>{}</url>\n".format(
