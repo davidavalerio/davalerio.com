@@ -69,7 +69,7 @@ HEAD = """<!DOCTYPE html>
     <meta property="og:title" content="{og_title}">
     <meta property="og:description" content="{description}">
     <meta property="og:url" content="{url}">{og_image}
-    <link rel="alternate" type="application/rss+xml" title="David Valerio – Writing" href="/writing/feed.xml">
+    <link rel="alternate" type="application/rss+xml" title="David A. Valerio – Writing" href="/writing/feed.xml">
     <link rel="icon" type="image/svg+xml" href="{favicon}">
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -79,7 +79,7 @@ HEAD = """<!DOCTYPE html>
 </head>
 <body{body_class}>
     <header class="site">
-        <a href="/" class="home">David Valerio</a>
+        <a href="/" class="home">David A. Valerio</a>
         <nav><a href="/maps/">Maps</a><a href="/writing/">Writing</a></nav>
     </header>
 """.replace("__FONTS__", asset("/fonts/fonts.css"))
@@ -202,7 +202,7 @@ def og_image(path):
 
 def post_page(p, maps):
     url = "{}/writing/{}/".format(SITE, p["slug"])
-    out = HEAD.format(title=esc(p["title"]) + " – David Valerio", og_title=esc(p["title"]),
+    out = HEAD.format(title=esc(p["title"]) + " – David A. Valerio", og_title=esc(p["title"]),
                       description=esc(p["description"]), url=url, og_type="article",
                       og_image=og_image(p["share_image"]), favicon=FAVICON,
                       extra_head=map_head(p["map"], maps) if p["map"] else "", body_class="")
@@ -226,7 +226,7 @@ def post_page(p, maps):
 
 
 def notice_page(slug, title, text):
-    out = HEAD.format(title=esc(title) + " – David Valerio", og_title=esc(title), description=esc(text),
+    out = HEAD.format(title=esc(title) + " – David A. Valerio", og_title=esc(title), description=esc(text),
                       url="{}/subscribe/{}/".format(SITE, slug), og_type="website", og_image="", favicon=FAVICON,
                       extra_head='\n    <meta name="robots" content="noindex">', body_class="")
     out += '    <main>\n        <header class="post">\n            <h1>{}</h1>\n        </header>\n'.format(esc(title))
@@ -437,7 +437,7 @@ def map_page(name, m):
             '\n    <link rel="stylesheet" href="{}">'.format(asset("/maps/map.css")))
     if m.get("model"):
         head += '\n    <script type="module" src="{}"></script>'.format(asset("/maps/model.js"))
-    out = HEAD.format(title=esc(m["title"]) + " – David Valerio", og_title=esc(m["title"]),
+    out = HEAD.format(title=esc(m["title"]) + " – David A. Valerio", og_title=esc(m["title"]),
                       description=esc(md_plain(m.get("note"))), url=url, og_type="article", og_image=og_image(share),
                       favicon=FAVICON, extra_head=map_head(name, {name: m}) if interactive else head, body_class=' class="wide"')
     out += '    <main>\n        <header class="post">\n'
@@ -545,7 +545,7 @@ def homepage_sections(posts, maps):
 
 def maps_index(maps):
     """/maps/: every map as a tile."""
-    out = HEAD.format(title="Maps – David Valerio", og_title="Maps", description="Maps by David Valerio.",
+    out = HEAD.format(title="Maps – David A. Valerio", og_title="Maps", description="Maps by David A. Valerio.",
                       url=SITE + "/maps/", og_type="website", og_image="", favicon=FAVICON, extra_head="", body_class=' class="index"')
     out += '    <main>\n        <header class="post">\n            <h1>Maps</h1>\n        </header>\n'
     out += map_tiles(maps, lead=True)[0]
@@ -574,8 +574,8 @@ def writing_index(posts):
         return '        <ul class="list">\n' + "".join(row(p) for p in items) + '        </ul>\n'
 
     podcasts = sorted([p for p in posts if p["kind"] == "conversation"] + appearances(), key=lambda p: p["date"], reverse=True)
-    out = HEAD.format(title="Writing – David Valerio", og_title="Writing",
-                      description="Essays, papers, and conversations by David Valerio.", url=SITE + "/writing/",
+    out = HEAD.format(title="Writing – David A. Valerio", og_title="Writing",
+                      description="Essays, papers, and conversations by David A. Valerio.", url=SITE + "/writing/",
                       og_type="website", og_image="", favicon=FAVICON, extra_head="", body_class=' class="index"')
     out += '    <main>\n        <header class="post">\n            <h1>Writing</h1>\n        </header>\n'
     out += section("featured", "Featured", featured(posts))
@@ -619,9 +619,9 @@ def feed(posts):
             esc(p["title"]), url, url, email.utils.format_datetime(stamp), esc(p["description"]), body)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">\n'
-            '  <channel>\n    <title>David Valerio – Writing</title>\n    <link>{0}/writing/</link>\n'
+            '  <channel>\n    <title>David A. Valerio – Writing</title>\n    <link>{0}/writing/</link>\n'
             '    <atom:link href="{0}/writing/feed.xml" rel="self" type="application/rss+xml"/>\n'
-            '    <description>Essays, papers, and conversations by David Valerio.</description>\n'
+            '    <description>Essays, papers, and conversations by David A. Valerio.</description>\n'
             '    <language>en</language>\n{1}  </channel>\n</rss>\n').format(SITE, items)
 
 
