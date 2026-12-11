@@ -30,7 +30,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build import KIND_LABEL, SITE, SUBSCRIBE_NAME, esc, load, load_maps, map_page, md, offline, post_page, still_url  # noqa: E402
 
-FROM = "David Valerio <writing@davalerio.com>"
+FROM = "David A. Valerio <writing@davalerio.com>"
 REPLY_TO = "david@davalerio.com"
 TEST_TO = "david@davalerio.com"
 FONT = "'Source Serif 4', Georgia, 'Times New Roman', serif"

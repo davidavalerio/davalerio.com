@@ -6,8 +6,8 @@ The homepage is a letterhead over the work: the newest maps as tiles and the fea
 
 ## Site Metadata
 
-- **Title:** David Valerio
-- **Description:** David Valerio. Catholic cartographer and writer in western North Dakota.
+- **Title:** David A. Valerio
+- **Description:** David A. Valerio. Catholic cartographer and writer in western North Dakota.
 
 ---
 
@@ -15,7 +15,7 @@ The homepage is a letterhead over the work: the newest maps as tiles and the fea
 
 **Mark:** mark.svg (the Horizon mark)
 
-**Name:** David Valerio
+**Name:** David A. Valerio
 
 **Tagline:** Catholic cartographer and writer in western North Dakota
 

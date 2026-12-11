@@ -21,7 +21,7 @@ import { DurableObject } from "cloudflare:workers";
 const SITE = "https://davalerio.com";
 const SELF = "https://subscribe.davalerio.com";
 const NAME = "Posts by Email";
-const FROM = "David Valerio <writing@davalerio.com>";
+const FROM = "David A. Valerio <writing@davalerio.com>";
 const REPLY_TO = "david@davalerio.com";
 const LINK_DAYS = 7;
 const DAILY_CAP = 50;
@@ -79,7 +79,7 @@ async function subscribe(request, env) {
       to: [email],
       subject: "Confirm Your Subscription",
       html: confirmationEmail(link),
-      text: `Confirm your subscription to new writing by David Valerio:\n\n${link}\n\nThe link works for ${LINK_DAYS} days. If you did not ask for this, ignore this email and nothing will be sent.`,
+      text: `Confirm your subscription to new writing by David A. Valerio:\n\n${link}\n\nThe link works for ${LINK_DAYS} days. If you did not ask for this, ignore this email and nothing will be sent.`,
     });
   } catch {
     res = null;
@@ -276,7 +276,7 @@ function page(title, text, status, extra = "") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
     <meta name="robots" content="noindex">
-    <title>${title} – David Valerio</title>
+    <title>${title} – David A. Valerio</title>
     <link rel="icon" type="image/png" sizes="64x64" href="${SITE}/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -285,7 +285,7 @@ function page(title, text, status, extra = "") {
 </head>
 <body>
     <header class="site">
-        <a href="${SITE}/" class="home">David Valerio</a>
+        <a href="${SITE}/" class="home">David A. Valerio</a>
         <a href="${SITE}/#writing">Writing</a>
     </header>
     <main>
@@ -316,7 +316,7 @@ function confirmationEmail(link) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr>
 <td width="48" style="width: 48px; padding: 0 14px 16px 0; vertical-align: bottom; border-bottom: 1px solid #D8D4CC;"><img src="https://davalerio.com/mark-email.png" width="48" height="48" alt="Horizon mark" style="display: block; border: 0;"></td>
 <td style="padding: 0 0 16px; vertical-align: bottom; border-bottom: 1px solid #D8D4CC;">
-<h1 style="color: #22282B; font-size: 26px; font-weight: 600; line-height: 1.15; margin-top: 0; margin-bottom: 6px;">David Valerio</h1>
+<h1 style="color: #22282B; font-size: 26px; font-weight: 600; line-height: 1.15; margin-top: 0; margin-bottom: 6px;">David A. Valerio</h1>
 <p style="color: #6B7075; font-size: 12.5px; letter-spacing: 0.05em; margin: 0;">${NAME}</p>
 </td></tr></table>
 <div style="background: #F3F1EC; border: 1px solid #E6E3DC; padding: 20px; margin: 20px 0;">
