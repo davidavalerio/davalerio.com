@@ -276,7 +276,7 @@ function page(title, text, status, extra = "") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
     <meta name="robots" content="noindex">
-    <title>${title} — David Valerio</title>
+    <title>${title} – David Valerio</title>
     <link rel="icon" type="image/png" sizes="64x64" href="${SITE}/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
