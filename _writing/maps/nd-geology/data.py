@@ -3,7 +3,7 @@
     uv run --project ~/Projects/davalerio.com/_writing/print python data.py <downloads folder> <out folder>
 
 The downloads folder holds, as received:
-  surface_geology-NNN.geojson, linear_features-NNN.geojson   the North Dakota Geological Survey's statewide layers,
+  surface_geology.geojson, linear_features.geojson   the North Dakota Geological Survey's statewide layers,
                                         as pull.py saved them from the ND GIS Hub
   USGS_13_<tile>_<date>_eighth.tif      each USGS 3DEP 1/3 arc-second tile over the state, read from its own overviews
                                         at an eighth of its resolution (about 80 m) by fetch_dem.py
@@ -17,7 +17,6 @@ from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
-import pandas as pd
 import rasterio
 from rasterio.merge import merge
 from rasterio.transform import Affine
@@ -79,7 +78,7 @@ with rasterio.open(OUT / 'Elevation.tif', 'w', **prof) as o:
     o.update_tags(TIFFTAG_IMAGEDESCRIPTION=CITE_DEM)
 
 # ---- geology, as pulled
-read = lambda name: gpd.GeoDataFrame(pd.concat([gpd.read_file(f) for f in sorted(glob.glob(str(SRC / f'{name}-*.geojson')))], ignore_index=True), crs=4326).to_crs(CRS)
+read = lambda name: gpd.read_file(SRC / f'{name}.geojson').set_crs(4326, allow_override=True).to_crs(CRS)
 geology, linear = read('surface_geology'), read('linear_features')
 assert geology['OBJECTID'].is_unique and linear['OBJECTID'].is_unique
 
