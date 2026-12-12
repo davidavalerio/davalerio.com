@@ -1,43 +1,19 @@
 """North Dakota Geology: pull the North Dakota Geological Survey's surface geology and glacial linear features for the
 whole state from the ND GIS Hub, as served.
 
-    python3 pull.py <downloads folder>
+    uv run --project ~/Projects/davalerio.com/_writing/print python pull.py <downloads folder>
 
-Writes each page of 1,000 features as GeoJSON in WGS 84 (surface_geology-000.geojson, linear_features-000.geojson, ...),
-one request at a time, 30 seconds apart; pages already saved are not asked for again, so a stopped run resumes.
+Writes surface_geology.geojson and linear_features.geojson in WGS 84, read page by page with esridump (arcgis.py
+beside the maps), one request at a time, 30 seconds apart; a layer already saved is not asked for again.
 """
-import json, sys, time, urllib.parse, urllib.request
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from arcgis import pull  # noqa: E402
 
 BASE = 'https://ndgishub.nd.gov/arcgis/rest/services/All_Geology/MapServer'
 OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
-last = 0.0
-
-
-def get(url):
-    global last
-    time.sleep(max(0, 30 - (time.time() - last)))
-    last = time.time()
-    with urllib.request.urlopen(url, timeout=120) as r:
-        return json.load(r)
-
 
 for name, n in (('surface_geology', 2), ('linear_features', 1)):
-    count = None
-    page = 0
-    while True:
-        f = OUT / f'{name}-{page:03d}.geojson'
-        if f.exists():
-            got = len(json.loads(f.read_text())['features'])
-        else:
-            q = urllib.parse.urlencode({'where': '1=1', 'outFields': '*', 'outSR': 4326, 'orderByFields': 'OBJECTID',
-                                        'resultOffset': page * 1000, 'resultRecordCount': 1000, 'f': 'geojson'})
-            d = get(f'{BASE}/{n}/query?{q}')
-            if 'features' not in d:
-                sys.exit(f'{name} page {page}: {str(d)[:300]}')
-            f.write_text(json.dumps(d))
-            got = len(d['features'])
-            print(name, page, got, flush=True)
-        if got < 1000:
-            break
-        page += 1
+    print(name, pull(f'{BASE}/{n}', OUT / f'{name}.geojson', pause=30), flush=True)

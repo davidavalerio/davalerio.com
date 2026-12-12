@@ -21,6 +21,10 @@ dependencies = [
     "rioxarray>=0.25.2",
     "scipy>=1.18.1",
     "matplotlib>=3.11.2",
+    "pmtiles>=3.8.2",
+    "mercantile>=1.2.1",
+    "esridump>=1.14.0",
+    "seamless-3dep>=0.5.2",
 ]
 
 [tool.uv]
