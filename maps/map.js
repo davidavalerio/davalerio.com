@@ -84,7 +84,7 @@ export function makeMap(el, name, opts = {}) {
 // Names too many to place by hand (a map's `names` file: each a text, a longitude and latitude, a kind and the
 // least zoom it shows at, in the order they claim their room) are set as page text like the labels. At every move
 // those in view at the zoom are placed in the file's order, a city's name to the right of its point and any other
-// centred on it, and a name that would touch one already placed is left out.
+// centred on it, and a name that would touch one already placed, or run off the map's side, is left out.
 function names(map, canvas, url) {
     const box = document.createElement('div');
     box.className = 'map-names';
@@ -109,7 +109,7 @@ function names(map, canvas, url) {
                         const x = it.kind === 'city' ? p.x + 7 : p.x - it.w / 2, y = p.y - it.h / 2;
                         // a city's room includes its point, so no other name is set over the dots it names
                         const r = [it.kind === 'city' ? x - 12 : x - 3, y - 1, x + it.w + 3, y + it.h + 1];
-                        if (!placed.some(q => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3])) {
+                        if (x >= 0 && x + it.w <= w && !placed.some(q => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3])) {
                             placed.push(r);
                             it.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
                             on = true;
@@ -129,14 +129,16 @@ function names(map, canvas, url) {
 // a line that comes out empty is left out.
 function popups(map, { layer, title, lines = [], link }) {
     const fill = (t, p) => t.replace(/\{(\w+)\}/g, (_, k) => p[k] ?? '').replace(/^[\s,·]+|[\s,·]+$/g, '');
-    map.on('click', layer, e => {
+    // `layer` may be a list of layers that share one popup (a parish and a mission at one address show together).
+    const ids = [].concat(layer);
+    ids.forEach(id => map.on('click', id, e => {
         // A click that a popup layer listed earlier has already answered opens no second popup.
         if (e.originalEvent.mapPopup) return;
         e.originalEvent.mapPopup = true;
         // Several features can share a point (two parishes at one address): each gets its own block.
         const box = document.createElement('div');
         const seen = new Set();
-        for (const f of e.features) {
+        for (const f of ids.length > 1 ? map.queryRenderedFeatures(e.point, { layers: ids }) : e.features) {
             const key = JSON.stringify(f.properties);
             if (seen.has(key)) continue;
             seen.add(key);
@@ -149,11 +151,17 @@ function popups(map, { layer, title, lines = [], link }) {
                 if (!text || (t.href && !/^(https?:\/\/|tel:)./.test(href))) return;
                 const row = document.createElement('div');
                 row.className = cls;
-                if (t.href) {
+                if (t.href && href.startsWith('tel:')) {
+                    // a record with two numbers gets a link for each
+                    text.split(/\s*;\s*/).filter(Boolean).forEach((n, i) => {
+                        const a = document.createElement('a');
+                        a.href = 'tel:' + n.replace(/[^\d+]/g, '');
+                        a.textContent = n;
+                        row.append(i ? '; ' : '', a);
+                    });
+                } else if (t.href) {
                     const a = document.createElement('a');
-                    a.href = href.startsWith('tel:') ? 'tel:' + href.slice(4).replace(/[^\d+]/g, '') : href;
-                    if (!href.startsWith('tel:')) Object.assign(a, { target: '_blank', rel: 'noopener' });
-                    a.textContent = text;
+                    Object.assign(a, { href, target: '_blank', rel: 'noopener', textContent: text });
                     row.append(a);
                 } else row.textContent = text;
                 block.append(row);
@@ -172,9 +180,11 @@ function popups(map, { layer, title, lines = [], link }) {
             box.append(block);
         }
         new maplibregl.Popup({ maxWidth: '18rem' }).setLngLat(e.lngLat).setDOMContent(box).addTo(map);
+    }));
+    ids.forEach(id => {
+        map.on('mouseenter', id, () => (map.getCanvas().style.cursor = 'pointer'));
+        map.on('mouseleave', id, () => (map.getCanvas().style.cursor = ''));
     });
-    map.on('mouseenter', layer, () => (map.getCanvas().style.cursor = 'pointer'));
-    map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
 }
 
 // Read the palette again and repaint every layer with it.

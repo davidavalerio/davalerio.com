@@ -108,8 +108,7 @@ layers:
     circle-stroke-color: --paper
     circle-stroke-width: 0.8
 popup:
-- &details
-  layer: parishes
+  layer: [parishes, missions]
   title: '{name}'
   lines:
   - '{place}'
@@ -120,8 +119,6 @@ popup:
   - {text: '{phone}', href: 'tel:{phone}'}
   - {text: 'Website', href: '{website}'}
   - {text: 'Directory Listing', href: '{listing}'}
-- <<: *details
-  layer: missions
 views:
   country:
     center: [-95.9865, 38.0624]
@@ -152,5 +149,5 @@ legend:
   - {shape: 'dot', color: '#56616F', label: 'Italo-Albanian, Russian, Belarusian'}
 - heading: 'Status'
   items:
-  - {shape: 'dot', color: '--stone', label: 'Parish'}
-  - {shape: 'ring', color: '--stone', label: 'Mission, Served from Elsewhere, or Status Unknown'}
+  - {shape: 'dot', color: '#6B7075', label: 'Parish'}
+  - {shape: 'ring', color: '#6B7075', label: 'Mission, Served from Elsewhere, or Status Unknown'}

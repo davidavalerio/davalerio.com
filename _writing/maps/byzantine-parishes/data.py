@@ -26,6 +26,8 @@ downloads, out = sys.argv[1], sys.argv[2]
 os.makedirs(downloads, exist_ok=True)
 os.makedirs(out, exist_ok=True)
 src, dst = gis("Byzantine Catholic Parishes", NAME), os.path.join(out, NAME)
+if os.path.exists(dst) and os.path.samefile(src, dst):
+    sys.exit("the out folder is the project itself: build somewhere else, check the file, then move it in")
 if os.path.exists(dst):
     os.remove(dst)
 

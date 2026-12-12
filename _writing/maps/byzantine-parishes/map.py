@@ -86,7 +86,7 @@ def draw(m, f, codes=True, counties=False, cities=3, names=False, size=None, far
     f.label('cities', 'city', 'point', key='key', size=m['label.city'], color=INK, priority=4, gap=size + 1.2,
             reach=(size + 5, size + 10, size + 16, size + 24)[:far])   # the cities with the most parishes first, a hemmed-in one set off from the crowd
     if names:
-        f.label('parish-counties', 'NAME', 'area', key='GEOID', size=m['label.county'], color=STONE, priority=6, inside=True, quiet=True)
+        f.label('parish-counties', 'NAME', 'area', key='GEOID', size=m['label.county'], color=STONE, priority=6, inside=True)
     if codes:
         f.label('states', 'STUSPS', 'area', show=states, size=m['label.state'], color=STONE, priority=5, inside=True, quiet=True)
 
