@@ -8,6 +8,7 @@ folder, and only the finished .pmtiles files land in the site.
 import io
 import math
 import os
+import shutil
 import sqlite3
 import subprocess
 
@@ -50,15 +51,17 @@ def vectors(layers, out, scratch, minzoom, maxzoom):
         g = gpd.read_file(src, sql=sql, engine="pyogrio", IMMUTABLE="YES", NOLOCK="YES")
         g = g[g.geometry.notna() & ~g.geometry.is_empty].to_crs("EPSG:4326")
         g.to_file(path, driver="GeoJSONSeq", engine="pyogrio")
-        named.append("--named-layer={}:{}".format(name, path))
-    if os.path.exists(out):
-        os.remove(out)
-    # Every feature is kept at every zoom, in the order the data gives them, and drawn at full detail at the last
-    # zoom, which the map magnifies past.
-    subprocess.run(["tippecanoe", "--quiet", "--force", "-o", out, "-n", os.path.basename(out),
+        named.append("--named-layer={}:{}.geojsonl".format(name, name))
+    # Nothing is thinned out to keep a tile small, features keep the order the data gives them, neighbours keep the
+    # boundary they share when it is simplified, and the last zoom, which the map magnifies past, is drawn at full
+    # detail. A line too short to show at a zoom drops out of that zoom. Run inside the scratch folder with relative
+    # names, since the archive records the command that made it.
+    built = "vectors.pmtiles"
+    subprocess.run(["tippecanoe", "--quiet", "--force", "-o", built, "-n", os.path.basename(out),
                     "-Z", str(minzoom), "-z", str(maxzoom), "--drop-rate=1", "--no-feature-limit",
                     "--no-tile-size-limit", "--no-tiny-polygon-reduction", "--simplify-only-low-zooms",
-                    "--preserve-input-order", *named], check=True)
+                    "--no-simplification-of-shared-nodes", "--preserve-input-order", *named], check=True, cwd=scratch)
+    shutil.copyfile(os.path.join(scratch, built), out)   # the site's copy is replaced only by a finished build
 
 
 def feather(fine, coarse, out, trim=30, cells=80):
@@ -133,7 +136,9 @@ def terrain(dems, out, scratch, region, core, region_maxzoom, core_maxzoom, minz
         src.close()
     db.commit()
     db.close()
-    if os.path.exists(out):
-        os.remove(out)
-    subprocess.run(["pmtiles", "convert", mb, out], check=True, capture_output=True)
+    built = os.path.join(scratch, "terrain.pmtiles")
+    if os.path.exists(built):
+        os.remove(built)
+    subprocess.run(["pmtiles", "convert", mb, built], check=True, capture_output=True)
+    shutil.copyfile(built, out)   # the site's copy is replaced only by a finished build
     return count
