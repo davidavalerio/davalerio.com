@@ -4,31 +4,34 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from drive import gis  # noqa: E402
 # The tunable settings (shape, light, colours, camera), declared with their ranges in settings.json and tuned in the workbench
 SETTINGS = {s['key']: s['value'] for s in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'settings.json')))['settings']}
-APP = sorted(glob.glob('/Applications/QGIS-final-*.app'))[-1]
-os.environ.setdefault('PROJ_DATA', APP + '/Contents/Resources/qgis/proj')
+if 'QGIS' in sys.executable:   # QGIS's Python does not find its own PROJ data; the print engine's carries its own
+    APP = sorted(glob.glob('/Applications/QGIS-final-*.app'))[-1]
+    os.environ.setdefault('PROJ_DATA', APP + '/Contents/Resources/qgis/proj')
 GRIDS = gis('Williston Basin Subsurface', 'USGS Data Release', 'Stratigraphic horizon grids')
-NCOLS, NROWS, XLL, YLL, CELL = 347, 321, -2503170.0, 8325820.0, 4009.78
 FT_PER_MI = 5280.0
 PRJ = ('+proj=aea +lat_0=23 +lon_0=-96 +lat_1=29.5 +lat_2=45.5 +x_0=0 +y_0=0 '
        '+ellps=clrk66 +datum=NAD27 +units=us-ft +no_defs')
 SIDE_MI = 196.0     # diameter of the core, the widest circle near the McKenzie low inside the model area
 PAGE_MI_PER_IN = 27.0   # page scale: screen miles per inch on the tabloid page
 
-def read_grid(name):
-    """Depth relative to sea level in feet, positive below sea level; NaN where empty. Row 0 is north."""
-    a = np.loadtxt(os.path.join(GRIDS, name + '.asc'), skiprows=6, dtype=np.float64)
-    assert a.shape == (NROWS, NCOLS)
-    a[a == -9999] = np.nan
-    return a
-
-def cell_xy():
-    """Albers coordinates (US survey feet) of cell centres; y descending with row."""
-    x = XLL + (np.arange(NCOLS) + 0.5) * CELL
-    y = YLL + (NROWS - np.arange(NROWS) - 0.5) * CELL
-    return x, y
+def horizons(grids):
+    """The named horizon grids ({key: file name}) as one xarray Dataset on the release's Albers grid, read with
+    rioxarray: depth relative to sea level in feet, positive below sea level, NaN where empty; x and y are the cell
+    centres in US survey feet, y descending with row (row 0 is north). Runs in the print engine's Python."""
+    import rioxarray, xarray as xr
+    def one(name):
+        with rioxarray.open_rasterio(os.path.join(GRIDS, name + '.asc'), masked=True, DATATYPE='Float64') as da:
+            return da.squeeze('band', drop=True).load()
+    das = {k: one(n) for k, n in grids.items()}
+    xr.align(*das.values(), join='exact')   # every horizon on the one grid: a cropped or shifted file stops the build
+    return xr.Dataset(das, attrs={})
 
 def transformer(inverse=False):
     from pyproj import Transformer
+    # The grids are in NAD 27: without NOAA's shift grid PROJ converts to NAD 83 some 10 m off and says nothing.
+    lon, lat = Transformer.from_crs(PRJ, 'EPSG:4269', always_xy=True).transform(-1500000.0, 9000000.0)
+    assert abs(lon + 102.038786) < 2e-5 and abs(lat - 47.552257) < 2e-5, \
+        'the NAD 27 to NAD 83 shift grid is missing: in _writing/print, run  uv run pyproj sync --file us_noaa_conus.tif'
     if inverse:
         return Transformer.from_crs(PRJ, 'EPSG:4269', always_xy=True)
     return Transformer.from_crs('EPSG:4269', PRJ, always_xy=True)
