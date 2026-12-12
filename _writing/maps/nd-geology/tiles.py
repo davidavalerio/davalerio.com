@@ -54,7 +54,7 @@ maptiles.vectors({
 
 # 3DEP at about 600 m over the map's bounds, so the relief runs on past the project's own
 # elevation instead of ending at a cliff, and the project's 100 m faded into it.
-coarse = maptiles.coarse((-106.5, 44.6, -94.1, 50.3), 32614, 600, scratch, "region-dem-nd-geology")
+coarse = maptiles.coarse((-106.9, 44.3, -93.7, 50.6), 32614, 600, scratch, "region-dem-nd-geology")
 fine = os.path.join(scratch, "project-dem.tif")
 maptiles.feather(os.path.join(SRC, "Elevation.tif"), coarse, fine, trim=5, cells=40)
 n = maptiles.terrain([coarse, fine], os.path.join(OUT, "terrain.pmtiles"), scratch,
