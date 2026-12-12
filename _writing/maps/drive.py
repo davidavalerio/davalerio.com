@@ -3,7 +3,7 @@ rasters and research tables) while the code that builds the map lives here, in t
 
 The folder is named on the machine that builds the maps, in ~/.local/share/workbench/config.json ({"gis": "<folder>"}),
 or by WORKBENCH_GIS, which overrides it for testing. Plain Python, so every script can import it, whichever
-interpreter runs it (QGIS's, the print engine's, Blender's).
+interpreter runs it (the print engine's, Blender's).
 """
 import json
 import os

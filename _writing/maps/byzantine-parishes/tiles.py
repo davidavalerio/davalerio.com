@@ -1,10 +1,8 @@
 """Build the tiles for the Byzantine Catholic Parishes map.
 
-Run on the mini from the repo root with QGIS's Python and its data paths:
+Run on the mini from the repo root under the print engine's Python:
 
-    A=/Applications/QGIS-final-<version>.app/Contents
-    PROJ_DATA=$A/Resources/qgis/proj GDAL_DATA=$A/Resources/qgis/gdal \
-        $A/MacOS/python _writing/maps/byzantine-parishes/tiles.py <scratch folder>
+    uv run --project _writing/print python _writing/maps/byzantine-parishes/tiles.py <scratch folder>
 
 Reads the Byzantine Catholic Parishes project in Drive without touching it and
 writes vectors.pmtiles into maps/byzantine-parishes/: the parishes with what a
@@ -39,22 +37,21 @@ print("vectors.pmtiles", round(os.path.getsize(os.path.join(OUT, "vectors.pmtile
 # through the definition's `data`): as CSV with longitude and latitude, and as GeoJSON.
 import shutil  # noqa: E402
 
-from osgeo import gdal  # noqa: E402
+import geopandas as gpd  # noqa: E402
 
-gdal.UseExceptions()
 fields = ('name, city, state, jurisdiction, eparchy, "group", status, address, sunday_liturgy, phone, website, '
           'source_url, notes, location_source, last_verified')
-made = {}
-for name, fmt, opts in (("parishes.csv", "CSV", ["GEOMETRY=AS_XY"]), ("parishes.geojson", "GeoJSON", ["RFC7946=YES"])):
-    made[name] = os.path.join(scratch, name)          # made in scratch, and only both finished replace the site's copies
-    if os.path.exists(made[name]):
-        os.remove(made[name])
-    gdal.VectorTranslate(made[name], gpkg, format=fmt, dstSRS="EPSG:4326", layerName="parishes", layerCreationOptions=opts,
-                         SQLStatement=f"SELECT {fields}, geom FROM parishes ORDER BY state, city, name")
-with open(made["parishes.csv"], encoding="utf-8") as f:     # GDAL heads the coordinates X and Y; readers get lon and lat
-    text = f.read()
-with open(made["parishes.csv"], "w", encoding="utf-8") as f:
-    f.write(text.replace("X,Y,", "lon,lat,", 1))
+records = gpd.read_file(gpkg, sql=f"SELECT {fields}, geom FROM parishes ORDER BY state, city, name", engine="pyogrio",
+                        IMMUTABLE="YES", NOLOCK="YES").to_crs("EPSG:4326")
+made = {name: os.path.join(scratch, name) for name in ("parishes.csv", "parishes.geojson")}
+for path in made.values():                            # made in scratch, and only both finished replace the site's copies
+    if os.path.exists(path):
+        os.remove(path)
+table = records.drop(columns="geometry")
+table.insert(0, "lat", records.geometry.y)
+table.insert(0, "lon", records.geometry.x)
+table.to_csv(made["parishes.csv"], index=False, encoding="utf-8")
+records.to_file(made["parishes.geojson"], driver="GeoJSON", engine="pyogrio", layer="parishes", RFC7946="YES")
 for name, path in made.items():
     shutil.copyfile(path, os.path.join(OUT, name))
 print("parishes.csv and parishes.geojson written")

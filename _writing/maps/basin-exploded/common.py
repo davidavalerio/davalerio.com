@@ -4,9 +4,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from drive import gis  # noqa: E402
 # The tunable settings (shape, light, colours, camera), declared with their ranges in settings.json and tuned in the workbench
 SETTINGS = {s['key']: s['value'] for s in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'settings.json')))['settings']}
-if 'QGIS' in sys.executable:   # QGIS's Python does not find its own PROJ data; the print engine's carries its own
-    APP = sorted(glob.glob('/Applications/QGIS-final-*.app'))[-1]
-    os.environ.setdefault('PROJ_DATA', APP + '/Contents/Resources/qgis/proj')
 GRIDS = gis('Williston Basin Subsurface', 'USGS Data Release', 'Stratigraphic horizon grids')
 FT_PER_MI = 5280.0
 PRJ = ('+proj=aea +lat_0=23 +lon_0=-96 +lat_1=29.5 +lat_2=45.5 +x_0=0 +y_0=0 '

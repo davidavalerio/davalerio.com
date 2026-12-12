@@ -1,5 +1,5 @@
 # Basin Exploded, step 5: the web copy for the turnable model on davalerio.com (/maps/basin-exploded/).
-# <QGIS app>/Contents/MacOS/python web.py <work_dir> <web_work_dir> <out_dir>
+# python web.py <work_dir> <web_work_dir> <out_dir>
 # Takes the print's sheet colours from <work_dir> and the sheets prep.py wrote at web resolution into <web_work_dir>
 # (prep.py <downloads> <web_work_dir> notex 290), and writes to <out_dir> model.json and, per sheet,
 # a .jpg of its colours and a .bin: its quad mask (N x N bytes, row 0 south, padded to a multiple of 4), then its top

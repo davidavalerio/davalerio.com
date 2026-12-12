@@ -1,10 +1,8 @@
 """Build the tiles for The Missouri and the Yellowstone.
 
-Run on the mini from the repo root with QGIS's Python and its data paths:
+Run on the mini from the repo root under the print engine's Python:
 
-    A=/Applications/QGIS-final-<version>.app/Contents
-    PROJ_DATA=$A/Resources/qgis/proj GDAL_DATA=$A/Resources/qgis/gdal \
-        $A/MacOS/python _writing/maps/missouri-yellowstone/tiles.py <scratch folder>
+    uv run --project _writing/print python _writing/maps/missouri-yellowstone/tiles.py <scratch folder>
 
 Reads the Williston Confluence project in Drive without touching it (data.py
 beside this file makes the line drawing), fetches a coarser 3DEP elevation for
@@ -29,8 +27,7 @@ os.makedirs(OUT, exist_ok=True)
 gpkg = os.path.join(SRC, "Williston Confluence.gpkg")
 maptiles.vectors({name: (gpkg, "SELECT * FROM " + name) for name in
                   ("contours", "shoreline", "waterlines", "streams", "streets")},
-                 os.path.join(OUT, "vectors.pmtiles"), scratch, minzoom=8, maxzoom=14,
-                 layer_zooms={"contours": (8, 14), "waterlines": (8, 14), "streets": (8, 14)})
+                 os.path.join(OUT, "vectors.pmtiles"), scratch, minzoom=8, maxzoom=14)
 
 # 3DEP at 100 m over 160 km around the drawing, so tilted views have land past its edge.
 coarse = os.path.join(scratch, "region-dem-missouri-2.tif")

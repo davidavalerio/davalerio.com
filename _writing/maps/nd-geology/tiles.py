@@ -1,10 +1,8 @@
 """Build the tiles for the Geologic Map of North Dakota.
 
-Run on the mini from the repo root with QGIS's Python and its data paths:
+Run on the mini from the repo root under the print engine's Python:
 
-    A=/Applications/QGIS-final-<version>.app/Contents
-    PROJ_DATA=$A/Resources/qgis/proj GDAL_DATA=$A/Resources/qgis/gdal \
-        $A/MacOS/python _writing/maps/nd-geology/tiles.py <scratch folder>
+    uv run --project _writing/print python _writing/maps/nd-geology/tiles.py <scratch folder>
 
 Reads the North Dakota Geology project in Drive without touching it and
 writes vectors.pmtiles (the units, each with its legend wording, the glacial
