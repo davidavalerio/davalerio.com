@@ -1,20 +1,23 @@
 """Turn GIS data into the tile files a map page reads.
 
-Run with QGIS's bundled Python (it carries GDAL and numpy); see a map's own
-build script for the call. Inputs are read in place and never written; every
-intermediate goes to a scratch folder, and only the finished .pmtiles files
-land in the site.
+Run under the print engine's Python (`uv run --project _writing/print python …`), which carries geopandas, rasterio
+and Pillow; see a map's own build script for the call. Vector tiles are cut by tippecanoe and elevation tiles packed
+by pmtiles, both from Homebrew. Inputs are read in place and never written; every intermediate goes to a scratch
+folder, and only the finished .pmtiles files land in the site.
 """
+import io
 import math
 import os
 import sqlite3
 import subprocess
 
+import geopandas as gpd
 import numpy as np
-from osgeo import gdal, ogr
-
-gdal.UseExceptions()
-ogr.UseExceptions()
+import rasterio
+from PIL import Image
+from rasterio.transform import from_bounds
+from rasterio.warp import Resampling, reproject
+from rasterio.windows import Window
 
 ORIGIN = 20037508.342789244  # half the width of the web-mercator world, in meters
 
@@ -36,51 +39,48 @@ def tile_range(z, west, south, east, north):
     return [(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)]
 
 
-def vectors(layers, out, scratch, minzoom, maxzoom, layer_zooms=None):
+def vectors(layers, out, scratch, minzoom, maxzoom):
     """layers: {name: (gpkg path, SQL selecting the kept columns and geometry)}."""
-    tmp = os.path.join(scratch, "vectors.gpkg")
-    if os.path.exists(tmp):
-        os.remove(tmp)
+    named = []
     for name, (src, sql) in layers.items():
-        gdal.VectorTranslate(tmp, src, format="GPKG", SQLStatement=sql, layerName=name,
-                             dstSRS="EPSG:4326", accessMode="append" if os.path.exists(tmp) else None)
-    import json
-    conf = json.dumps({k: {"minzoom": v[0], "maxzoom": v[1]} for k, v in (layer_zooms or {}).items()})
-    mb = os.path.join(scratch, "vectors.mbtiles")
-    for f in (mb, out):
-        if os.path.exists(f):
-            os.remove(f)
-    # Written as MBTiles and converted, since not every GDAL build carries a PMTiles writer.
-    gdal.VectorTranslate(mb, tmp, format="MBTiles",
-                         datasetCreationOptions=["MINZOOM={}".format(minzoom), "MAXZOOM={}".format(maxzoom),
-                                                 "CONF=" + conf, "NAME=" + os.path.basename(out)])
-    subprocess.run(["pmtiles", "convert", mb, out], check=True, capture_output=True)
+        path = os.path.join(scratch, name + ".geojsonl")
+        if os.path.exists(path):
+            os.remove(path)
+        # The GeoPackage opened read-only and immutable, so no -wal or -shm file appears beside it in Drive.
+        g = gpd.read_file(src, sql=sql, engine="pyogrio", IMMUTABLE="YES", NOLOCK="YES")
+        g = g[g.geometry.notna() & ~g.geometry.is_empty].to_crs("EPSG:4326")
+        g.to_file(path, driver="GeoJSONSeq", engine="pyogrio")
+        named.append("--named-layer={}:{}".format(name, path))
+    if os.path.exists(out):
+        os.remove(out)
+    # Every feature is kept at every zoom, in the order the data gives them, and drawn at full detail at the last
+    # zoom, which the map magnifies past.
+    subprocess.run(["tippecanoe", "--quiet", "--force", "-o", out, "-n", os.path.basename(out),
+                    "-Z", str(minzoom), "-z", str(maxzoom), "--drop-rate=1", "--no-feature-limit",
+                    "--no-tile-size-limit", "--no-tiny-polygon-reduction", "--simplify-only-low-zooms",
+                    "--preserve-input-order", *named], check=True)
 
 
 def feather(fine, coarse, out, trim=30, cells=80):
     """Blend a detailed DEM into a coarser one around it, so the two meet
     without a step: the detailed DEM loses its outer `trim` cells, then fades
     into the coarse elevation over the next `cells` cells."""
-    src = gdal.Open(fine)
-    w, h = src.RasterXSize - 2 * trim, src.RasterYSize - 2 * trim
-    a = src.GetRasterBand(1).ReadAsArray(trim, trim, w, h).astype(np.float64)
-    gt = list(src.GetGeoTransform())
-    gt[0] += trim * gt[1]
-    gt[3] += trim * gt[5]
-    bounds = (gt[0], gt[3] + h * gt[5], gt[0] + w * gt[1], gt[3])
-    ds = gdal.Warp("", coarse, format="MEM", dstSRS=src.GetProjection(), outputBounds=bounds, width=w, height=h,
-                   resampleAlg="bilinear")
-    under = ds.GetRasterBand(1).ReadAsArray().astype(np.float64)
-    i = np.arange(h)[:, None]
-    j = np.arange(w)[None, :]
-    weight = np.clip(np.minimum(np.minimum(i, h - 1 - i), np.minimum(j, w - 1 - j)) / cells, 0, 1)
-    weight[a <= 0] = 0
-    blended = weight * a + (1 - weight) * under
-    dst = gdal.GetDriverByName("GTiff").Create(out, w, h, 1, gdal.GDT_Float32)
-    dst.SetGeoTransform(gt)
-    dst.SetProjection(src.GetProjection())
-    dst.GetRasterBand(1).WriteArray(blended)
-    dst = None
+    with rasterio.open(fine) as src, rasterio.open(coarse) as low:
+        w, h = src.width - 2 * trim, src.height - 2 * trim
+        window = Window(trim, trim, w, h)
+        a = src.read(1, window=window).astype(np.float64)
+        transform = src.window_transform(window)
+        under = np.zeros((h, w), dtype=np.float32)
+        reproject(rasterio.band(low, 1), under, dst_transform=transform, dst_crs=src.crs,
+                  resampling=Resampling.bilinear)
+        i = np.arange(h)[:, None]
+        j = np.arange(w)[None, :]
+        weight = np.clip(np.minimum(np.minimum(i, h - 1 - i), np.minimum(j, w - 1 - j)) / cells, 0, 1)
+        weight[a <= 0] = 0
+        blended = weight * a + (1 - weight) * under
+        with rasterio.open(out, "w", driver="GTiff", width=w, height=h, count=1, dtype="float32", crs=src.crs,
+                           transform=transform) as dst:
+            dst.write(blended.astype(np.float32), 1)
 
 
 def terrarium(h):
@@ -99,8 +99,6 @@ def terrain(dems, out, scratch, region, core, region_maxzoom, core_maxzoom, minz
     one show through. region: lon/lat box tiled up to region_maxzoom; core: the
     smaller box tiled further, to core_maxzoom.
     """
-    vrt = os.path.join(scratch, "dem.vrt")
-    gdal.BuildVRT(vrt, dems, resolution="highest", resampleAlg="bilinear", srcNodata=0, VRTNodata=-32768)
     mb = os.path.join(scratch, "terrain.mbtiles")
     if os.path.exists(mb):
         os.remove(mb)
@@ -112,30 +110,27 @@ def terrain(dems, out, scratch, region, core, region_maxzoom, core_maxzoom, minz
             "encoding": "terrarium"}
     db.executemany("insert into metadata values (?, ?)", [(k, str(v)) for k, v in meta.items()])
     count = 0
+    sources = [rasterio.open(d) for d in dems]
     for z in range(minzoom, core_maxzoom + 1):
         box = region if z <= region_maxzoom else core
         for x, y in tile_range(z, *box):
             b = tile_bounds(z, x, y)
             res = (b[2] - b[0]) / size
-            ds = gdal.Warp("", vrt, format="MEM", dstSRS="EPSG:3857", outputBounds=b, width=size, height=size,
-                           resampleAlg="average" if res > 30 else "bilinear", dstNodata=-32768)
-            h = ds.GetRasterBand(1).ReadAsArray().astype(np.float64)
+            h = np.full((size, size), -32768, dtype=np.float32)
+            for src in sources:
+                # A tile coarser than a DEM takes the mean of the ground under each of its cells; a finer one is
+                # read between the DEM's cells.
+                reproject(rasterio.band(src, 1), h, src_nodata=0, dst_transform=from_bounds(*b, size, size),
+                          dst_crs="EPSG:3857", dst_nodata=-32768, init_dest_nodata=False,
+                          resampling=Resampling.average if res > max(30, abs(src.transform.a)) else Resampling.bilinear)
+            h = h.astype(np.float64)
             h[h <= -32767] = 0
-            rgb = terrarium(h)
-            mem = gdal.GetDriverByName("MEM").Create("", size, size, 3, gdal.GDT_Byte)
-            for i in range(3):
-                mem.GetRasterBand(i + 1).WriteArray(rgb[i])
-            path = "/vsimem/t.png"
-            gdal.GetDriverByName("PNG").CreateCopy(path, mem, options=["ZLEVEL=9"])
-            f = gdal.VSIFOpenL(path, "rb")
-            gdal.VSIFSeekL(f, 0, 2)
-            n = gdal.VSIFTellL(f)
-            gdal.VSIFSeekL(f, 0, 0)
-            data = gdal.VSIFReadL(1, n, f)
-            gdal.VSIFCloseL(f)
-            gdal.Unlink(path)
-            db.execute("insert into tiles values (?, ?, ?, ?)", (z, x, 2 ** z - 1 - y, data))
+            png = io.BytesIO()
+            Image.fromarray(np.moveaxis(terrarium(h), 0, -1)).save(png, "PNG", compress_level=9)
+            db.execute("insert into tiles values (?, ?, ?, ?)", (z, x, 2 ** z - 1 - y, png.getvalue()))
             count += 1
+    for src in sources:
+        src.close()
     db.commit()
     db.close()
     if os.path.exists(out):

@@ -1,10 +1,8 @@
 """Build the tiles for the map of North Dakota's data centers.
 
-Run on the mini from the repo root with QGIS's Python and its data paths:
+Run on the mini from the repo root under the print engine's Python:
 
-    A=/Applications/QGIS-final-<version>.app/Contents
-    PROJ_DATA=$A/Resources/qgis/proj GDAL_DATA=$A/Resources/qgis/gdal \
-        $A/MacOS/python _writing/maps/nd-data-centers/tiles.py <scratch folder>
+    uv run --project _writing/print python _writing/maps/nd-data-centers/tiles.py <scratch folder>
 
 Reads the North Dakota Data Centers project in Drive without touching it and writes vectors.pmtiles into
 maps/nd-data-centers/: the data centers with what a reader sees on clicking one,

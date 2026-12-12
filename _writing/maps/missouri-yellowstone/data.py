@@ -1,10 +1,8 @@
 """The Missouri and the Yellowstone around Williston, as a line drawing.
 
-Run on the mini with QGIS's Python and its data paths:
+Run on the mini from the repo root under the print engine's Python:
 
-    A=/Applications/QGIS-final-<version>.app/Contents
-    PROJ_DATA=$A/Resources/qgis/proj GDAL_DATA=$A/Resources/qgis/gdal \
-        $A/MacOS/python _writing/maps/missouri-yellowstone/data.py <scratch folder>
+    uv run --project _writing/print python _writing/maps/missouri-yellowstone/data.py <scratch folder>
 
 Fetches USGS 3DEP elevation at 10 m and USGS NHD hydrography for the area
 from the Yellowstone confluence to east of Williston, and writes into the
@@ -27,16 +25,15 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import contourpy
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import rasterio
 import shapely
-from osgeo import gdal, ogr, osr
+from rasterio.merge import merge
 from scipy.ndimage import gaussian_filter
 from shapely.ops import substring
-
-gdal.UseExceptions()
-ogr.UseExceptions()
 
 S = sys.argv[1]
 os.makedirs(S, exist_ok=True)
@@ -53,8 +50,6 @@ RES = 10
 TILE = 1000
 FADE = 3000
 FT = 0.3048
-utm = osr.SpatialReference()
-utm.ImportFromEPSG(32613)
 
 
 def fetch(url, path, binary_check=None):
@@ -89,8 +84,8 @@ with ThreadPoolExecutor(2) as pool:
     parts = list(pool.map(lambda j: fetch(j[0], j[1], (b"II", b"MM")), jobs))
 dem_path = os.path.join(S, "Elevation 10m.tif")
 if not os.path.exists(dem_path):
-    gdal.Translate(dem_path, gdal.BuildVRT("", parts), outputSRS="EPSG:32613", projWin=[X0, Y1, X1, Y0],
-                   xRes=RES, yRes=RES, creationOptions=["COMPRESS=DEFLATE", "PREDICTOR=3", "TILED=YES"])
+    merge(parts, bounds=(X0, Y0, X1, Y1), res=RES, dst_path=dem_path,
+          dst_kwds={"crs": "EPSG:32613", "compress": "deflate", "predictor": 3, "tiled": True, "blockxsize": 256, "blockysize": 256})
 print("elevation ready", flush=True)
 
 
@@ -121,7 +116,7 @@ rivers_src = nhd(9, "1=1", "rivers")
 lakes_src = nhd(12, "ftype IN (390, 436) AND areasqkm > 0.05", "lakes")
 print("hydrography ready", flush=True)
 
-# 3. Build the GeoPackage: the geometry with geopandas and shapely, the contours traced by GDAL
+# 3. Build the GeoPackage: the geometry with geopandas and shapely, the contours traced by contourpy
 gpkg = os.path.join(S, "Williston Confluence.gpkg")
 if os.path.exists(gpkg):
     os.remove(gpkg)
@@ -164,19 +159,15 @@ def write(name, rows, ints=()):
 
 
 # 3a. Contours from the ground smoothed over about 30 m, every 50 ft, simplified
-dem_ds = gdal.Open(dem_path)
-z = dem_ds.GetRasterBand(1).ReadAsArray().astype(np.float32)
+with rasterio.open(dem_path) as dem_ds:
+    z = dem_ds.read(1).astype(np.float32)
+    cx, _ = dem_ds.xy(0, np.arange(dem_ds.width))    # each cell's elevation stands at its center
+    _, cy = dem_ds.xy(np.arange(dem_ds.height), 0)
 zs = gaussian_filter(z, 3) / FT   # feet
-mem = gdal.GetDriverByName("MEM").Create("", z.shape[1], z.shape[0], 1, gdal.GDT_Float32)
-mem.SetGeoTransform(dem_ds.GetGeoTransform())
-mem.SetProjection(dem_ds.GetProjection())
-mem.GetRasterBand(1).WriteArray(zs)
-tmp = ogr.GetDriverByName("MEM").CreateDataSource("c")
-cl = tmp.CreateLayer("c", utm, ogr.wkbLineString)
-cl.CreateField(ogr.FieldDefn("elev_ft", ogr.OFTInteger))
-gdal.ContourGenerate(mem.GetRasterBand(1), 50, 0, [], 0, 0, cl, -1, 0)
-traced = [(bytes(f.GetGeometryRef().ExportToWkb()), int(round(f.GetField("elev_ft")))) for f in cl]
-contours = gpd.GeoDataFrame({"elev_ft": [e for _, e in traced]}, geometry=shapely.from_wkb([w for w, _ in traced]), crs=CRS)
+tracer = contourpy.contour_generator(np.asarray(cx), np.asarray(cy), zs)
+traced = [(shapely.LineString(line), int(level)) for level in range(int(np.ceil(zs.min() / 50)) * 50, int(zs.max()) + 1, 50)
+          for line in tracer.lines(level) if len(line) > 1]
+contours = gpd.GeoDataFrame({"elev_ft": [e for _, e in traced]}, geometry=[g for g, _ in traced], crs=CRS)
 contours["geometry"] = contours.geometry.simplify(6, preserve_topology=True)
 contours = contours[contours.length >= 300]
 write("contours", [r for g, e in zip(contours.geometry, contours["elev_ft"])
