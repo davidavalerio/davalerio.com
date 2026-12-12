@@ -1,6 +1,6 @@
 # davalerio.com
 
-David Valerio's maps and writing, served as static files by GitHub Pages.
+David A. Valerio's maps and writing, served as static files by GitHub Pages.
 
 ## Maps
 
@@ -9,8 +9,8 @@ Each map on the site is built from the code in [`_writing/maps/`](_writing/maps/
 ## License
 
 - **Code:** MIT, in [LICENSE](LICENSE).
-- **Datasets compiled for the maps** (the files a map page offers to download, such as `maps/nd-data-centers/data-centers.csv`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited to David Valerio, davalerio.com.
-- **Writing, map images and everything else:** © David Valerio, all rights reserved.
+- **Datasets compiled for the maps** (the files a map page offers to download, such as `maps/nd-data-centers/data-centers.csv`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited to David A. Valerio, davalerio.com.
+- **Writing, map images and everything else:** © David A. Valerio, all rights reserved.
 - **Vendored libraries and fonts** keep their own licenses, filed beside them.
 
 ## How It Was Made

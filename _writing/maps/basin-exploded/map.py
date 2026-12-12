@@ -25,7 +25,7 @@ SETTINGS = [
     text('print.title', 'Title', 'Print Page', web.title),
     text('print.subtitle', 'Subtitle', 'Print Page', 'Five Surfaces of the Williston Basin, From the Prairie to the Basement'),
     text('print.note', 'Note', 'Print Page', 'Relief exaggerated {ve} times. Layer spacing not to scale.\nDepths at Watford City.'),
-    text('print.credits', 'Credits', 'Print Page', web.credits('David Valerio, davalerio.com, {date}')),
+    text('print.credits', 'Credits', 'Print Page', web.credits('David A. Valerio, davalerio.com, {date}')),
     labels('print.labels'),
 ]
 

@@ -29,7 +29,7 @@ SETTINGS = [
     text('subtitle', 'Subtitle, Page 1', 'Text', '562 Parishes, Missions and Communities by Jurisdiction and Eparchy'),
     text('title2', 'Title, Page 2', 'Text', 'Byzantine-Rite Catholic Parishes of the Northeast'),
     text('subtitle2', 'Subtitle, Page 2', 'Text', 'Ohio to New England, Where Most of the Parishes Are'),
-    text('credits', 'Credits', 'Text', web.credits('Albers equal-area conic, NAD 83  ·  Map by David Valerio  ·  {date}')),
+    text('credits', 'Credits', 'Text', web.credits('Albers equal-area conic, NAD 83  ·  Map by David A. Valerio  ·  {date}')),
     legend(value=web.legend),
     view('view', 'Extent, the Country', 'Extents', [-96.0, 38.45], 5000.0),
     view('view.alaska', 'Extent, Alaska', 'Extents', [-151.5, 63.2], 2700.0),

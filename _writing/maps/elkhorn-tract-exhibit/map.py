@@ -36,9 +36,9 @@ SETTINGS = [
     text('title2', 'Title, Page 2', 'Text', 'Elkhorn Ranchlands: Tract Schedule'),
     text('subtitle2', 'Subtitle, Page 2', 'Text', 'What the Public Records State of Each Tract  ·  Portfolio Example, Prepared for No Proceeding'),
     text('credits', 'Credits', 'Text', '• Sources: USDA Forest Service land status records, pulled 2026-11-22; North Dakota Department of Mineral Resources section grid, file of 2026-12-09; '
-         'USGS National Hydrography Dataset, 2023-12-17; North Dakota GIS Hub NG911 roads, pulled 2026-11-20.\n• ' + NOT + '\n• NAD 83, UTM zone 13N  ·  Map by David Valerio  ·  {date}'),
+         'USGS National Hydrography Dataset, 2023-12-17; North Dakota GIS Hub NG911 roads, pulled 2026-11-20.\n• ' + NOT + '\n• NAD 83, UTM zone 13N  ·  Map by David A. Valerio  ·  {date}'),
     text('credits2', 'Credits, Page 2', 'Text', '• Source: USDA Forest Service, Enterprise Data Warehouse, land status layers (surface ownership, mineral rights, rights of way) and range allotments, '
-         'pulled 2026-11-22; sections from the North Dakota Department of Mineral Resources grid.\n• ' + NOT + '\n• Compiled by David Valerio  ·  {date}'),
+         'pulled 2026-11-22; sections from the North Dakota Department of Mineral Resources grid.\n• ' + NOT + '\n• Compiled by David A. Valerio  ·  {date}'),
     text('note2', 'Schedule Note', 'Text', 'Acres by GIS, the mineral acres among them, are measured from the Forest Service’s mapped outlines and differ from the acres of record, which the land status '
          'record gives only for each purchase. Sections are named whole or in part (pt); the public layer carries no aliquot descriptions, which are in the deeds. Minerals are as the Forest '
          'Service’s mineral rights layer states them, each with its case; it describes the reservation in each acquisition deed, not who holds the minerals today. A right of way is listed '
