@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
     <title>Byzantine-Rite Catholic Parishes of the United States – David A. Valerio</title>
-    <meta name="description" content="Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church and eparchy, over the coal fields of the lower 48.">
+    <meta name="description" content="Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church and eparchy, with the cities and counties they stand in.">
     <link rel="canonical" href="https://davalerio.com/maps/byzantine-parishes/">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Byzantine-Rite Catholic Parishes of the United States">
-    <meta property="og:description" content="Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church and eparchy, over the coal fields of the lower 48.">
+    <meta property="og:description" content="Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church and eparchy, with the cities and counties they stand in.">
     <meta property="og:url" content="https://davalerio.com/maps/byzantine-parishes/">
     <meta property="og:image" content="https://davalerio.com/maps/byzantine-parishes/stills/country.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -22,10 +22,10 @@
     <link rel="stylesheet" href="/writing/style.css?v=0dd76764ec">
     <link rel="preload" href="/fonts/source-sans-3-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/maps/lib/maplibre-gl.css">
-    <link rel="stylesheet" href="/maps/map.css?v=ba88c83387">
+    <link rel="stylesheet" href="/maps/map.css?v=eabaa023ec">
     <script src="/maps/lib/pmtiles.js" defer></script>
-    <script type="module" src="/maps/map.js?v=0f63962a01"></script>
-    <script type="application/json" id="map-def-byzantine-parishes">{"start":"country","bounds":[-179,12,-50,73],"sources":{"vectors":{"type":"vector","url":"vectors.pmtiles"}},"layers":[{"id":"coal","type":"fill","source":"vectors","source-layer":"coal","paint":{"fill-color":["match",["get","rank"],"Anthracite","--map-coal-anthracite",["Low Volatile Bituminous","Medium and High Volatile Bituminous"],"--map-coal-bituminous","Subbituminous","--map-coal-subbituminous","--map-coal-lignite"]}},{"id":"states","type":"line","source":"vectors","source-layer":"states","paint":{"line-color":"--map-contour","line-width":0.7}},{"id":"parishes","type":"circle","source":"vectors","source-layer":"parishes","paint":{"circle-color":["match",["get","grp"],"Ruthenian: Pittsburgh","#B27C10","Ruthenian: Passaic","#C25E1B","Ruthenian: Parma","#B03F27","Ruthenian: Phoenix","#8C2C39","Ukrainian","#1F6FA8","Melkite","#2C8878","Romanian","#6A4FA0","Other","#56616F","#56616F"],"circle-radius":["interpolate",["linear"],["zoom"],3,3,8,6.5],"circle-stroke-color":"--paper","circle-stroke-width":0.8}}],"views":{"country":{"center":[-95.9865,38.0624],"zoom":3.81,"show":["coal","states","parishes"],"alt":"Map of the United States with Byzantine Catholic parishes as colored points over gray coal fields, the points thickest on and around the Appalachian coal fields from Ohio and Pennsylvania to New York and New Jersey, and scattered across Florida, Texas, Arizona and California.","caption":"The Byzantine Catholic parishes of the United States."},"northeast":{"center":[-77.6,41.2],"zoom":5.7,"show":["coal","states","parishes"],"alt":"Closer view from Ohio to New England over the coal fields, Ruthenian parishes clustered on the bituminous field of western Pennsylvania and Ukrainian and Ruthenian parishes on the small dark anthracite fields of eastern Pennsylvania, with more in New Jersey and New York.","caption":"From Ohio to New England, where most of the parishes are."}},"popup":{"layer":"parishes","title":"{name}","lines":["{city}, {state}","{eparchy}","{sunday_liturgy}"]}}</script>
+    <script type="module" src="/maps/map.js?v=362cb1583b"></script>
+    <script type="application/json" id="map-def-byzantine-parishes">{"start":"country","bounds":[-179,12,-50,73],"sources":{"vectors":{"type":"vector","url":"vectors.pmtiles"}},"layers":[{"id":"counties","type":"line","source":"vectors","source-layer":"counties","minzoom":5.5,"paint":{"line-color":"--map-contour","line-width":0.4,"line-opacity":0.55}},{"id":"states","type":"line","source":"vectors","source-layer":"states","paint":{"line-color":"--map-contour","line-width":0.7}},{"id":"missions","type":"circle","source":"vectors","source-layer":"parishes","filter":["!=",["get","status"],"Parish"],"paint":{"circle-color":"--paper","circle-stroke-color":["match",["get","grp"],"Ruthenian: Pittsburgh","#B27C10","Ruthenian: Passaic","#C25E1B","Ruthenian: Parma","#B03F27","Ruthenian: Phoenix","#8C2C39","Ukrainian","#1F6FA8","Melkite","#2C8878","Romanian","#6A4FA0","Other","#56616F","#56616F"],"circle-radius":["interpolate",["linear"],["zoom"],3,2.2,8,5.2],"circle-stroke-width":["interpolate",["linear"],["zoom"],3,1.4,8,2.2]}},{"id":"parishes","type":"circle","source":"vectors","source-layer":"parishes","filter":["==",["get","status"],"Parish"],"paint":{"circle-color":["match",["get","grp"],"Ruthenian: Pittsburgh","#B27C10","Ruthenian: Passaic","#C25E1B","Ruthenian: Parma","#B03F27","Ruthenian: Phoenix","#8C2C39","Ukrainian","#1F6FA8","Melkite","#2C8878","Romanian","#6A4FA0","Other","#56616F","#56616F"],"circle-radius":["interpolate",["linear"],["zoom"],3,3,8,6.5],"circle-stroke-color":"--paper","circle-stroke-width":0.8}}],"names":"names.json","views":{"country":{"center":[-95.9865,38.0624],"zoom":3.81,"show":["counties","states","missions","parishes"],"alt":"Map of the United States with Byzantine Catholic parishes as colored points and the cities with the most of them named, the points thickest from Ohio and Pennsylvania to New York and New Jersey, and scattered across Florida, Texas, Arizona and California.","caption":"The Byzantine Catholic parishes of the United States."},"northeast":{"center":[-77.6,41.2],"zoom":5.7,"show":["counties","states","missions","parishes"],"alt":"Closer view from Ohio to New England with county lines and city names, Ruthenian parishes clustered around Pittsburgh and Ukrainian and Ruthenian parishes in the anthracite towns of eastern Pennsylvania, with more in New Jersey and New York.","caption":"From Ohio to New England, where most of the parishes are."}},"popup":{"layer":["parishes","missions"],"title":"{name}","lines":["{place}","{county}","{eparchy}","{status}","{sunday_liturgy}",{"text":"{phone}","href":"tel:{phone}"},{"text":"Website","href":"{website}"},{"text":"Directory Listing","href":"{listing}"}]}}</script>
 </head>
 <body class="wide">
     <header class="site">
@@ -36,10 +36,10 @@
         <header class="post">
             <p class="meta">Map · <time datetime="2026-11-14">2026-11-14</time> · Revised <time datetime="2026-12-12">2026-12-12</time></p>
             <h1>Byzantine-Rite Catholic Parishes of the United States</h1>
-            <div class="subtitle"><p>Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church and eparchy, over the coal fields of the lower 48.</p></div>
+            <div class="subtitle"><p>Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church and eparchy, with the cities and counties they stand in.</p></div>
         </header>
         <div class="map-keyed">
-        <div class="map-full" data-map="byzantine-parishes" data-view="country"><figure class="still"><img src="/maps/byzantine-parishes/stills/country.jpg" alt="Map of the United States with Byzantine Catholic parishes as colored points over gray coal fields, the points thickest on and around the Appalachian coal fields from Ohio and Pennsylvania to New York and New Jersey, and scattered across Florida, Texas, Arizona and California." width="1200" height="800" style="display: block; width: 100%; max-width: 100%; height: auto;"><figcaption>The Byzantine Catholic parishes of the United States.</figcaption></figure></div>
+        <div class="map-full" data-map="byzantine-parishes" data-view="country"><figure class="still"><img src="/maps/byzantine-parishes/stills/country.jpg" alt="Map of the United States with Byzantine Catholic parishes as colored points and the cities with the most of them named, the points thickest from Ohio and Pennsylvania to New York and New Jersey, and scattered across Florida, Texas, Arizona and California." width="1200" height="800" style="display: block; width: 100%; max-width: 100%; height: auto;"><figcaption>The Byzantine Catholic parishes of the United States.</figcaption></figure></div>
         <div class="map-legend" tabindex="0" aria-label="Key">
             <div>
                 <h3>Ruthenian</h3>
@@ -60,20 +60,17 @@
                 </ul>
             </div>
             <div>
-                <h3>Coal Fields</h3>
+                <h3>Status</h3>
                 <ul>
-                    <li><span class="swatch" style="background: var(--map-coal-anthracite)"></span><span>Anthracite</span></li>
-                    <li><span class="swatch" style="background: var(--map-coal-bituminous)"></span><span>Bituminous</span></li>
-                    <li><span class="swatch" style="background: var(--map-coal-subbituminous)"></span><span>Subbituminous</span></li>
-                    <li><span class="swatch" style="background: var(--map-coal-lignite)"></span><span>Lignite</span></li>
+                    <li><span class="swatch dot" style="background: #6B7075"></span><span>Parish</span></li>
+                    <li><span class="swatch ring" style="border-color: #6B7075; background: var(--paper)"></span><span>Mission, Served from Elsewhere, or Status Unknown</span></li>
                 </ul>
             </div>
         </div>
         </div>
         <div class="map-credits"><ul>
 <li><strong>Parish Records:</strong> compiled from eparchy directories, <a href="https://gcatholic.org/">GCatholic.org</a> and parish websites, checked 2026-11-14.</li>
-<li><strong>Coal Fields:</strong> U.S. Geological Survey, <a href="https://doi.org/10.3133/ofr20121205">Coal Fields of the Conterminous United States</a> (East, 2013, Open-File Report 2012-1205).</li>
-<li><strong>State Boundaries:</strong> U.S. Census Bureau, <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html">2025 Cartographic Boundary Files</a>, States, 1:500,000.</li>
+<li><strong>State and County Boundaries:</strong> U.S. Census Bureau, <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html">2025 Cartographic Boundary Files</a>, States and Counties, 1:500,000.</li>
 </ul></div>
         <p class="map-downloads">Download the data: parishes (<a href="/maps/byzantine-parishes/parishes.csv">CSV</a>, <a href="/maps/byzantine-parishes/parishes.geojson">GeoJSON</a>), drawn from <a href="https://gcatholic.org/">GCatholic.org</a>, eparchy directories and parish websites, each record with its source, free to reuse with credit (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)<br>
             <a href="https://github.com/davidavalerio/davalerio.com/tree/main/_writing/maps/byzantine-parishes">The code that builds this map</a>, free to reuse (<a href="https://opensource.org/license/mit">MIT License</a>)</p>
