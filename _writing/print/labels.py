@@ -534,16 +534,20 @@ def place(frame):
                     if not in_frame(pt):
                         return None, []
                     r = L.get('radius', 0) if L['kind'] == 'point' else 0
-                    gap = rule.get('gap', 1.4)
                     w = max(T.width(t, rule['style'], size) for t in text.split('\n'))
                     top, bottom = vertical(text, size)
                     xh = T.metrics(rule['style'], size)['x']
-                    d = (r + gap) * 0.75
-                    spots = {'NE': (pt[0] + d, pt[1] - d - bottom), 'SE': (pt[0] + d, pt[1] + d + top),
-                             'NW': (pt[0] - d - w, pt[1] - d - bottom), 'SW': (pt[0] - d - w, pt[1] + d + top),
-                             'E': (pt[0] + r + gap, pt[1] + xh / 2), 'W': (pt[0] - r - gap - w, pt[1] + xh / 2),
-                             'N': (pt[0] - w / 2, pt[1] - r - gap - bottom), 'S': (pt[0] - w / 2, pt[1] + r + gap + top)}
-                    return (float(pt[0]), float(pt[1])), [(i * 1.0, spots[name], 'left') for i, name in enumerate(rule.get('positions', POINT_ORDER))]
+                    options = []
+                    # Beside the symbol at the rule's gap; a rule with `reach` (further gaps, nearest first) lets a name
+                    # whose symbol is hemmed in by others stand off from the crowd.
+                    for j, gap in enumerate((rule.get('gap', 1.4), *rule.get('reach', ()))):
+                        d = (r + gap) * 0.75
+                        spots = {'NE': (pt[0] + d, pt[1] - d - bottom), 'SE': (pt[0] + d, pt[1] + d + top),
+                                 'NW': (pt[0] - d - w, pt[1] - d - bottom), 'SW': (pt[0] - d - w, pt[1] + d + top),
+                                 'E': (pt[0] + r + gap, pt[1] + xh / 2), 'W': (pt[0] - r - gap - w, pt[1] + xh / 2),
+                                 'N': (pt[0] - w / 2, pt[1] - r - gap - bottom), 'S': (pt[0] - w / 2, pt[1] + r + gap + top)}
+                        options += [(j * 10 + i * 1.0, spots[name], 'left') for i, name in enumerate(rule.get('positions', POINT_ORDER))]
+                    return (float(pt[0]), float(pt[1])), options
                 x0, y0, x1, y1 = shapely.bounds(shape)
                 w, h = T.width(text, rule['style'], size), size
                 if rule.get('inside') and (x1 - x0 < w + 2 or y1 - y0 < h + 2):

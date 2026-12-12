@@ -76,8 +76,53 @@ export function makeMap(el, name, opts = {}) {
         labels[id] = new maplibregl.Marker({ element: div, anchor: away ? l.anchor : 'center', offset: away || [0, 0] }).setLngLat(l.at).addTo(map);
     }
     const state = { map, def, labels, name, current: null };
+    if (def.names) state.named = names(map, canvas, new URL(def.names, location.origin + '/maps/' + name + '/').href);
     if (def.popup && opts.popups) [].concat(def.popup).forEach(p => popups(map, p));
     return state;
+}
+
+// Names too many to place by hand (a map's `names` file: each a text, a longitude and latitude, a kind and the
+// least zoom it shows at, in the order they claim their room) are set as page text like the labels. At every move
+// those in view at the zoom are placed in the file's order, a city's name to the right of its point and any other
+// centred on it, and a name that would touch one already placed is left out.
+function names(map, canvas, url) {
+    const box = document.createElement('div');
+    box.className = 'map-names';
+    canvas.append(box);
+    return Promise.all([fetch(url).then(r => r.json()), document.fonts.ready]).then(([list]) => {
+        const items = list.map(([text, lon, lat, kind, zoom]) => ({ text, at: [lon, lat], kind, zoom }));
+        const place = () => {
+            const z = map.getZoom(), w = canvas.clientWidth, h = canvas.clientHeight, placed = [];
+            for (const it of items) {
+                let on = false;
+                if (z >= it.zoom) {
+                    const p = map.project(it.at);
+                    if (p.x >= 0 && p.x <= w && p.y >= 0 && p.y <= h) {          // a name shows while its point is in view
+                        if (!it.el) {
+                            it.el = document.createElement('div');
+                            it.el.className = 'map-name ' + it.kind;
+                            it.el.textContent = it.text;
+                            box.append(it.el);
+                            it.w = it.el.offsetWidth;
+                            it.h = it.el.offsetHeight;
+                        }
+                        const x = it.kind === 'city' ? p.x + 7 : p.x - it.w / 2, y = p.y - it.h / 2;
+                        // a city's room includes its point, so no other name is set over the dots it names
+                        const r = [it.kind === 'city' ? x - 12 : x - 3, y - 1, x + it.w + 3, y + it.h + 1];
+                        if (!placed.some(q => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3])) {
+                            placed.push(r);
+                            it.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+                            on = true;
+                        }
+                    }
+                }
+                if (it.el) it.el.classList.toggle('off', !on);
+            }
+        };
+        map.on('move', place);
+        map.on('resize', place);
+        place();
+    }).catch(e => console.warn('map names:', e.message));
 }
 
 // Clicking a feature of the named layer shows its title and lines, each a template of {field} names;
@@ -98,11 +143,19 @@ function popups(map, { layer, title, lines = [], link }) {
             const block = document.createElement('div');
             block.className = 'map-popup-item';
             [[title, 'map-popup-title'], ...lines.map(l => [l, 'map-popup-line'])].forEach(([t, cls]) => {
-                const text = fill(t, f.properties);
-                if (!text) return;
+                // A line given as {text, href} is a link (a website, a phone number), left out when its address comes out empty.
+                const text = fill(t.text || t, f.properties);
+                const href = t.href && fill(t.href, f.properties);
+                if (!text || (t.href && !/^(https?:\/\/|tel:)./.test(href))) return;
                 const row = document.createElement('div');
                 row.className = cls;
-                row.textContent = text;
+                if (t.href) {
+                    const a = document.createElement('a');
+                    a.href = href.startsWith('tel:') ? 'tel:' + href.slice(4).replace(/[^\d+]/g, '') : href;
+                    if (!href.startsWith('tel:')) Object.assign(a, { target: '_blank', rel: 'noopener' });
+                    a.textContent = text;
+                    row.append(a);
+                } else row.textContent = text;
                 block.append(row);
             });
             // `link` is a template for an address: the item ends with a Source link to it
@@ -284,7 +337,7 @@ function full(el) {
     if (!stillView) state.map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
     state.map.once('load', () => {
         show(state, view, false);
-        if (stillView) state.map.once('idle', () => (document.documentElement.dataset.still = 'ready'));
+        if (stillView) state.map.once('idle', () => Promise.resolve(state.named).then(() => (document.documentElement.dataset.still = 'ready')));
         presets(state, el.dataset.map);
     });
     whenDrawn(state, el);

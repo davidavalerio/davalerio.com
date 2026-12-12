@@ -3,44 +3,79 @@
 title: 'Byzantine-Rite Catholic Parishes of the United States'
 date: '2026-11-14'
 page: true
-note: 'Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church and eparchy, over the coal fields of the lower 48.'
+note: 'Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church and eparchy, with the cities and counties they stand in.'
 start: country
 credits: |-
   - **Parish Records:** compiled from eparchy directories, [GCatholic.org](https://gcatholic.org/) and parish websites, checked 2026-11-14.
-  - **Coal Fields:** U.S. Geological Survey, [Coal Fields of the Conterminous United States](https://doi.org/10.3133/ofr20121205) (East, 2013, Open-File Report 2012-1205).
-  - **State Boundaries:** U.S. Census Bureau, [2025 Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html), States, 1:500,000.
+  - **State and County Boundaries:** U.S. Census Bureau, [2025 Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html), States and Counties, 1:500,000.
 data:
 - label: parishes
   files: [parishes.csv, parishes.geojson]
   note: drawn from [GCatholic.org](https://gcatholic.org/), eparchy directories and parish websites, each record with its source
 bounds: [-179, 12, -50, 73]
+names: names.json
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
 layers:
-- id: coal
-  type: fill
+- id: counties
+  type: line
   source: vectors
-  source-layer: coal
-  paint:
-    fill-color:
-    - match
-    - [get, rank]
-    - Anthracite
-    - --map-coal-anthracite
-    - [Low Volatile Bituminous, Medium and High Volatile Bituminous]
-    - --map-coal-bituminous
-    - Subbituminous
-    - --map-coal-subbituminous
-    - --map-coal-lignite
+  source-layer: counties
+  minzoom: 5.5
+  paint: {line-color: --map-contour, line-width: 0.4, line-opacity: 0.55}
 - id: states
   type: line
   source: vectors
   source-layer: states
   paint: {line-color: --map-contour, line-width: 0.7}
+- id: missions
+  type: circle
+  source: vectors
+  source-layer: parishes
+  filter: ['!=', [get, status], Parish]
+  paint:
+    circle-color: --paper
+    circle-stroke-color:
+    - match
+    - [get, grp]
+    - 'Ruthenian: Pittsburgh'
+    - '#B27C10'
+    - 'Ruthenian: Passaic'
+    - '#C25E1B'
+    - 'Ruthenian: Parma'
+    - '#B03F27'
+    - 'Ruthenian: Phoenix'
+    - '#8C2C39'
+    - Ukrainian
+    - '#1F6FA8'
+    - Melkite
+    - '#2C8878'
+    - Romanian
+    - '#6A4FA0'
+    - Other
+    - '#56616F'
+    - '#56616F'
+    circle-radius:
+    - interpolate
+    - [linear]
+    - [zoom]
+    - 3
+    - 2.2
+    - 8
+    - 5.2
+    circle-stroke-width:
+    - interpolate
+    - [linear]
+    - [zoom]
+    - 3
+    - 1.4
+    - 8
+    - 2.2
 - id: parishes
   type: circle
   source: vectors
   source-layer: parishes
+  filter: ['==', [get, status], Parish]
   paint:
     circle-color:
     - match
@@ -73,23 +108,34 @@ layers:
     circle-stroke-color: --paper
     circle-stroke-width: 0.8
 popup:
+- &details
   layer: parishes
   title: '{name}'
-  lines: ['{city}, {state}', '{eparchy}', '{sunday_liturgy}']
+  lines:
+  - '{place}'
+  - '{county}'
+  - '{eparchy}'
+  - '{status}'
+  - '{sunday_liturgy}'
+  - {text: '{phone}', href: 'tel:{phone}'}
+  - {text: 'Website', href: '{website}'}
+  - {text: 'Directory Listing', href: '{listing}'}
+- <<: *details
+  layer: missions
 views:
   country:
     center: [-95.9865, 38.0624]
     zoom: 3.81
-    show: [coal, states, parishes]
-    alt: Map of the United States with Byzantine Catholic parishes as colored points over gray coal fields, the points thickest on and around the Appalachian
-      coal fields from Ohio and Pennsylvania to New York and New Jersey, and scattered across Florida, Texas, Arizona and California.
+    show: [counties, states, missions, parishes]
+    alt: Map of the United States with Byzantine Catholic parishes as colored points and the cities with the most of them named, the points thickest from Ohio
+      and Pennsylvania to New York and New Jersey, and scattered across Florida, Texas, Arizona and California.
     caption: The Byzantine Catholic parishes of the United States.
   northeast:
     center: [-77.6, 41.2]
     zoom: 5.7
-    show: [coal, states, parishes]
-    alt: Closer view from Ohio to New England over the coal fields, Ruthenian parishes clustered on the bituminous field of western Pennsylvania and Ukrainian
-      and Ruthenian parishes on the small dark anthracite fields of eastern Pennsylvania, with more in New Jersey and New York.
+    show: [counties, states, missions, parishes]
+    alt: Closer view from Ohio to New England with county lines and city names, Ruthenian parishes clustered around Pittsburgh and Ukrainian
+      and Ruthenian parishes in the anthracite towns of eastern Pennsylvania, with more in New Jersey and New York.
     caption: From Ohio to New England, where most of the parishes are.
 legend:
 - heading: 'Ruthenian'
@@ -104,9 +150,7 @@ legend:
   - {shape: 'dot', color: '#2C8878', label: 'Melkite'}
   - {shape: 'dot', color: '#6A4FA0', label: 'Romanian'}
   - {shape: 'dot', color: '#56616F', label: 'Italo-Albanian, Russian, Belarusian'}
-- heading: 'Coal Fields'
+- heading: 'Status'
   items:
-  - {color: '--map-coal-anthracite', label: 'Anthracite'}
-  - {color: '--map-coal-bituminous', label: 'Bituminous'}
-  - {color: '--map-coal-subbituminous', label: 'Subbituminous'}
-  - {color: '--map-coal-lignite', label: 'Lignite'}
+  - {shape: 'dot', color: '--stone', label: 'Parish'}
+  - {shape: 'ring', color: '--stone', label: 'Mission, Served from Elsewhere, or Status Unknown'}

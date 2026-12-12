@@ -73,6 +73,37 @@
     visibility: hidden;
 }
 
+/* Names placed by the map itself: the parish cities and the counties */
+
+.map-names {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.map-name {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    color: var(--ink);
+    text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 6px var(--paper);
+}
+
+.map-name.county {
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    color: var(--stone);
+}
+
+.map-name.off {
+    visibility: hidden;
+}
+
 .maplibregl-ctrl-group {
     border-radius: 0 !important;
     box-shadow: none !important;
