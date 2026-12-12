@@ -14,7 +14,7 @@
    "exploded": 0.0,
    "true": 0.0,
    "wall": "#A8A499",
-   "watford_z": -0.8684
+   "watford_z": -0.8686
   },
   {
    "key": "pierre",
@@ -57,7 +57,7 @@
    "exploded": -222.0,
    "true": -43.4028,
    "wall": "#3E6D66",
-   "watford_z": -10.3446
+   "watford_z": -10.3445
   },
   {
    "key": "basement",
@@ -71,7 +71,7 @@
    "exploded": -296.0,
    "true": -48.7818,
    "wall": "#905A5E",
-   "watford_z": -11.0596
+   "watford_z": -11.0595
   }
  ],
  "settings": {
@@ -110,7 +110,7 @@
   ],
   "Watford City": [
    3.391,
-   17.109,
+   17.108,
    -0.877
   ],
   "Dickinson": [
@@ -121,6 +121,6 @@
  },
  "watford": [
   3.391,
-  17.109
+  17.108
  ]
 }

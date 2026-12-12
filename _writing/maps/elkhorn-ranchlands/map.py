@@ -34,7 +34,7 @@ SETTINGS = [
          '• Water: U.S. Geological Survey, National Hydrography Dataset, published 2023-12-17.\n'
          '• Named Roads: North Dakota GIS Hub, NG911 centerlines, pulled 2026-11-20.\n'
          '• Locator: U.S. Census Bureau, 2025 Cartographic Boundary Files and TIGER/Line 2025.\n'
-         'Compiled from public records; not a survey or a title opinion.\nNAD 83, UTM zone 13N  ·  Map by David Valerio  ·  {date}'),
+         'Compiled from public records; not a survey or a title opinion.\nNAD 83, UTM zone 13N  ·  Map by David A. Valerio  ·  {date}'),
     legend(value=web.legend),
     *[toggle(f'layer.{k}', k.replace('-', ' ').title(), 'Layers', False) for k in OFF],
 

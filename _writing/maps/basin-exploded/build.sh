@@ -11,7 +11,7 @@ HERE=${0:A:h}; W=$1; OUT=$2
 PY=$(ls -d /Applications/QGIS-final-*.app | tail -1)/Contents/MacOS/python
 P=$HERE/../../print; ENGINE=(uv run -q --project "$P" python)
 mkdir -p "$W/downloads" "$W/work" "$W/web"
-$PY "$HERE/fetch.py" "$W/downloads"                                   # state, county, river and lake lines, from dated products
+$ENGINE "$HERE/fetch.py" "$W/downloads"                                # state, county, river and lake lines, from dated products
 $ENGINE "$HERE/prep.py" "$W/downloads" "$W/work"                       # crop, trims, meshes, textures, depths
 blender -b --python "$HERE/render.py" -- "$W/work" "$W/work/test.png" 4 48        # test render, about 20 seconds
 $PY "$HERE/gray.py" "$W/work/test.png" "$W/work/test_gray.png"       # the grayscale bowl test

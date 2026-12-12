@@ -6,7 +6,7 @@ page: true
 note: Publicly documented data centers in North Dakota, historical, current and proposed, as of 2026-12-01, one mark per campus, over the counties that have taken up data center moratoria or ordinances.
 start: state
 credits: |-
-  - **Data Centers:** compiled by David Valerio from county and city records, permits, SEC filings, Public Service Commission dockets and company and news reports, each site with its source, 2026-12-01.
+  - **Data Centers:** compiled by David A. Valerio from county and city records, permits, SEC filings, Public Service Commission dockets and company and news reports, each site with its source, 2026-12-01.
   - **Boundaries, Reservations and Towns:** U.S. Census Bureau, [2025 Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html), 1:500,000, and 2020 Census.
   - **Highways:** U.S. Census Bureau, [TIGER/Line 2025](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2025.html).
 data:

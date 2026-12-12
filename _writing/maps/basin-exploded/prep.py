@@ -7,6 +7,8 @@ import sys, os, json, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from scipy import ndimage as ndi
+import geopandas as gpd
+import shapely
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection, PolyCollection
@@ -213,13 +215,12 @@ for key, name, c_rim, c_bowl, c_line, interval in SHEETS:
         ax.add_patch(plt.Rectangle((-SIDE_MI, -SIDE_MI), 2 * SIDE_MI, 2 * SIDE_MI, color=c_rim))
         pt = lambda page_pt: page_pt * PAGE_MI_PER_IN / SIDE_MI * (TEX / 300)      # page points -> texture points
         if True:
-            def feats(fn):
-                for ft in json.load(open(os.path.join(DL, fn)))['features']:
-                    props = {k_.lower(): v for k_, v in ft['properties'].items()}; gm = ft['geometry']
-                    if gm is None: continue
-                    polys = {'Polygon': [gm['coordinates']], 'MultiPolygon': gm['coordinates'], 'LineString': [[gm['coordinates']]], 'MultiLineString': [gm['coordinates']]}[gm['type']]
-                    rings = [np.column_stack(to_scene(*np.array(r)[:, :2].T)) for p in polys for r in p]
-                    yield props, rings
+            def feats(fn):   # each feature's attributes and its lines (a polygon's rings), in scene miles
+                gdf = gpd.read_file(os.path.join(DL, fn), engine='pyogrio').rename(columns=str.lower)
+                gdf = gdf[gdf.geometry.notna()]
+                for props, gm in zip(gdf.drop(columns='geometry').to_dict('records'), gdf.geometry):
+                    parts = shapely.get_rings(shapely.get_parts(gm)) if 'Polygon' in gm.geom_type else shapely.get_parts(gm)
+                    yield props, [np.column_stack(to_scene(*shapely.get_coordinates(r).T)) for r in parts]
             cnty = list(feats('counties.geojson'))
             ax.add_collection(LineCollection([r for _, rs in cnty for r in rs], colors='#B8BCBF', linewidths=pt(0.4), zorder=1))
             ax.add_collection(PolyCollection([r for _, rs in feats('lake.geojson') for r in rs], facecolors='#5C7D94', edgecolors='#5C7D94', linewidths=pt(0.3), zorder=2))

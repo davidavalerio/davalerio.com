@@ -110,12 +110,12 @@ sites = gpd.GeoDataFrame({
     geometry=[Point(float(x), float(y)) for x, y in zip(placed['lon'], placed['lat'])], crs=4326).to_crs(CRS)
 unplaced = dc[~dc.index.isin(placed.index)]
 
-CITE_DC = ('Data centers: compiled by David Valerio from public records, ' + AS_OF + '\n'
+CITE_DC = ('Data centers: compiled by David A. Valerio from public records, ' + AS_OF + '\n'
            'Data centers in North Dakota, historical, current and proposed, as publicly documented to ' + AS_OF + ': one record per campus, '
            'compiled from county and city records, air and water permits, SEC filings, Public Service Commission dockets, legislative committee '
            'materials, company releases and news reports, each record carrying its primary source (source_url). Locations are placed from a '
            'published address, parcel or site plan where one exists; precision says how closely. Data Centers.csv in the project is the full table.')
-CITE_MOR = ('Moratoria: compiled by David Valerio from county and city records, ' + AS_OF + '\n'
+CITE_MOR = ('Moratoria: compiled by David A. Valerio from county and city records, ' + AS_OF + '\n'
             'County data center moratoria, ordinances and votes in North Dakota as publicly documented to ' + AS_OF + ', from Moratoria.csv in the '
             'project (each with its source), on the counties of ' + cite_cb('', 'cb_2025_us_county_500k', 'Counties, ').split('\n')[1])
 

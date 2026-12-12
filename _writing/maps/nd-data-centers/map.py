@@ -27,7 +27,7 @@ SETTINGS = [
     view('inset.fargo', 'Fargo Inset', 'Page', [-96.86, 46.895], 88.0),
     text('title', 'Title', 'Text', web.title),
     text('subtitle', 'Subtitle', 'Text', 'Publicly Documented Sites, Historical, Current and Proposed, as of 2026-12-01'),
-    text('credits', 'Credits', 'Text', web.credits('UTM zone 14N, WGS 84  ·  Map by David Valerio  ·  {date}')),
+    text('credits', 'Credits', 'Text', web.credits('UTM zone 14N, WGS 84  ·  Map by David A. Valerio  ·  {date}')),
     text('unplaced.title', 'Not Located Heading', 'Text', 'Known Sites Not Located'),
     legend(value=web.legend),
     color('site', 'Data Centers', 'Data Centers', web.token('--map-site')),

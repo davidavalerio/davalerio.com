@@ -27,9 +27,13 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import geopandas as gpd
 import numpy as np
+import pandas as pd
+import shapely
 from osgeo import gdal, ogr, osr
 from scipy.ndimage import gaussian_filter
+from shapely.ops import substring
 
 gdal.UseExceptions()
 ogr.UseExceptions()
@@ -117,12 +121,11 @@ rivers_src = nhd(9, "1=1", "rivers")
 lakes_src = nhd(12, "ftype IN (390, 436) AND areasqkm > 0.05", "lakes")
 print("hydrography ready", flush=True)
 
-# 3. Build the GeoPackage
+# 3. Build the GeoPackage: the geometry with geopandas and shapely, the contours traced by GDAL
 gpkg = os.path.join(S, "Williston Confluence.gpkg")
 if os.path.exists(gpkg):
     os.remove(gpkg)
-out = ogr.GetDriverByName("GPKG").CreateDataSource(gpkg)
-cx0, cy0, cx1, cy1 = X0, Y0, X1, Y1
+CRS = "EPSG:32613"
 
 
 def fade_of(x, y):
@@ -134,45 +137,30 @@ def fade_of(x, y):
     return round(t * t * (3 - 2 * t), 2)
 
 
-def add_layer(name, fields):
-    lyr = out.CreateLayer(name, utm, ogr.wkbLineString)
-    for f, kind in fields:
-        lyr.CreateField(ogr.FieldDefn(f, kind))
-    lyr.CreateField(ogr.FieldDefn("fade", ogr.OFTReal))
-    return lyr
-
-
-def write_pieces(lyr, geom, attrs, piece=400.0):
-    """Cut a line into pieces about `piece` m long, each with its own fade."""
-    geom = geom.Clone()
-    geom.FlattenTo2D()
-    lines = [geom.GetGeometryRef(i) for i in range(geom.GetGeometryCount())] if geom.GetGeometryType() in (
-        ogr.wkbMultiLineString, ogr.wkbMultiLineString25D) else [geom]
-    for line in lines:
-        pts = np.array(line.GetPoints())
-        if len(pts) < 2:
+def pieces(geom, attrs, piece=400.0):
+    """A line cut into pieces about `piece` m long, each a row with its own fade, read at its middle vertex."""
+    rows = []
+    for line in shapely.get_parts(shapely.force_2d(geom)):
+        if line.geom_type not in ("LineString", "LinearRing") or len(line.coords) < 2:
             continue
-        seg = np.hypot(*np.diff(pts, axis=0).T)
-        d = np.concatenate([[0], np.cumsum(seg)])
-        cuts = np.arange(0, d[-1] + piece, piece)
-        for a, b in zip(cuts[:-1], cuts[1:]):
-            keep = (d > a) & (d < b)
-            xa, ya = np.interp(a, d, pts[:, 0]), np.interp(a, d, pts[:, 1])
-            xb, yb = np.interp(min(b, d[-1]), d, pts[:, 0]), np.interp(min(b, d[-1]), d, pts[:, 1])
-            p = np.vstack([[xa, ya], pts[keep], [xb, yb]])
-            mid = p[len(p) // 2]
-            f = fade_of(*mid)
-            if f <= 0:
+        for a in np.arange(0, line.length, piece):
+            part = substring(line, a, min(a + piece, line.length))
+            if part.geom_type != "LineString":
                 continue
-            g = ogr.Geometry(ogr.wkbLineString)
-            for x, y in p:
-                g.AddPoint_2D(float(x), float(y))
-            feat = ogr.Feature(lyr.GetLayerDefn())
-            for k, v in attrs.items():
-                feat.SetField(k, v)
-            feat.SetField("fade", f)
-            feat.SetGeometry(g)
-            lyr.CreateFeature(feat)
+            xy = np.asarray(part.coords)
+            f = fade_of(*xy[len(xy) // 2])
+            if f > 0:
+                rows.append({**attrs, "fade": f, "geometry": part})
+    return rows
+
+
+def write(name, rows, ints=()):
+    g = gpd.GeoDataFrame(rows, columns=[*ints, *(k for k in (rows[0] if rows else {}) if k not in (*ints, "fade", "geometry")), "fade", "geometry"],
+                         geometry="geometry", crs=CRS)
+    for c in ints:
+        g[c] = g[c].astype("int32")
+    g.to_file(gpkg, layer=name, driver="GPKG", engine="pyogrio", geometry_name="geom")
+    print(name, len(g), flush=True)
 
 
 # 3a. Contours from the ground smoothed over about 30 m, every 50 ft, simplified
@@ -187,78 +175,47 @@ tmp = ogr.GetDriverByName("MEM").CreateDataSource("c")
 cl = tmp.CreateLayer("c", utm, ogr.wkbLineString)
 cl.CreateField(ogr.FieldDefn("elev_ft", ogr.OFTInteger))
 gdal.ContourGenerate(mem.GetRasterBand(1), 50, 0, [], 0, 0, cl, -1, 0)
-lyr = add_layer("contours", [("elev_ft", ogr.OFTInteger), ("index", ogr.OFTInteger)])
-for f in cl:
-    g = f.GetGeometryRef().SimplifyPreserveTopology(6)
-    if g.Length() < 300:
-        continue
-    e = int(round(f.GetField("elev_ft")))
-    write_pieces(lyr, g, {"elev_ft": e, "index": int(e % 250 == 0)})
-print("contours", lyr.GetFeatureCount(), flush=True)
+traced = [(bytes(f.GetGeometryRef().ExportToWkb()), int(round(f.GetField("elev_ft")))) for f in cl]
+contours = gpd.GeoDataFrame({"elev_ft": [e for _, e in traced]}, geometry=shapely.from_wkb([w for w, _ in traced]), crs=CRS)
+contours["geometry"] = contours.geometry.simplify(6, preserve_topology=True)
+contours = contours[contours.length >= 300]
+write("contours", [r for g, e in zip(contours.geometry, contours["elev_ft"])
+                   for r in pieces(g, {"elev_ft": e, "index": int(e % 250 == 0)})], ints=("elev_ft", "index"))
 
 
 # 3b. Water: shorelines and waterlines stepping in from the shore
 def polygons(*paths):
-    union = None
-    for p in paths:
-        src = ogr.Open(p)
-        for f in src.GetLayer():
-            g = f.GetGeometryRef()
-            if g is None:
-                continue
-            g = g.Clone()
-            g.FlattenTo2D()
-            g = g.MakeValid()
-            union = g if union is None else union.Union(g)
+    """The rivers and lakes as one shape."""
+    g = pd.concat([gpd.read_file(p, engine="pyogrio") for p in paths], ignore_index=True)
+    union = shapely.union_all(shapely.make_valid(shapely.force_2d(g.geometry.dropna().values)))
     # close the hairline gaps where river and lake polygons meet, so no seam is drawn across the water
-    return union.Buffer(3, 4).Buffer(-3, 4).SimplifyPreserveTopology(4)
+    return union.buffer(3, quad_segs=4).buffer(-3, quad_segs=4).simplify(4, preserve_topology=True)
 
 
 water = polygons(rivers_src, lakes_src)
-shore = add_layer("shoreline", [])
-write_pieces(shore, water.GetBoundary(), {})
-lines = add_layer("waterlines", [("step", ogr.OFTInteger)])
+write("shoreline", pieces(water.boundary, {}))
+rows = []
 for step, dist in enumerate((120, 300, 550), start=1):
-    inner = water.Buffer(-dist, 6)
-    if inner is None or inner.IsEmpty():
-        continue
-    write_pieces(lines, inner.SimplifyPreserveTopology(6).GetBoundary(), {"step": step})
-print("waterlines", lines.GetFeatureCount(), flush=True)
+    inner = water.buffer(-dist, quad_segs=6)
+    if not inner.is_empty:
+        rows += pieces(inner.simplify(6, preserve_topology=True).boundary, {"step": step})
+write("waterlines", rows, ints=("step",))
 
 # 3c. Named streams, outside the water
-st = add_layer("streams", [("name", ogr.OFTString)])
-streams_ds = ogr.Open(streams_src)
-for f in streams_ds.GetLayer():
-    g = f.GetGeometryRef()
-    if g is None:
+streams = gpd.read_file(streams_src, engine="pyogrio").rename(columns=str.lower)
+streams = streams[streams.geometry.notna()]
+rows = []
+for g, name in zip(streams.geometry.difference(water), streams["gnis_name"]):
+    if g.is_empty or g.length < 400:
         continue
-    g = g.Difference(water)
-    if g is None or g.IsEmpty() or g.Length() < 400:
-        continue
-    write_pieces(st, g.SimplifyPreserveTopology(5), {"name": f.GetField("gnis_name")})
-print("streams", st.GetFeatureCount(), flush=True)
+    rows += pieces(g.simplify(5, preserve_topology=True), {"name": name})
+write("streams", rows)
 
-# 3d. Williston's streets: NG911 centerlines inside the city limits
-city_ds = ogr.Open(gis("_Archive", "Williston Area", "Williston Area.gpkg"))
-city = city_ds.GetLayer("city_limits")
-city_feat = city.GetNextFeature()
-cg = city_feat.GetGeometryRef().Clone()
-roads_ds = ogr.Open(gis("Western North Dakota Open Data", "NG911 Roads.gpkg"))
-roads = roads_ds.GetLayer()
-wgs = roads.GetSpatialRef()
-wgs.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
-utm.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
-to_utm = osr.CoordinateTransformation(wgs, utm)
-roads.SetSpatialFilterRect(-103.75, 48.10, -103.52, 48.25)
-rd = add_layer("streets", [])
-for f in roads:
-    g = f.GetGeometryRef().Clone()
-    g.Transform(to_utm)
-    g = g.Intersection(cg)
-    if g is None or g.IsEmpty():
-        continue
-    write_pieces(rd, g, {}, piece=2000)
-print("streets", rd.GetFeatureCount(), flush=True)
+# 3d. Williston's streets: NG911 centerlines inside the city limits (the Drive GeoPackages opened read-only and
+# immutable, so no -wal or -shm file appears beside them)
+drive = dict(engine="pyogrio", IMMUTABLE="YES", NOLOCK="YES")
+city = gpd.read_file(gis("_Archive", "Williston Area", "Williston Area.gpkg"), layer="city_limits", **drive).to_crs(CRS).geometry.iloc[0]
+roads = gpd.read_file(gis("Western North Dakota Open Data", "NG911 Roads.gpkg"), bbox=(-103.75, 48.10, -103.52, 48.25), **drive).to_crs(CRS)
+write("streets", [r for g in roads.geometry.intersection(city) if not g.is_empty for r in pieces(g, {}, piece=2000)])
 
-out = None
 print("done", gpkg)

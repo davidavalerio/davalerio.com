@@ -40,7 +40,7 @@ SETTINGS = [
     view('view', 'Extent', 'Page', [-100.3413, 47.5166], 604.0),
     text('title', 'Title', 'Text', web.title),
     text('subtitle', 'Subtitle', 'Text', 'Surface Geology after Lee Clayton (1980), 1:500,000'),
-    text('credits', 'Credits', 'Text', web.credits('UTM zone 14N, WGS 84  ·  Shaded relief from 100 m elevation  ·  Map by David Valerio  ·  {date}')),
+    text('credits', 'Credits', 'Text', web.credits('UTM zone 14N, WGS 84  ·  Shaded relief from 100 m elevation  ·  Map by David A. Valerio  ·  {date}')),
     legend(value=web.legend),
     number('relief.exaggeration', 'Exaggeration', 'Relief', 2, 1, 10, 0.5, 'geometry'),
     number('relief.strength', 'Shading Strength', 'Relief', 0.9, 0, 1.5, 0.05, 'geometry'),
