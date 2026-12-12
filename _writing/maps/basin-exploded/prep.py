@@ -219,7 +219,7 @@ for key, name, c_rim, c_bowl, c_line, interval in SHEETS:
                 gdf = gpd.read_file(os.path.join(DL, fn), engine='pyogrio').rename(columns=str.lower)
                 gdf = gdf[gdf.geometry.notna()]
                 for props, gm in zip(gdf.drop(columns='geometry').to_dict('records'), gdf.geometry):
-                    parts = shapely.get_rings(gm) if 'Polygon' in gm.geom_type else shapely.get_parts(gm)
+                    parts = shapely.get_rings(shapely.get_parts(gm)) if 'Polygon' in gm.geom_type else shapely.get_parts(gm)
                     yield props, [np.column_stack(to_scene(*shapely.get_coordinates(r).T)) for r in parts]
             cnty = list(feats('counties.geojson'))
             ax.add_collection(LineCollection([r for _, rs in cnty for r in rs], colors='#B8BCBF', linewidths=pt(0.4), zorder=1))
