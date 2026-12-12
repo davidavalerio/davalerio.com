@@ -1,5 +1,6 @@
 # Basin Exploded, step 2: read the USGS horizon grids, crop, trim, and write what Blender and the page need.
-# <QGIS app>/Contents/MacOS/python prep.py <downloads_dir> <work_dir> [notex|tex] [mesh_intervals]
+# uv run --project ../../print python prep.py <downloads_dir> <work_dir> [notex|tex] [mesh_intervals]
+# Runs in the print engine's Python: the grids are read with rioxarray into one xarray Dataset.
 # Exaggeration, spacing, slab thickness and the sheets' colours come from settings.json.
 # Writes per sheet a mesh (.npz) and a texture (.png), and scene.json (positions, depths, trims, checks).
 import sys, os, json, numpy as np
@@ -31,19 +32,21 @@ SHEETS = [(k, n, *(tuple(SETTINGS['color.%s.%s' % (k, part)] for part in ('rim',
 def rgb(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255.0
 
 fwd = transformer()
-g = {k: read_grid(n) for k, n, *_ in SHEETS}
-g['threeforks'] = read_grid('HRZ368_ThreeForks')
-g['rr_below'] = read_grid('HRZ447_RedRiver_anhydrite')   # the horizon next below the Red River top
-valid = np.isfinite(g['ground'])
-gx, gy = cell_xy()
+ds = horizons({**{k: n for k, n, *_ in SHEETS}, 'threeforks': 'HRZ368_ThreeForks',
+               'rr_below': 'HRZ447_RedRiver_anhydrite'})   # rr_below: the horizon next below the Red River top
+g = {k: ds[k].values for k in ds.data_vars}
+valid = ds.ground.notnull().values
+gx, gy = ds.x.values, ds.y.values
+NROWS, NCOLS = ds.sizes['y'], ds.sizes['x']
+_t = ds.rio.transform(); CELL, XLL, YTOP = _t.a, _t.c, _t.f   # cell size and the grid's west and north edges, US survey feet
+assert _t.e == -CELL and _t.b == _t.d == 0, 'the grids are square and north up'
 
 # --- Crop: a circle cut like a core, SIDE_MI across in the release's Albers: of the circles that lie wholly inside the
 # model area (every horizon present), the one centred nearest the deepest point of the upper Bakken (McKenzie County).
 # The model stops at the Canadian border, so the circle's north edge meets it.
 bk = np.where(valid, g['bakken'], -np.inf); lowrc = np.unravel_index(np.argmax(bk), bk.shape)
 low_lon, low_lat = transformer(True).transform(gx[lowrc[1]], gy[lowrc[0]])
-allv = valid.copy()
-for k_ in ('pierre', 'bakken', 'redriver', 'basement', 'threeforks'): allv &= np.isfinite(g[k_])
+allv = ds[['ground', 'pierre', 'bakken', 'redriver', 'basement', 'threeforks']].to_dataarray('horizon').notnull().all('horizon').values
 room = ndi.distance_transform_edt(allv) * CELL / FT_PER_MI - 0.5 * CELL / FT_PER_MI   # miles from each cell centre to the model's edge
 rr0, cc0 = np.mgrid[0:NROWS, 0:NCOLS]
 off = np.hypot(gx[cc0] - gx[lowrc[1]], gy[rr0] - gy[lowrc[0]])
@@ -56,7 +59,7 @@ def to_scene(lon, lat):
     return (np.asarray(X) - cx) / FT_PER_MI, (np.asarray(Y) - cy) / FT_PER_MI
 def to_rc(x, y):   # scene miles -> fractional row, col of the source grid
     col = (cx + np.asarray(x) * FT_PER_MI - XLL) / CELL - 0.5
-    row = (YLL + NROWS * CELL - (cy + np.asarray(y) * FT_PER_MI)) / CELL - 0.5
+    row = (YTOP - (cy + np.asarray(y) * FT_PER_MI)) / CELL - 0.5
     return row, col
 
 def filled(a):     # nearest-neighbour fill outside the model area, so interpolation near its edge is clean
@@ -77,11 +80,11 @@ def sample(a, x, y, order=1):
 # --- Fields that say where each sheet is drawn (positive inside), in source cells
 CELL_MI = CELL / FT_PER_MI
 f_model = ndi.gaussian_filter(sdist(valid), 1.0) - 0.5          # edge runs through the outermost cells with data
-bk_thick = g['threeforks'] - g['bakken']
+bk_thick = (ds.threeforks - ds.bakken).values
 bk_present = drop_islands(valid & (bk_thick > 5.0), 40)
-pi_cover = g['pierre'] - g['ground']
+pi_cover = (ds.pierre - ds.ground).values
 pi_present = valid & (pi_cover > 0.0)
-rr_thick = g['rr_below'] - g['redriver']
+rr_thick = (ds.rr_below - ds.redriver).values
 rr_present = valid & (rr_thick > 5.0)
 trim = {'bakken': ndi.gaussian_filter(sdist(bk_present), 1.5) - 0.5,   # smoothed, and half a cell inside the 5 ft line
         'pierre': ndi.gaussian_filter(sdist(pi_present), 0.6)}
