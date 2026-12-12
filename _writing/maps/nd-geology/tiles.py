@@ -12,8 +12,6 @@ the web map and the print say the same thing.
 """
 import os
 import sys
-import time
-import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import maptiles  # noqa: E402
@@ -56,13 +54,7 @@ maptiles.vectors({
 
 # 3DEP at about 600 m over the map's bounds, so the relief runs on past the project's own
 # elevation instead of ending at a cliff, and the project's 100 m faded into it.
-coarse = os.path.join(scratch, "region-dem-nd-geology.tif")
-if not os.path.exists(coarse):
-    time.sleep(2)
-    urllib.request.urlretrieve(
-        "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
-        "?bbox=-106.5,44.6,-94.1,50.3&bboxSR=4326&imageSR=32614&size=1550,1060"
-        "&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image", coarse)
+coarse = maptiles.coarse((-106.5, 44.6, -94.1, 50.3), 32614, 600, scratch, "region-dem-nd-geology")
 fine = os.path.join(scratch, "project-dem.tif")
 maptiles.feather(os.path.join(SRC, "Elevation.tif"), coarse, fine, trim=5, cells=40)
 n = maptiles.terrain([coarse, fine], os.path.join(OUT, "terrain.pmtiles"), scratch,

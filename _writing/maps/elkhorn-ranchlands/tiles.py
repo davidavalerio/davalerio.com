@@ -11,8 +11,6 @@ the newest wall map and exhibit PDFs from the project beside them, so run it aga
 """
 import os
 import sys
-import time
-import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import maptiles  # noqa: E402
@@ -49,13 +47,7 @@ maptiles.vectors({
 }, os.path.join(OUT, "vectors.pmtiles"), scratch, minzoom=8, maxzoom=14)
 
 # 3DEP at about 60 m over the land around the project's 2 m elevation, so tilted views have ground past its edge.
-coarse = os.path.join(scratch, "region-dem-elkhorn-nad83.tif")
-if not os.path.exists(coarse):
-    time.sleep(2)
-    urllib.request.urlretrieve(
-        "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
-        "?bbox=570000,5190000,650000,5270000&bboxSR=26913&imageSR=26913&size=1400,1400"
-        "&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image", coarse)
+coarse = maptiles.coarse((-104.08, 46.86, -103.01, 47.58), 26913, 57, scratch, "region-dem-elkhorn")
 fine = os.path.join(scratch, "fine-dem.tif")
 maptiles.feather(os.path.join(SRC, "Elevation 2m.tif"), coarse, fine, trim=5, cells=300)
 n = maptiles.terrain([coarse, fine], os.path.join(OUT, "terrain.pmtiles"), scratch,

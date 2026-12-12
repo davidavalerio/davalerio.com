@@ -11,8 +11,6 @@ maps/missouri-yellowstone/.
 """
 import os
 import sys
-import time
-import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import maptiles  # noqa: E402
@@ -30,13 +28,7 @@ maptiles.vectors({name: (gpkg, "SELECT * FROM " + name) for name in
                  os.path.join(OUT, "vectors.pmtiles"), scratch, minzoom=8, maxzoom=14)
 
 # 3DEP at 100 m over 160 km around the drawing, so tilted views have land past its edge.
-coarse = os.path.join(scratch, "region-dem-missouri-2.tif")
-if not os.path.exists(coarse):
-    time.sleep(2)
-    urllib.request.urlretrieve(
-        "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
-        "?bbox=508000,5234000,688000,5404000&bboxSR=32613&imageSR=32613&size=1800,1700"
-        "&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image", coarse)
+coarse = maptiles.coarse((-104.9, 47.25, -102.45, 48.8), 32613, 100, scratch, "region-dem-missouri")
 fine = os.path.join(scratch, "fine-dem.tif")
 maptiles.feather(os.path.join(SRC, "Elevation 10m.tif"), coarse, fine, trim=5, cells=150)
 n = maptiles.terrain([coarse, fine], os.path.join(OUT, "terrain.pmtiles"), scratch,

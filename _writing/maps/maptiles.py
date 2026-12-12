@@ -1,44 +1,28 @@
 """Turn GIS data into the tile files a map page reads.
 
-Run under the print engine's Python (`uv run --project _writing/print python …`), which carries geopandas, rasterio
-and Pillow; see a map's own build script for the call. Vector tiles are cut by tippecanoe and elevation tiles packed
-by pmtiles, both from Homebrew. Inputs are read in place and never written; every intermediate goes to a scratch
+Run under the print engine's Python (`uv run --project _writing/print python …`); see a map's own build script for
+the call. Vector tiles are cut by tippecanoe, from Homebrew. For the elevation tiles seamless-3dep fetches the coarse
+ground around a map, rasterio warps, mercantile does the tile arithmetic and the pmtiles library writes the archive;
+the Terrarium encoding and the fade of a fine elevation into a coarser one are this file's own, since no package does
+either as the maps need it. Inputs are read in place and never written; every intermediate goes to a scratch
 folder, and only the finished .pmtiles files land in the site.
 """
 import io
-import math
 import os
 import shutil
-import sqlite3
 import subprocess
 
 import geopandas as gpd
+import mercantile
 import numpy as np
 import rasterio
+import seamless_3dep
 from PIL import Image
+from pmtiles.tile import Compression, TileType, zxy_to_tileid
+from pmtiles.writer import write
 from rasterio.transform import from_bounds
 from rasterio.warp import Resampling, reproject
 from rasterio.windows import Window
-
-ORIGIN = 20037508.342789244  # half the width of the web-mercator world, in meters
-
-
-def tile_bounds(z, x, y):
-    size = 2 * ORIGIN / 2 ** z
-    return (-ORIGIN + x * size, ORIGIN - (y + 1) * size, -ORIGIN + (x + 1) * size, ORIGIN - y * size)
-
-
-def tile_range(z, west, south, east, north):
-    """Tiles at zoom z covering a lon/lat box."""
-    def xy(lon, lat):
-        n = 2 ** z
-        x = int((lon + 180) / 360 * n)
-        y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
-        return x, y
-    x0, y0 = xy(west, north)
-    x1, y1 = xy(east, south)
-    return [(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)]
-
 
 def vectors(layers, out, scratch, minzoom, maxzoom):
     """layers: {name: (gpkg path, SQL selecting the kept columns and geometry)}."""
@@ -62,6 +46,16 @@ def vectors(layers, out, scratch, minzoom, maxzoom):
                     "--no-tile-size-limit", "--no-tiny-polygon-reduction", "--simplify-only-low-zooms",
                     "--no-simplification-of-shared-nodes", "--preserve-input-order", *named], check=True, cwd=scratch)
     shutil.copyfile(os.path.join(scratch, built), out)   # the site's copy is replaced only by a finished build
+
+
+def coarse(box, crs, res, folder, name):
+    """A coarser USGS 3DEP elevation over a lon/lat box (west, south, east, north), in the map's projection at about
+    `res` meters, for the ground past a map's own elevation. seamless-3dep fetches it from the 3DEP ImageServer,
+    keeps a file already in the folder and tries a failed request again. Returns the file."""
+    files = seamless_3dep.get_image_server(
+        "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage",
+        box, folder, name, crs, res, pixel_max=None)
+    return str(files[0])
 
 
 def feather(fine, coarse, out, trim=30, cells=80):
@@ -102,43 +96,37 @@ def terrain(dems, out, scratch, region, core, region_maxzoom, core_maxzoom, minz
     one show through. region: lon/lat box tiled up to region_maxzoom; core: the
     smaller box tiled further, to core_maxzoom.
     """
-    mb = os.path.join(scratch, "terrain.mbtiles")
-    if os.path.exists(mb):
-        os.remove(mb)
-    db = sqlite3.connect(mb)
-    db.execute("create table metadata (name text, value text)")
-    db.execute("create table tiles (zoom_level integer, tile_column integer, tile_row integer, tile_data blob)")
-    meta = {"name": os.path.basename(out), "format": "png", "type": "baselayer", "minzoom": minzoom,
-            "maxzoom": core_maxzoom, "bounds": ",".join(str(v) for v in region),
-            "encoding": "terrarium"}
-    db.executemany("insert into metadata values (?, ?)", [(k, str(v)) for k, v in meta.items()])
-    count = 0
+    tiles = [t for z in range(minzoom, core_maxzoom + 1)
+             for t in mercantile.tiles(*(region if z <= region_maxzoom else core), zooms=z)]
+    tiles.sort(key=lambda t: zxy_to_tileid(t.z, t.x, t.y))   # the archive is written in its own tile order
     sources = [rasterio.open(d) for d in dems]
-    for z in range(minzoom, core_maxzoom + 1):
-        box = region if z <= region_maxzoom else core
-        for x, y in tile_range(z, *box):
-            b = tile_bounds(z, x, y)
-            res = (b[2] - b[0]) / size
+    built = os.path.join(scratch, "terrain.pmtiles")
+    with write(built) as archive:
+        for t in tiles:
+            b = mercantile.xy_bounds(t)
+            res = (b.right - b.left) / size
             h = np.full((size, size), -32768, dtype=np.float32)
             for src in sources:
                 # A tile coarser than a DEM takes the mean of the ground under each of its cells; a finer one is
                 # read between the DEM's cells.
-                reproject(rasterio.band(src, 1), h, src_nodata=0, dst_transform=from_bounds(*b, size, size),
-                          dst_crs="EPSG:3857", dst_nodata=-32768, init_dest_nodata=False,
+                reproject(rasterio.band(src, 1), h, src_nodata=0, dst_crs="EPSG:3857", dst_nodata=-32768,
+                          dst_transform=from_bounds(b.left, b.bottom, b.right, b.top, size, size), init_dest_nodata=False,
                           resampling=Resampling.average if res > max(30, abs(src.transform.a)) else Resampling.bilinear)
             h = h.astype(np.float64)
             h[h <= -32767] = 0
             png = io.BytesIO()
             Image.fromarray(np.moveaxis(terrarium(h), 0, -1)).save(png, "PNG", compress_level=9)
-            db.execute("insert into tiles values (?, ?, ?, ?)", (z, x, 2 ** z - 1 - y, png.getvalue()))
-            count += 1
+            archive.write_tile(zxy_to_tileid(t.z, t.x, t.y), png.getvalue())
+        west, south, east, north = region
+        e7 = lambda v: int(round(v * 1e7))
+        archive.finalize(
+            {"tile_type": TileType.PNG, "tile_compression": Compression.NONE, "min_zoom": minzoom, "max_zoom": core_maxzoom,
+             "min_lon_e7": e7(west), "min_lat_e7": e7(south), "max_lon_e7": e7(east), "max_lat_e7": e7(north),
+             "center_zoom": minzoom, "center_lon_e7": e7((west + east) / 2), "center_lat_e7": e7((south + north) / 2)},
+            {"name": os.path.basename(out), "format": "png", "type": "baselayer", "minzoom": str(minzoom),
+             "maxzoom": str(core_maxzoom), "encoding": "terrarium"})
     for src in sources:
         src.close()
-    db.commit()
-    db.close()
-    built = os.path.join(scratch, "terrain.pmtiles")
-    if os.path.exists(built):
-        os.remove(built)
-    subprocess.run(["pmtiles", "convert", mb, built], check=True, capture_output=True)
     shutil.copyfile(built, out)   # the site's copy is replaced only by a finished build
-    return count
+
+    return len(tiles)
