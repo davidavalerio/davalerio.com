@@ -18,13 +18,13 @@ class Dumper(EsriDumper):
         return requests.request(method, url, timeout=self._http_timeout, **kwargs)
 
 
-def pull(url, out, pause=30, sr=4326, **query):
+def pull(url, out, pause=30, **query):
     """Every feature of the layer at `url` (…/MapServer/<n>) that matches `query` (where, geometry and so on), written
-    as one FeatureCollection in spatial reference `sr`; `pause` seconds pass before each request. A file already
+    as one FeatureCollection in WGS 84; `pause` seconds pass before each request. A file already
     there is kept. Returns how many features it holds."""
     out = Path(out)
     if not out.exists():
-        dump = Dumper(url, extra_query_args=query or None, outSR=str(sr), pause_seconds=pause, requests_to_pause=1, timeout=240)
+        dump = Dumper(url, extra_query_args=query or None, outSR="4326", pause_seconds=pause, requests_to_pause=1, timeout=240)
         feats = list(dump)
         tmp = out.with_suffix(out.suffix + ".part")
         tmp.write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
