@@ -89,7 +89,7 @@ export function makeMap(el, name, opts = {}) {
 // layers) and no name already placed; any other name is centred on its point, and shows only where it covers neither.
 // A name with no room is left out.
 const AROUND = [[1, 0], [1, -1], [1, 1], [-1, 0], [-1, -1], [-1, 1], [0, -1], [0, 1]].map(([x, y]) => [x / Math.hypot(x, y), y / Math.hypot(x, y)]);
-const SPOTS = [14, 22, 32, 44].flatMap(gap => AROUND.map(([x, y]) => [x, y, gap]));
+const SPOTS = [9, 15, 22].flatMap(gap => AROUND.map(([x, y]) => [x, y, gap]));
 
 function names(map, canvas, url, dotLayers) {
     const box = document.createElement('div');
