@@ -182,11 +182,11 @@ export async function turnable(view, opts = {}) {
     slider.setAttribute('aria-label', 'Spacing between surfaces, from true depth to expanded');
     el('span', null, spacing, 'Expanded');
     const note = el('p', 'model-note', bar);
-    // The key, with the page's data credit beneath it, in a column of their own; last in the view, so without
-    // the model the credit still follows the image
+    // The key, with the page's data credit and its Code and Data sections beneath it, in a column of their own;
+    // last in the view, so without the model they still follow the image
     const side = el('div', 'model-side', view);
     const key = el('ul', 'model-key', side);
-    if (view.nextElementSibling?.matches('.map-credits')) side.append(view.nextElementSibling);
+    while (view.nextElementSibling?.matches('.map-credits, .map-downloads')) side.append(view.nextElementSibling);
     const swatches = {};
     for (const s of model.sheets) {
         const li = el('li', null, key);
@@ -537,8 +537,7 @@ if (supported()) {
             console.warn('model:', e.message);
             view.classList.remove('live', 'ready');
             view.classList.add('fallback');   // the image shows only now that the model cannot draw
-            const credit = view.querySelector('.model-side .map-credits');
-            if (credit) view.after(credit);   // the credit returns to its place after the image
+            view.after(...view.querySelectorAll('.model-side .map-credits, .model-side .map-downloads'));   // back to their place after the image
             view.querySelectorAll('.model-stage, .model-bar, .model-side').forEach(x => x.remove());
         }));
 } else {
