@@ -853,6 +853,13 @@ html.still-mode .map-full.live {
     padding: 0;
 }
 
+/* a source's label is underlined, as no weight but the headings' is used in the column */
+.map-side .map-credits strong {
+    font-weight: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
 .map-side .map-credits li,
 .map-side .map-downloads li,
 .map-side .map-credits p {
