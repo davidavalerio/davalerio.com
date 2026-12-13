@@ -448,32 +448,37 @@ def map_page(name, m):
     keyed = False
     if interactive:
         # Views that name a preset get a button each above the map: it shows that view's layers, the camera left alone.
+        # A timeline's views are cuts in order, and its bar goes beneath the map: Previous, the cuts and Next
+        # in one row, then on a row of their own Play and its `scales` (each a label, a centre and a zoom), a button apiece
+        # that moves the camera and leaves the cut alone.
         presets = [(k, v["preset"]) for k, v in m["views"].items() if v.get("preset")]
+        bar = ""
         if len(presets) > 1:
             buttons = "".join(
                 '<button type="button" data-view="{}" aria-pressed="{}">{}</button>'.format(k, "true" if k == m["start"] else "false", esc(label))
                 for k, label in presets)
             if m.get("timeline"):
-                # A timeline's views are cuts in order: Previous, Next and Play step through them, and its `scales`
-                # (each a label, a centre and a zoom) get a button each that moves the camera and leaves the cut alone.
                 buttons = ('<button type="button" class="step" data-step="-1">Previous</button><span class="now">{}</span>'.format(esc(m["views"][m["start"]]["preset"])) + buttons +
-                           '<button type="button" class="step" data-step="1">Next</button><button type="button" class="play">Play</button>')
-                buttons += "".join('<button type="button" class="scale" data-center="{},{}" data-zoom="{}">{}</button>'.format(
-                    s["center"][0], s["center"][1], s["zoom"], esc(s["label"])) for s in m.get("scales", []))
-            out += '        <div class="map-presets{}" role="group" aria-label="{}" data-map="{}">{}</div>\n'.format(
+                           '<button type="button" class="step" data-step="1">Next</button><span class="break"></span><button type="button" class="play">Play</button>')
+                buttons += "".join('<button type="button" class="scale" data-center="{},{}" data-zoom="{}"{}>{}</button>'.format(
+                    s["center"][0], s["center"][1], s["zoom"], ' data-fit="{}"'.format(s["fit"]) if s.get("fit") else "", esc(s["label"])) for s in m.get("scales", []))
+            bar = '        <div class="map-presets{}" role="group" aria-label="{}" data-map="{}">{}</div>\n'.format(
                 " timeline" if m.get("timeline") else "", "Timeline" if m.get("timeline") else "Views", name, buttons)
+        under = bool(m.get("timeline") and m.get("legend"))      # a timeline's bar and its cuts' texts go beneath the map
+        out += "" if under else bar
         # The map and its key side by side (maps/map.css stacks them on a narrow screen).
         keyed = bool(m.get("legend"))
         out += '        <div class="map-keyed">\n' if keyed else ''
-        if keyed and m.get("timeline"):
-            # What each cut says, across the top of the map and its key (between them on a narrow screen): the live
-            # map shows the current one, and without it (print, no JavaScript) they stand in order as the whole account.
+        out += '        <div class="map-full" data-map="{}" data-view="{}">{}</div>\n'.format(
+            name, m["start"], still(name, m, m["start"], strict=False).replace(' style="margin: 1.6em 0;"', ""))
+        if under:
+            # Beneath the map its bar, then what each cut says: the live map shows the current cut's text, and
+            # without it (print, no JavaScript) the texts stand in order as the whole account.
+            out += bar
             out += '        <div class="map-cuts" data-map="{}">\n{}        </div>\n'.format(name, "".join(
                 '            <section data-view="{}"{}>\n                <h3>{} · {}</h3>\n{}\n            </section>\n'.format(
                     k, ' class="on"' if k == m["start"] else "", esc(v["preset"]), esc(v["heading"]), md(v["text"]))
                 for k, v in m["views"].items() if v.get("preset")))
-        out += '        <div class="map-full" data-map="{}" data-view="{}">{}</div>\n'.format(
-            name, m["start"], still(name, m, m["start"], strict=False).replace(' style="margin: 1.6em 0;"', ""))
         if keyed:
             # The key, and beneath it in the same column and the same type the sources and the downloads; the column
             # can scroll beside the map, so it takes a tab stop.

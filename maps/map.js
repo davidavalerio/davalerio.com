@@ -42,10 +42,11 @@ function style(name, def, css) {
 }
 
 // Views are framed for a 1200 × 800 map; a narrower or shorter map zooms out to keep
-// the framed ground in view across both its width and height, by at most 0.8 zoom levels.
+// the framed ground in view across both its width and height, by at most 0.8 zoom levels,
+// or by the view's own `fit` when it names one (a close view that must hold its ground on a phone).
 export function camera(v, el) {
     const fit = el ? Math.log2(Math.min(el.clientWidth / 1200, el.clientHeight / 800)) : 0;
-    return { center: v.center, zoom: v.zoom + Math.max(-0.8, Math.min(0, fit)), pitch: v.pitch || 0, bearing: v.bearing || 0 };
+    return { center: v.center, zoom: v.zoom + Math.max(-(v.fit ?? 0.8), Math.min(0, fit)), pitch: v.pitch || 0, bearing: v.bearing || 0 };
 }
 
 export function makeMap(el, name, opts = {}) {
@@ -499,7 +500,7 @@ function presets(state, name) {
         timer = setInterval(() => (step(1) && !last()) || stop(), 6000);
     });
     bar.querySelectorAll('button.scale').forEach(b => b.addEventListener('click', () => {
-        const cam = camera({ center: b.dataset.center.split(',').map(Number), zoom: +b.dataset.zoom }, state.map.getContainer());
+        const cam = camera({ center: b.dataset.center.split(',').map(Number), zoom: +b.dataset.zoom, fit: b.dataset.fit ? +b.dataset.fit : undefined }, state.map.getContainer());
         if (reduceMotion.matches) state.map.jumpTo(cam);
         else state.map.flyTo({ ...cam, duration: 1600, essential: false });
     }));
