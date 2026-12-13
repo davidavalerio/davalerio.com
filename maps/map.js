@@ -71,15 +71,78 @@ export function makeMap(el, name, opts = {}) {
         const div = document.createElement('div');
         div.className = 'map-label off ' + (l.kind || '');
         div.textContent = l.text;
-        // `anchor` sets a name beside its point (on that side of the name) instead of centred on it
-        const away = { left: [5, 0], right: [-5, 0], top: [0, 5], bottom: [0, -5] }[l.anchor];
-        labels[id] = new maplibregl.Marker({ element: div, anchor: away ? l.anchor : 'center', offset: away || [0, 0] }).setLngLat(l.at).addTo(map);
+        labels[id] = new maplibregl.Marker({ element: div, anchor: 'center' }).setLngLat(l.at).addTo(map);
+    }
+    const dotLayers = def.layers.filter(l => l.type === 'circle').map(l => l.id);
+    if (def.labels) {
+        const items = Object.entries(def.labels).map(([id, l]) => ({ l, marker: labels[id], el: labels[id].getElement() }));
+        const tidy = () => placeLabels(map, canvas, items, dotLayers);
+        document.fonts.ready.then(() => ['move', 'resize', 'idle'].forEach(e => map.on(e, tidy))).then(tidy);
     }
     const state = { map, def, labels, name, current: null };
-    if (def.names) state.named = names(map, canvas, new URL(def.names, location.origin + '/maps/' + name + '/').href,
-        def.layers.filter(l => l.type === 'circle').map(l => l.id));
+    if (def.names) state.named = names(map, canvas, new URL(def.names, location.origin + '/maps/' + name + '/').href, dotLayers);
     if (def.popup && opts.popups) [].concat(def.popup).forEach(p => popups(map, p));
     return state;
+}
+
+// Every dot now drawn (the features of the map's circle layers), as [x, y, radius] on the screen.
+function dotsOf(map, dotLayers) {
+    try {
+        return map.queryRenderedFeatures({ layers: dotLayers }).map(f => {
+            const p = map.project(f.geometry.coordinates), paint = f.layer.paint || {};
+            return [p.x, p.y, (+paint['circle-radius'] || 5) + (+paint['circle-stroke-width'] || 0)];
+        });
+    } catch {
+        return [];          // the style is still loading: names are placed again once the map is idle
+    }
+}
+
+const touch = (r, q) => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3];
+const covers = (r, [x, y, rad]) => Math.hypot(x - Math.max(r[0], Math.min(x, r[2])), y - Math.max(r[1], Math.min(y, r[3]))) < rad;
+// where a name of width w and height h goes when it stands `gap` from the point p on the side [ux, uy]
+const beside = (p, w, h, [ux, uy, gap]) => [
+    ux > 0.1 ? p.x + ux * gap : ux < -0.1 ? p.x + ux * gap - w : p.x - w / 2,
+    uy > 0.1 ? p.y + uy * gap : uy < -0.1 ? p.y + uy * gap - h : p.y - h / 2];
+// a label's `anchor` names the side of the name its point is on
+const ANCHORED = { left: [1, 0, 5], right: [-1, 0, 5], top: [0, 1, 5], bottom: [0, -1, 5] };
+
+// The labels a definition places by hand (`labels`) keep clear of the map's dots and of one another. A water name
+// or any other that is not a town or place stays where it is set. A town or place stays where it is set (centred
+// on its point, or beside it on its `anchor` side) while that covers no dot but its own and no other label;
+// otherwise it moves to the nearest place around its point that covers neither, on the same side of the point when
+// it has an `anchor` and never off the map's edge, and if there is none it stays.
+function placeLabels(map, canvas, items, dotLayers) {
+    const z = map.getZoom(), W = canvas.clientWidth, H = canvas.clientHeight, dots = dotsOf(map, dotLayers), placed = [];
+    const moves = it => it.l.kind === 'town' || it.l.kind === 'place';
+    for (const it of [...items.filter(it => !moves(it)), ...items.filter(moves)]) {
+        if (it.el.classList.contains('off')) continue;
+        if (!it.w) {
+            it.w = it.el.offsetWidth;
+            it.h = it.el.offsetHeight;
+        }
+        const p = map.project(it.l.at), set = ANCHORED[it.l.anchor] || [0, 0, 0];
+        const room = spot => {
+            const [x, y] = beside(p, it.w, it.h, spot);
+            return [x - 2, y - 1, x + it.w + 2, y + it.h + 1];
+        };
+        let pick = set;
+        if (moves(it)) {
+            // while the zoom and the dots shown hold, the place it held last is tried first, so a name stays put as the
+            // map is dragged; a name set on one side of its point (a border town's, kept inside its state) never crosses to the other
+            const side = SPOTS.filter(([ux, uy]) => !it.l.anchor || ux * set[0] + uy * set[1] > 0);
+            pick = [...(it.spot && it.z === z && it.n === dots.length ? [it.spot] : []), set, ...side].find(spot => {
+                const r = room(spot), own = spot === set && it.l.anchor;         // set beside its own dot, a name may touch it
+                if (spot !== set && (r[0] < 0 || r[1] < 0 || r[2] > W || r[3] > H)) return false;      // nor off the map's edge
+                return !placed.some(q => touch(r, q)) && !dots.some(d => !(own && Math.hypot(d[0] - p.x, d[1] - p.y) < 2) && covers(r, d));
+            }) || set;
+        }
+        placed.push(room(pick));
+        it.spot = pick;
+        it.z = z;
+        it.n = dots.length;
+        const [x, y] = beside(p, it.w, it.h, pick), off = [Math.round(x + it.w / 2 - p.x), Math.round(y + it.h / 2 - p.y)];
+        if (!it.off || it.off[0] !== off[0] || it.off[1] !== off[1]) it.marker.setOffset(it.off = off);
+    }
 }
 
 // Names too many to place by hand (a map's `names` file: each a text, a longitude and latitude, a kind and the
@@ -99,17 +162,9 @@ function names(map, canvas, url, dotLayers) {
         const items = list.map(([text, lon, lat, kind, zoom]) => ({ text, at: [lon, lat], kind, zoom }));
         const place = () => {
             const z = map.getZoom(), w = canvas.clientWidth, h = canvas.clientHeight, placed = [];
-            // every dot now drawn, as [x, y, radius] on the screen
-            let dots = [];
-            try {
-                dots = map.queryRenderedFeatures({ layers: dotLayers }).map(f => {
-                    const p = map.project(f.geometry.coordinates), paint = f.layer.paint || {};
-                    return [p.x, p.y, (+paint['circle-radius'] || 5) + (+paint['circle-stroke-width'] || 0)];
-                });
-            } catch { /* the style is still loading: the names are placed again once the map is idle */ }
+            const dots = dotsOf(map, dotLayers);
             const clear = r => r[0] >= 0 && r[2] <= w
-                && !placed.some(q => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3])
-                && !dots.some(([x, y, rad]) => Math.hypot(x - Math.max(r[0], Math.min(x, r[2])), y - Math.max(r[1], Math.min(y, r[3]))) < rad);
+                && !placed.some(q => touch(r, q)) && !dots.some(d => covers(r, d));
             for (const it of items) {
                 let on = false;
                 if (z >= it.zoom) {
@@ -127,9 +182,7 @@ function names(map, canvas, url, dotLayers) {
                         if (it.kind === 'city') {
                             // while the zoom holds, the place it held last is tried first, so a name stays put as the map is dragged
                             for (const spot of it.spot && it.z === z ? [it.spot, ...SPOTS] : SPOTS) {
-                                const [ux, uy, gap] = spot, ax = p.x + ux * gap, ay = p.y + uy * gap;
-                                const bx = ux > 0.1 ? ax : ux < -0.1 ? ax - it.w : ax - it.w / 2;
-                                const by = uy > 0.1 ? ay : uy < -0.1 ? ay - it.h : ay - it.h / 2;
+                                const [bx, by] = beside(p, it.w, it.h, spot);
                                 const r = [bx - 2, by - 1, bx + it.w + 2, by + it.h + 1];
                                 if (r[1] < 0 || r[3] > h || !clear(r)) continue;
                                 placed.push(r);
