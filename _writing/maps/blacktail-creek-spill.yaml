@@ -24,6 +24,7 @@ credits: |-
   - **Highways and Towns:** U.S. Census Bureau, [TIGER/Line 2025](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) and 2025 cartographic boundary files.
   - **After 2021:** Summit Midstream Corporation, [Form 10-Q for the quarter ended 2026-09-30](https://www.sec.gov/Archives/edgar/data/0002024218/000202421826000096/smc-20260930.htm); U.S. Department of Justice, [sentencing announcement](https://www.justice.gov/archives/opa/pr/pipeline-company-sentenced-largest-ever-inland-oil-spill).
 bounds: [-104.02, 48.06, -103.18, 48.56]
+pictures: [-103.69, 48.35, -103.555, 48.44]
 scales:
 - {label: Blacktail Creek, center: [-103.62, 48.394], zoom: 13.1, fit: 1.3}
 - {label: Whole Path, center: [-103.6, 48.268], zoom: 10.1}

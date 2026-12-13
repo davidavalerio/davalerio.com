@@ -85,7 +85,7 @@ export function makeMap(el, name, opts = {}) {
         state.note = document.createElement('div');
         state.note.className = 'map-picture-note';
         canvas.append(state.note);
-        map.on('zoom', () => pictured(state));
+        map.on('move', () => pictured(state));
     }
     if (def.names) state.named = names(map, canvas, new URL(def.names, location.origin + '/maps/' + name + '/').href, dotLayers);
     if (def.popup && opts.popups) [].concat(def.popup).forEach(p => popups(map, p));
@@ -303,9 +303,11 @@ export function restyle(state) {
 }
 
 // A picture's note stands in the map's corner, and the map's names are set off from it, while the picture is in
-// view: under its cuts, and from the zoom its layer begins at.
+// view: under its cuts, from the zoom its layer begins at, and with some of the ground the definition's `pictures` box names on screen.
 function pictured(state) {
-    const on = !!state.picture && state.map.getZoom() >= (state.pictureFrom || 0);
+    const box = state.def.pictures, b = state.map.getBounds();          // the ground the pictures cover: west, south, east, north
+    const on = !!state.picture && state.map.getZoom() >= (state.pictureFrom || 0)
+        && (!box || (b.getWest() < box[2] && b.getEast() > box[0] && b.getSouth() < box[3] && b.getNorth() > box[1]));
     if (state.note) state.note.textContent = on ? state.picture : '';
     state.map.getContainer().parentElement.classList.toggle('pictured', on);
 }
