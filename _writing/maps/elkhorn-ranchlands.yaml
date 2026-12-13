@@ -14,10 +14,6 @@ credits: |-
   - **Water:** U.S. Geological Survey, [National Hydrography Dataset](https://www.usgs.gov/national-hydrography/national-hydrography-dataset), published 2023-12-17.
   - **Named Roads:** [North Dakota GIS Hub](https://www.gis.nd.gov/), NG911 centerlines, pulled 2026-11-20.
   - **Gravel Proposal:** USDA Forest Service notice of 2014-04-29 for the [Elkhorn Gravel Pit](https://www.fs.usda.gov/r01/dpg/projects/37369).
-pdfs:
-- {label: wall map, file: Elkhorn-Ranchlands-Map.pdf}
-- {label: tract exhibit, file: Elkhorn-Ranchlands-Tract-Exhibit.pdf}
-- {label: gravel proposal exhibit, file: Elkhorn-Ranchlands-Gravel-Exhibit.pdf}
 bounds: [-103.70, 47.118, -103.39, 47.318]
 exaggeration: 1.5
 sources:

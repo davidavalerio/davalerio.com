@@ -4,7 +4,7 @@ David A. Valerio's maps and writing, served as static files by GitHub Pages.
 
 ## Maps
 
-Each map on the site is built from the code in [`_writing/maps/`](_writing/maps/). `<name>.yaml` is the map's definition (its layers, colours, legend, note and credits), and the folder `<name>/` holds the scripts that build it: where the data was pulled, `pull.py` and `data.py`, which fetch the public sources and rebuild the map's GeoPackage with every layer's citation in it; `tiles.py`, which turns that data into the tiles the web map reads; and, for a map that is also printed, `map.py` and `settings.json`, which the print engine in [`_writing/print/`](_writing/print/) builds into a PDF. The data itself is kept outside the repo; every script names its sources, and the datasets compiled for a map can be downloaded from its page.
+Each map on the site is built from the code in [`_writing/maps/`](_writing/maps/). `<name>.yaml` is the map's definition (its layers, colours, legend, note and credits), and the folder `<name>/` holds the scripts that build it: where the data was pulled, `pull.py` and `data.py`, which fetch the public sources and rebuild the map's GeoPackage with every layer's citation in it; `tiles.py`, which turns that data into the tiles the web map reads; and, for a map that is also printed, `map.py` and `settings.json`, which the print engine in [`_writing/print/`](_writing/print/) builds into a PDF (none is published here; one is available on request). The data itself is kept outside the repo; every script names its sources, and the datasets compiled for a map can be downloaded from its page.
 
 ## License
 

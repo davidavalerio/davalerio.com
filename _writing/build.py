@@ -409,15 +409,11 @@ CODE_URL = "https://github.com/davidavalerio/davalerio.com/tree/main/_writing/ma
 
 
 def downloads(name, m, side=False):
-    """Beneath a map page's credits (or, with `side`, as a headed list in the column beside the map), one line each: its PDF (`pdf`, or `pdfs`, a list of `label` and `file`, for a
-    map with several printed forms), the data compiled for it (`data`: a list of
+    """Beneath a map page's credits (or, with `side`, as a headed list in the column beside the map), one line each: the data compiled for it (`data`: a list of
     `label`, `files` in maps/<name>/, each file linked by its format, and an optional markdown `note`, such as where
-    it was drawn from), and the code that builds it, when the map has a folder of its own in _writing/maps/."""
+    it was drawn from), the code that builds it, when the map has a folder of its own in _writing/maps/, and the
+    line saying a PDF is to be had on request (the site publishes none)."""
     lines = []
-    if m.get("pdf"):
-        lines.append('<a href="/maps/{}/{}">Download the PDF</a>'.format(name, m["pdf"]))
-    if m.get("pdfs"):          # several printed forms of one map, each named
-        lines.append("Download the PDFs: " + ", ".join('<a href="/maps/{}/{}">{}</a>'.format(name, d["file"], esc(d["label"])) for d in m["pdfs"]))
     if m.get("data"):
         sets = ['{} ({}){}'.format(esc(d["label"]), ", ".join('<a href="/maps/{}/{}">{}</a>'.format(
             name, f, f.rsplit(".", 1)[-1].upper().replace("GEOJSON", "GeoJSON")) for f in d["files"]),
@@ -426,6 +422,7 @@ def downloads(name, m, side=False):
         lines.append('Download the data: {}, free to reuse with credit (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)'.format(listed))
     if os.path.isdir(os.path.join(MAP_SRC, name)):
         lines.append('<a href="{}{}">The code that builds this map</a>, free to reuse (<a href="https://opensource.org/license/mit">MIT License</a>)'.format(CODE_URL, name))
+    lines.append('A PDF of this map is available on request, by <a href="mailto:david@davalerio.com">email</a>')
     if side and lines:
         return '            <div class="map-downloads">\n                <h3>Data and Code</h3>\n                <ul>\n{}                </ul>\n            </div>\n'.format(
             "".join('                    <li>{}</li>\n'.format(l) for l in lines))
