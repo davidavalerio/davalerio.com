@@ -381,8 +381,8 @@ body.wide main {
     }
 }
 
-/* What each cut says: above the map in three columns, every cut laid in the same place so the map below never
-   moves as they change; beneath the map on a narrow screen, the current cut alone */
+/* What each cut says: across the top of the map and its key in three columns, every cut laid in the same place so
+   the map below never moves as they change; on a narrow screen between the map and its key, the current cut alone */
 
 .map-cuts {
     font-family: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
@@ -420,7 +420,8 @@ body.wide main {
         column-gap: 2rem;
     }
 
-    .map-cuts h3 {
+    .map-cuts h3,
+    .map-keyed > .map-cuts {
         grid-column: 1 / -1;
     }
 
@@ -440,17 +441,17 @@ body.wide main {
 }
 
 @media screen and (max-width: 71.99rem) {
-    main:has(> .map-cuts) {
+    .map-keyed:has(> .map-cuts) {
         display: flex;
         flex-direction: column;
     }
 
-    main:has(> .map-cuts) > .map-cuts {
+    .map-keyed > .map-cuts {
         order: 1;
-        margin-top: 1rem;
+        margin: 1rem 0 0;
     }
 
-    main:has(> .map-cuts) > footer {
+    .map-keyed:has(> .map-cuts) > .map-side {
         order: 2;
     }
 }

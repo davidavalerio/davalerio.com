@@ -479,7 +479,6 @@ function presets(state, name) {
         next?.click();
         return !!next;
     };
-    bar.querySelectorAll('button.step').forEach(b => b.addEventListener('click', () => step(+b.dataset.step)));
     const play = bar.querySelector('button.play');
     let timer = null;
     const stop = () => {
@@ -487,11 +486,17 @@ function presets(state, name) {
         timer = null;
         if (play) play.textContent = 'Play';
     };
+    const last = () => buttons.at(-1).getAttribute('aria-pressed') === 'true';
+    bar.querySelectorAll('button.step').forEach(b => b.addEventListener('click', () => {
+        stop();
+        step(+b.dataset.step);
+    }));
+    buttons.forEach(b => b.addEventListener('click', e => e.isTrusted && stop()));          // a cut the reader picks ends the play
     play?.addEventListener('click', () => {
         if (timer) return stop();
         if (!step(1)) buttons[0].click();          // from the last cut, play begins again at the first
         play.textContent = 'Pause';
-        timer = setInterval(() => step(1) || stop(), 6000);
+        timer = setInterval(() => (step(1) && !last()) || stop(), 6000);
     });
     bar.querySelectorAll('button.scale').forEach(b => b.addEventListener('click', () => {
         const cam = camera({ center: b.dataset.center.split(',').map(Number), zoom: +b.dataset.zoom }, state.map.getContainer());

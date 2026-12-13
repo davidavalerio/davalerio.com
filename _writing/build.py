@@ -464,16 +464,16 @@ def map_page(name, m):
                     s["center"][0], s["center"][1], s["zoom"], esc(s["label"])) for s in m.get("scales", []))
             out += '        <div class="map-presets{}" role="group" aria-label="{}" data-map="{}">{}</div>\n'.format(
                 " timeline" if m.get("timeline") else "", "Timeline" if m.get("timeline") else "Views", name, buttons)
-        if m.get("timeline"):
-            # What each cut says, above the map (beneath it on a narrow screen): the live map shows the current one,
-            # and without it (print, no JavaScript) they stand in order as the whole account.
+        # The map and its key side by side (maps/map.css stacks them on a narrow screen).
+        keyed = bool(m.get("legend"))
+        out += '        <div class="map-keyed">\n' if keyed else ''
+        if keyed and m.get("timeline"):
+            # What each cut says, across the top of the map and its key (between them on a narrow screen): the live
+            # map shows the current one, and without it (print, no JavaScript) they stand in order as the whole account.
             out += '        <div class="map-cuts" data-map="{}">\n{}        </div>\n'.format(name, "".join(
                 '            <section data-view="{}"{}>\n                <h3>{} · {}</h3>\n{}\n            </section>\n'.format(
                     k, ' class="on"' if k == m["start"] else "", esc(v["preset"]), esc(v["heading"]), md(v["text"]))
                 for k, v in m["views"].items() if v.get("preset")))
-        # The map and its key side by side (maps/map.css stacks them on a narrow screen).
-        keyed = bool(m.get("legend"))
-        out += '        <div class="map-keyed">\n' if keyed else ''
         out += '        <div class="map-full" data-map="{}" data-view="{}">{}</div>\n'.format(
             name, m["start"], still(name, m, m["start"], strict=False).replace(' style="margin: 1.6em 0;"', ""))
         if keyed:
