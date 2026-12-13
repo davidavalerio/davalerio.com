@@ -758,8 +758,8 @@ div.map-credits li + li {
 }
 
 /* With room (the model's own column 58rem or wider, so the workbench's side panel counts) the frame closes around
-   the stack and the key stands beside it as one column, in the stack's order, the data credit beneath it, the two
-   centred; with less room the key and credit run beneath the full-width frame */
+   the stack and the key stands beside it as one column, in the stack's order, the data credit and the Code section
+   beneath it, the two centred; with less room the key, credit and Code run beneath the full-width frame */
 :has(> .model-view) {
     container-type: inline-size;
 }
@@ -783,7 +783,8 @@ div.map-credits li + li {
         grid-row: 2;
     }
 
-    .model-view.ready .model-side .map-credits {
+    .model-view.ready .model-side .map-credits,
+    .model-view.ready .model-side .map-downloads {
         margin-top: 1.6rem;
         font-size: 0.85rem;
         line-height: 1.45;
@@ -975,6 +976,25 @@ html.still-mode .map-full.live {
 }
 
 /* The sources and the downloads beneath the key, in its type: a heading and a plain list */
+
+/* Code and Data, a headed section each, wherever they stand */
+.map-downloads h3 {
+    font-size: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 0.2rem;
+}
+
+.map-downloads ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.model-side .map-downloads {
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
 
 .map-side .map-credits,
 .map-side .map-downloads {

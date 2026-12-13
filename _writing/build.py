@@ -410,8 +410,8 @@ def legend(groups):
 CODE_URL = "https://github.com/davidavalerio/davalerio.com/tree/main/_writing/maps/"
 
 
-def downloads(name, m, side=False):
-    """Beneath a map page's credits (or, with `side`, as a headed list in the column beside the map), one line each: the data compiled for it (`data`: a list of
+def downloads(name, m):
+    """Beneath a map page's credits, in the column beside the map or model where it has a key, a headed section each, Code and then Data: the data compiled for it (`data`: a list of
     `label`, `files` in maps/<name>/, each file linked by its format, and an optional markdown `note`, such as where
     it was drawn from), and the code that builds it, when the map has a folder of its own in _writing/maps/."""
     code, data = [], []
@@ -423,11 +423,8 @@ def downloads(name, m, side=False):
             ", " + md_inline(d["note"]) if d.get("note") else "") for d in m["data"]]
         listed = sets[0] if len(sets) == 1 else ", ".join(sets[:-1]) + " and " + sets[-1]
         data.append('Download the data: {}, free to reuse with credit (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)'.format(listed))
-    if side:    # a section each, Code and then Data
-        return "".join('            <div class="map-downloads">\n                <h3>{}</h3>\n                <ul>\n{}                </ul>\n            </div>\n'.format(
+    return "".join('            <div class="map-downloads">\n                <h3>{}</h3>\n                <ul>\n{}                </ul>\n            </div>\n'.format(
             heading, "".join('                    <li>{}</li>\n'.format(l) for l in lines)) for heading, lines in (("Code", code), ("Data", data)) if lines)
-    lines = code + data
-    return '        <p class="map-downloads">{}</p>\n'.format("<br>\n            ".join(lines)) if lines else ""
 
 def map_page(name, m):
     url = "{}/maps/{}/".format(SITE, name)
@@ -487,7 +484,7 @@ def map_page(name, m):
             out += '        <div class="map-side" role="region" tabindex="0" aria-label="Key and Sources">\n' + legend(m["legend"])
             if m.get("credits"):
                 out += '            <div class="map-credits">\n                <h3>Sources</h3>\n{}</div>\n'.format(md(m["credits"]))
-            out += downloads(name, m, side=True) + '        </div>\n        </div>\n'
+            out += downloads(name, m) + '        </div>\n        </div>\n'
     else:
         # A model (a turnable stack drawn by maps/model.js) takes the image's place once it draws.
         figure = '<figure class="showpiece"><a href="{0}"><img src="{0}" alt="{1}"></a></figure>'.format(
