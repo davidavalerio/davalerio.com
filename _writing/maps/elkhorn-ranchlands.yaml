@@ -332,41 +332,41 @@ views:
 legend:
 - heading: The Ranchlands
   items:
-  - {shape: line, color: --map-ranch, weight: 1.6, label: 'Acquired 2006 (Phase I) and 2007 (Phase II)'}
+  - {shape: line, color: --map-ranch, weight: 1.6, label: 'Acquired 2006 (Phase I) and 2007 (Phase II)', layers: [ranchlands]}
 - heading: Surface Owner
   items:
-  - {color: --map-owner-forest, label: National Forest System}
-  - {color: --map-owner-park, label: 'National Park Service, Elkhorn Ranch Unit'}
-  - {color: --map-owner-state, label: State of North Dakota}
-  - {color: --map-owner-private, label: Private}
-  - {color: --map-owner-water, label: 'Water, as BLM classes the riverbed'}
+  - {color: --map-owner-forest, label: National Forest System, layers: [owner-forest]}
+  - {color: --map-owner-park, label: 'National Park Service, Elkhorn Ranch Unit', layers: [owner-park]}
+  - {color: --map-owner-state, label: State of North Dakota, layers: [owner-state]}
+  - {color: --map-owner-private, label: Private, layers: [owner-private]}
+  - {color: --map-owner-water, label: 'Water, as BLM classes the riverbed', layers: [owner-water]}
 - heading: Range
   items:
-  - {shape: line, color: --map-pasture, weight: 1.3, label: Grazing allotment}
-  - {shape: line, dash: dashed, color: --map-pasture, label: 'Pasture, numbered by allotment and pasture'}
+  - {shape: line, color: --map-pasture, weight: 1.3, label: Grazing allotment, layers: [allotments]}
+  - {shape: line, dash: dashed, color: --map-pasture, label: 'Pasture, numbered by allotment and pasture', layers: [pastures]}
 - heading: Roads and Rights of Way
   items:
-  - {shape: line, color: --map-shadow, weight: 1.3, label: Named county road}
-  - {shape: line, color: --map-shadow, label: Forest Service road}
-  - {shape: line, dash: dashed, color: --map-shadow, label: Forest Service road to a well}
-  - {color: --map-right-of-way, label: Road right of way of record}
-  - {color: --map-trail, label: Trail right of way of record}
+  - {shape: line, color: --map-shadow, weight: 1.3, label: Named county road, layers: [roads-county]}
+  - {shape: line, color: --map-shadow, label: Forest Service road, layers: [roads-forest]}
+  - {shape: line, dash: dashed, color: --map-shadow, label: Forest Service road to a well, layers: [roads-well]}
+  - {color: --map-right-of-way, label: Road right of way of record, layers: [rights-of-way]}
+  - {color: --map-trail, label: Trail right of way of record, layers: [trail-right-of-way]}
 - heading: Minerals of Record
   items:
-  - {color: --map-mineral-reserved, label: All minerals reserved in the deed}
-  - {color: --map-mineral-coal, label: 'Reserved in the deed, except an unstated share of coal'}
-  - {color: --map-mineral-federal, label: Held by the United States}
-  - {color: --map-mineral-none, label: No mineral record in the layer}
+  - {color: --map-mineral-reserved, label: All minerals reserved in the deed, layers: [minerals-reserved]}
+  - {color: --map-mineral-coal, label: 'Reserved in the deed, except an unstated share of coal', layers: [minerals-coal]}
+  - {color: --map-mineral-federal, label: Held by the United States, layers: [minerals-federal]}
+  - {color: --map-mineral-none, label: No mineral record in the layer, layers: [minerals-none]}
 - heading: Oil and Gas
   items:
-  - {shape: dot, color: --map-pad, label: Active well pad}
-  - {shape: dot, color: --map-well, label: Active well}
-  - {shape: ring, color: --map-well, fill: --map-contour, label: 'Other well: inactive, abandoned and not plugged, or confidential'}
-  - {shape: ring, color: --map-well, label: Plugged or dry well}
-  - {shape: line, color: --map-well, label: Horizontal well path}
-  - {shape: line, dash: dashed, color: --map-city-line, label: Drilling spacing unit}
+  - {shape: dot, color: --map-pad, label: Active well pad, layers: [pads]}
+  - {shape: dot, color: --map-well, label: Active well, layers: [wells]}
+  - {shape: ring, color: --map-well, fill: --map-contour, label: 'Other well: inactive, abandoned and not plugged, or confidential', layers: [wells]}
+  - {shape: ring, color: --map-well, label: Plugged or dry well, layers: [wells]}
+  - {shape: line, color: --map-well, label: Horizontal well path, layers: [laterals]}
+  - {shape: line, dash: dashed, color: --map-city-line, label: Drilling spacing unit, layers: [spacing-units]}
 - heading: Other
   items:
-  - {shape: line, dash: dashed, color: --map-gravel, weight: 1.6, label: 'Quarter section of the 2014 gravel proposal'}
-  - {shape: line, color: --map-contour, label: Section line}
-  - {color: --map-water, label: Water}
+  - {shape: line, dash: dashed, color: --map-gravel, weight: 1.6, label: 'Quarter section of the 2014 gravel proposal', layers: [gravel]}
+  - {shape: line, color: --map-contour, label: Section line, layers: [sections]}
+  - {color: --map-water, label: Water, layers: [river, ponds, streams]}

@@ -1022,6 +1022,10 @@ html.still-mode .map-full.live {
     column-gap: 2.5rem;
 }
 
+.map-legend [hidden] {
+    display: none;      /* an item or group the view on screen does not show */
+}
+
 .map-legend > div:not(:has(li:nth-child(9))) {
     break-inside: avoid;    /* a short group stays in one column */
 }

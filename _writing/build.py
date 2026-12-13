@@ -377,7 +377,8 @@ def map_head(map_name, maps):
 def legend(groups):
     """The key beneath a map page's map: groups of swatches, each a fill, a dot or a line
     (`shape`, with `dash` dashed or dotted), a ring (with an optional `fill`) or a target (a ring round a dot),
-    coloured with a hex value or a --map token."""
+    coloured with a hex value or a --map token. An item that names `layers` is in the key only while the view on
+    screen shows one of them (map.js); the page as written holds every item."""
     css = lambda c: "var({})".format(c) if c.startswith("--") else c
     out = '        <div class="map-legend">\n'
     for g in groups:
@@ -399,8 +400,9 @@ def legend(groups):
             else:
                 style = "background: {}".format(color)
             code = '<span class="code">{}</span>'.format(esc(item["code"])) if item.get("code") else ""
-            out += '                    <li><span class="{}" style="{}"></span>{}<span>{}</span></li>\n'.format(
-                cls, style, code, esc(item["label"]))
+            shown = ' data-layers="{}"'.format(esc(" ".join(item["layers"]))) if item.get("layers") else ""
+            out += '                    <li{}><span class="{}" style="{}"></span>{}<span>{}</span></li>\n'.format(
+                shown, cls, style, code, esc(item["label"]))
         out += '                </ul>\n            </div>\n'
     return out + '        </div>\n'
 
