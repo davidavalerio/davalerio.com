@@ -817,12 +817,47 @@ html.still-mode .map-full.live {
         align-items: start;
     }
 
-    .map-keyed .map-legend {
-        margin-top: 0;
-        columns: auto;
-        max-height: min(80svh, 56rem);   /* the map's height: a long key scrolls beside it */
+    .map-side {
+        max-height: min(80svh, 56rem);   /* the map's height: a long column scrolls beside it */
         overflow-y: auto;
     }
+
+    .map-side .map-legend {
+        margin-top: 0;
+        columns: auto;
+    }
+}
+
+/* The sources and the downloads beneath the key, in its type: a heading and a plain list */
+
+.map-side .map-credits,
+.map-side .map-downloads {
+    margin-top: 0;
+    font-family: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.3;
+    color: var(--ink);
+}
+
+.map-side .map-credits h3,
+.map-side .map-downloads h3 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 0 0 0.35rem;
+}
+
+.map-side .map-credits ul,
+.map-side .map-downloads ul {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+
+.map-side .map-credits li,
+.map-side .map-downloads li,
+.map-side .map-credits p {
+    margin: 0;
+    padding: 0.14rem 0;
 }
 
 .map-legend {
