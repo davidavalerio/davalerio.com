@@ -86,7 +86,8 @@ export function makeMap(el, name, opts = {}) {
 // least zoom it shows at, in the order they claim their room) are set as page text like the labels. At every move
 // those in view at the zoom are placed in the file's order. A city's name stands off from its point, joined to it
 // by a thin line, in the nearest place around it that covers none of the map's dots (`dotLayers`, its circle
-// layers) and no name already placed; any other name is centred on its point. A name with no room is left out.
+// layers) and no name already placed; any other name is centred on its point, and shows only where it covers neither.
+// A name with no room is left out.
 const SVG = 'http://www.w3.org/2000/svg';
 const AROUND = [[1, 0], [1, -1], [1, 1], [-1, 0], [-1, -1], [-1, 1], [0, -1], [0, 1]].map(([x, y]) => [x / Math.hypot(x, y), y / Math.hypot(x, y)]);
 const SPOTS = [14, 22, 32, 44].flatMap(gap => AROUND.map(([x, y]) => [x, y, gap]));
@@ -131,8 +132,8 @@ function names(map, canvas, url, dotLayers) {
                         }
                         let x, y;
                         if (it.kind === 'city') {
-                            // the place it held last is tried first, so a name stays put while the map is dragged
-                            for (const spot of it.spot ? [it.spot, ...SPOTS] : SPOTS) {
+                            // while the zoom holds, the place it held last is tried first, so a name stays put as the map is dragged
+                            for (const spot of it.spot && it.z === z ? [it.spot, ...SPOTS] : SPOTS) {
                                 const [ux, uy, gap] = spot, ax = p.x + ux * gap, ay = p.y + uy * gap;
                                 const bx = ux > 0.1 ? ax : ux < -0.1 ? ax - it.w : ax - it.w / 2;
                                 const by = uy > 0.1 ? ay : uy < -0.1 ? ay - it.h : ay - it.h / 2;
@@ -144,6 +145,7 @@ function names(map, canvas, url, dotLayers) {
                                 d += 'M' + (p.x + ux * from).toFixed(1) + ' ' + (p.y + uy * from).toFixed(1)
                                     + 'L' + (ax - ux * 2).toFixed(1) + ' ' + (ay - uy * 2).toFixed(1);
                                 it.spot = spot;
+                                it.z = z;
                                 x = bx;
                                 y = by;
                                 on = true;
@@ -153,7 +155,7 @@ function names(map, canvas, url, dotLayers) {
                             x = p.x - it.w / 2;
                             y = p.y - it.h / 2;
                             const r = [x - 3, y - 1, x + it.w + 3, y + it.h + 1];
-                            if (x >= 0 && r[2] - 3 <= w && !placed.some(q => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3])) {
+                            if (x >= 0 && x + it.w <= w && clear([Math.max(r[0], 0), r[1], Math.min(r[2], w), r[3]])) {
                                 placed.push(r);
                                 on = true;
                             }

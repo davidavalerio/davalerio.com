@@ -17,11 +17,13 @@ ALBERS = 'EPSG:5070'                                   # NAD 83, Albers equal-ar
 ALASKA = 'EPSG:3338'
 HAWAII = '+proj=aea +lat_1=8 +lat_2=18 +lat_0=13 +lon_0=-157 +x_0=0 +y_0=0 +datum=NAD83 +units=m +no_defs'
 
-GROUPS = [  # the layer's `group`, its setting key, its name in the panel, and its count (the largest are drawn first)
-    ('Ruthenian: Pittsburgh', 'pittsburgh', 'Ruthenian: Pittsburgh', 82), ('Ruthenian: Passaic', 'passaic', 'Ruthenian: Passaic', 91),
-    ('Ruthenian: Parma', 'parma', 'Ruthenian: Parma', 35), ('Ruthenian: Phoenix', 'phoenix', 'Ruthenian: Phoenix', 29),
-    ('Ukrainian', 'ukrainian', 'Ukrainian', 237), ('Melkite', 'melkite', 'Melkite', 61),
-    ('Romanian', 'romanian', 'Romanian', 22), ('Other', 'other', 'Italo-Albanian, Russian, Belarusian', 5)]
+RUTHENIAN = 'Ruthenian: Pittsburgh'   # the four Ruthenian eparchies are one group, in one colour, read from the first
+GROUPS = [  # a `group` of the layer the web colour is read by, its setting key, its name in the panel, the rows it
+    # holds, and its count (the largest are drawn first)
+    (RUTHENIAN, 'ruthenian', 'Ruthenian', 'group.str.startswith("Ruthenian")', 237),
+    *[(g, k, name, f'group == "{g}"', n) for g, k, name, n in (
+        ('Ukrainian', 'ukrainian', 'Ukrainian', 237), ('Melkite', 'melkite', 'Melkite', 61),
+        ('Romanian', 'romanian', 'Romanian', 22), ('Other', 'other', 'Italo-Albanian, Russian, Belarusian', 5))]]
 CLOSEUPS = [  # the close-up pages: setting key, title, subtitle, centre, width in km
     ('pittsburgh', 'Byzantine-Rite Catholic Parishes of Western Pennsylvania and Eastern Ohio',
      'Pittsburgh and the Monongahela Valley to Youngstown and Cleveland', [-80.35, 40.75], 330.0),
@@ -32,7 +34,7 @@ CLOSEUPS = [  # the close-up pages: setting key, title, subtitle, centre, width 
 
 SETTINGS = [
     text('title', 'Title, Page 1', 'Text', web.title),
-    text('subtitle', 'Subtitle, Page 1', 'Text', '562 Parishes, Missions and Communities by Jurisdiction and Eparchy'),
+    text('subtitle', 'Subtitle, Page 1', 'Text', '562 Parishes, Missions, and Communities by Church'),
     text('title2', 'Title, Page 2', 'Text', 'Byzantine-Rite Catholic Parishes of the Northeast'),
     text('subtitle2', 'Subtitle, Page 2', 'Text', 'Ohio to New England, Where Most of the Parishes Are'),
     *[s for n, (k, title, sub, _, _) in enumerate(CLOSEUPS, 3) for s in (
@@ -48,7 +50,7 @@ SETTINGS = [
     *[view(f'view.{k}', f'Extent, Page {n}', 'Extents', centre, km) for n, (k, _, _, centre, km) in enumerate(CLOSEUPS, 3)],
     view('view.chicago', 'Extent, Chicago', 'Extents', [-87.84, 41.75], 90.0),
     view('view.detroit', 'Extent, Detroit', 'Extents', [-83.22, 42.4], 90.0),
-    *[color(f'group.{k}', name, 'Parishes', web.paint('parishes', group)) for group, k, name, _ in GROUPS],
+    *[color(f'group.{k}', name, 'Parishes', web.paint('parishes', group)) for group, k, name, _, _ in GROUPS],
     color('parish.edge', 'Dot Edge', 'Parishes', web.paint('parishes', prop='circle-stroke-color')),
     number('parish.size', 'Dot Size', 'Parishes', 2.0, 0.8, 5, 0.1, 'structure'),
     number('parish.closeup', 'Dot Size, Close-Ups', 'Parishes', 2.8, 0.8, 6, 0.1, 'structure'),
@@ -77,11 +79,11 @@ def draw(m, f, codes=True, counties=False, cities=3, names=False, size=None, far
     f.fill('parish-counties', GPKG, 'counties', where='parishes > 0', show=lines and names, cite=False)
     f.fill('state-lines', GPKG, 'states', show=states, stroke=v('state.line'), weight=v('state.weight'))
     f.data('cities', GPKG, 'cities', where=f'parishes >= {cities}', show=parishes or missions)
-    for group, key, _, _ in sorted(GROUPS, key=lambda g: -g[3]):
-        f.point(f'missions-{key}', GPKG, 'parishes', where=f'group == "{group}" and status != "Parish"', show=missions,
+    for _, key, _, rows, _ in sorted(GROUPS, key=lambda g: -g[4]):
+        f.point(f'missions-{key}', GPKG, 'parishes', where=f'{rows} and status != "Parish"', show=missions,
                 radius=size * 0.85, fill='#ffffff', stroke=v(f'group.{key}'), weight=size * 0.34)
-    for group, key, _, _ in sorted(GROUPS, key=lambda g: -g[3]):
-        f.point(f'parishes-{key}', GPKG, 'parishes', where=f'group == "{group}" and status == "Parish"', show=parishes,
+    for _, key, _, rows, _ in sorted(GROUPS, key=lambda g: -g[4]):
+        f.point(f'parishes-{key}', GPKG, 'parishes', where=f'{rows} and status == "Parish"', show=parishes,
                 radius=size, fill=v(f'group.{key}'), stroke=v('parish.edge'), weight=0.45)
     f.label('cities', 'city', 'point', key='key', size=m['label.city'], color=INK, priority=4, gap=size + 1.2,
             reach=(size + 5, size + 10, size + 16, size + 24)[:far])   # the cities with the most parishes first, a hemmed-in one set off from the crowd

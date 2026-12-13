@@ -1,9 +1,9 @@
 # Byzantine Catholic Parishes. Tiles are built by byzantine-parishes/tiles.py,
-# from the Byzantine Catholic Parishes project in Drive. Group colors are the print map's.
+# from the Byzantine Catholic Parishes project in Drive. Each church has one color, the four Ruthenian eparchies sharing theirs.
 title: 'Byzantine-Rite Catholic Parishes of the United States'
 date: '2026-11-14'
 page: true
-note: 'Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church and eparchy, with the cities and counties they stand in.'
+note: 'Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church, with the cities and counties they stand in.'
 start: country
 credits: |-
   - **Parish Records:** compiled from eparchy directories, [GCatholic.org](https://gcatholic.org/) and parish websites, checked 2026-11-14.
@@ -38,14 +38,8 @@ layers:
     circle-stroke-color:
     - match
     - [get, grp]
-    - 'Ruthenian: Pittsburgh'
+    - ['Ruthenian: Pittsburgh', 'Ruthenian: Passaic', 'Ruthenian: Parma', 'Ruthenian: Phoenix']
     - '#B27C10'
-    - 'Ruthenian: Passaic'
-    - '#C25E1B'
-    - 'Ruthenian: Parma'
-    - '#B03F27'
-    - 'Ruthenian: Phoenix'
-    - '#8C2C39'
     - Ukrainian
     - '#1F6FA8'
     - Melkite
@@ -80,14 +74,8 @@ layers:
     circle-color:
     - match
     - [get, grp]
-    - 'Ruthenian: Pittsburgh'
+    - ['Ruthenian: Pittsburgh', 'Ruthenian: Passaic', 'Ruthenian: Parma', 'Ruthenian: Phoenix']
     - '#B27C10'
-    - 'Ruthenian: Passaic'
-    - '#C25E1B'
-    - 'Ruthenian: Parma'
-    - '#B03F27'
-    - 'Ruthenian: Phoenix'
-    - '#8C2C39'
     - Ukrainian
     - '#1F6FA8'
     - Melkite
@@ -135,14 +123,9 @@ views:
       and Ruthenian parishes in the anthracite towns of eastern Pennsylvania, with more in New Jersey and New York.
     caption: From Ohio to New England, where most of the parishes are.
 legend:
-- heading: 'Ruthenian'
+- heading: 'Church'
   items:
-  - {shape: 'dot', color: '#B27C10', label: 'Pittsburgh'}
-  - {shape: 'dot', color: '#C25E1B', label: 'Passaic'}
-  - {shape: 'dot', color: '#B03F27', label: 'Parma'}
-  - {shape: 'dot', color: '#8C2C39', label: 'Phoenix'}
-- heading: 'Other Churches'
-  items:
+  - {shape: 'dot', color: '#B27C10', label: 'Ruthenian'}
   - {shape: 'dot', color: '#1F6FA8', label: 'Ukrainian'}
   - {shape: 'dot', color: '#2C8878', label: 'Melkite'}
   - {shape: 'dot', color: '#6A4FA0', label: 'Romanian'}
