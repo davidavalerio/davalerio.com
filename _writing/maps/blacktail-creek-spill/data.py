@@ -2,8 +2,9 @@
 
     uv run --project _writing/print python _writing/maps/blacktail-creek-spill/data.py <downloads folder> <out folder>
 
-The downloads folder holds what pull.py and fetch_dem.py saved, as received. Writes into the out folder (never into
-Drive) the GeoPackage, every layer in UTM zone 13N with its citation in its description, and the elevation at 10 m.
+The downloads folder holds what pull.py, fetch_dem.py and fetch_imagery.py saved, as received. Writes into the out folder (never into
+Drive) the GeoPackage, every layer in UTM zone 13N with its citation in its description, the elevation at 10 m, and
+the dated pictures in Imagery/.
 
 The map is a timeline of cuts, numbered in CUTS below. Every dated feature carries the first and last cut it is
 drawn in. Three kinds of thing are kept apart:
@@ -329,6 +330,13 @@ with rasterio.open(OUT / 'Elevation 10m.tif', 'w', driver='GTiff', width=w, heig
                     'https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n49w104/USGS_13_n49w104_20260722.tif . '
                     f'Resampled to 10 m in UTM zone 13N. Pulled {PULLED}.')
 print('Elevation 10m.tif', z.shape)
+
+# ---- the dated pictures fetch_imagery.py read, as they are
+import shutil
+(OUT / 'Imagery').mkdir(exist_ok=True)
+for tif in sorted((SRC / 'imagery').glob('*.tif')):
+    shutil.copyfile(tif, OUT / 'Imagery' / tif.name)
+print('Imagery', len(list((OUT / 'Imagery').glob('*.tif'))))
 
 # what the cuts hold, for a look
 p = frame(points)

@@ -380,6 +380,41 @@ body.wide main {
     color: var(--accent);
 }
 
+/* A picture under the cuts: its date in the map's lower left corner, and the map's names set off from it */
+
+.map-picture-note {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 2;
+    max-width: calc(100% - 1rem);
+    padding: 0.2rem 0.5rem;
+    font-family: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: var(--ink);
+    background: var(--paper);
+    pointer-events: none;
+}
+
+.map-picture-note:empty {
+    display: none;
+}
+
+.pictured .map-label {
+    text-shadow: 0 0 2px var(--paper), 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper);
+    filter: none;
+}
+
+.pictured .map-label.water {
+    color: #2F4A5C;
+}
+
+.map-presets.timeline button.imagery {
+    padding-left: 0.7rem;
+    padding-right: 0.7rem;
+}
+
 /* On a narrow screen the cuts' own buttons give way to the current cut's date between Previous and Next */
 
 .map-presets.timeline .now {

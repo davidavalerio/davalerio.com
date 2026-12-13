@@ -81,6 +81,12 @@ export function makeMap(el, name, opts = {}) {
         document.fonts.ready.then(() => ['move', 'resize', 'idle'].forEach(e => map.on(e, tidy))).then(tidy);
     }
     const state = { map, def, labels, name, current: null };
+    if (def.layers.some(l => l.metadata?.cuts)) {
+        state.note = document.createElement('div');
+        state.note.className = 'map-picture-note';
+        canvas.append(state.note);
+        map.on('move', () => pictured(state));
+    }
     if (def.names) state.named = names(map, canvas, new URL(def.names, location.origin + '/maps/' + name + '/').href, dotLayers);
     if (def.popup && opts.popups) [].concat(def.popup).forEach(p => popups(map, p));
     return state;
@@ -296,6 +302,16 @@ export function restyle(state) {
     }
 }
 
+// A picture's note stands in the map's corner, and the map's names are set off from it, while the picture is in
+// view: under its cuts, from the zoom its layer begins at, and with some of the ground the definition's `pictures` box names on screen.
+function pictured(state) {
+    const box = state.def.pictures, b = state.map.getBounds();          // the ground the pictures cover: west, south, east, north
+    const on = !!state.picture && state.map.getZoom() >= (state.pictureFrom || 0)
+        && (!box || (b.getWest() < box[2] && b.getEast() > box[0] && b.getSouth() < box[3] && b.getNorth() > box[1]));
+    if (state.note) state.note.textContent = on ? state.picture : '';
+    state.map.getContainer().parentElement.classList.toggle('pictured', on);
+}
+
 // The layers, labels and terrain a view shows
 function layers(state, v) {
     const { map, def, labels } = state;
@@ -305,6 +321,20 @@ function layers(state, v) {
         const n = Object.values(def.views).indexOf(v) + 1;
         const now = [['<=', ['get', 'first'], n], ['>=', ['get', 'last'], n]];
         for (const l of def.layers) if (l.metadata?.timed) map.setFilter(l.id, ['all', ...(l.filter ? [l.filter] : []), ...now]);
+        // A picture (a raster layer with `cuts`, the first and last it lies under) shows under its cuts alone, unless
+        // the reader has switched the imagery off, and its note, which dates it, stands in the map's corner.
+        let note = '';
+        for (const l of def.layers) {
+            if (!l.metadata?.cuts) continue;
+            const on = v.show.includes(l.id) && !state.plain && n >= l.metadata.cuts[0] && n <= l.metadata.cuts[1];
+            map.setLayoutProperty(l.id, 'visibility', on ? 'visible' : 'none');
+            if (on) {
+                note = l.metadata.note || '';
+                state.pictureFrom = l.minzoom || 0;
+            }
+        }
+        state.picture = note;
+        pictured(state);
     }
     for (const [id, m] of Object.entries(labels)) m.getElement().classList.toggle('off', !v.show.includes(id));
     map.setTerrain(v.terrain ? { source: 'terrain', exaggeration: def.exaggeration || 1 } : null);
@@ -509,6 +539,12 @@ function presets(state, name) {
         if (!step(1)) buttons[0].click();          // from the last cut, play begins again at the first
         play.textContent = 'Pause';
         timer = setInterval(() => (step(1) && !last()) || stop(), 6000);
+    });
+    // Imagery switches the dated pictures under the cuts off and on.
+    bar.querySelector('button.imagery')?.addEventListener('click', e => {
+        state.plain = !state.plain;
+        e.currentTarget.setAttribute('aria-pressed', state.plain ? 'false' : 'true');
+        layers(state, state.def.views[state.current]);
     });
     bar.querySelectorAll('button.scale').forEach(b => b.addEventListener('click', () => {
         const cam = camera({ center: b.dataset.center.split(',').map(Number), zoom: +b.dataset.zoom, fit: b.dataset.fit ? +b.dataset.fit : undefined }, state.map.getContainer());

@@ -26,6 +26,7 @@ dependencies = [
     "esridump>=1.14.0",
     "seamless-3dep>=0.5.2",
     "networkx>=3.7",
+    "rio-pmtiles>=1.2.2",
 ]
 
 [tool.uv]
