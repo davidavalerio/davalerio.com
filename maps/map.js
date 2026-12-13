@@ -76,23 +76,47 @@ export function makeMap(el, name, opts = {}) {
         labels[id] = new maplibregl.Marker({ element: div, anchor: away ? l.anchor : 'center', offset: away || [0, 0] }).setLngLat(l.at).addTo(map);
     }
     const state = { map, def, labels, name, current: null };
-    if (def.names) state.named = names(map, canvas, new URL(def.names, location.origin + '/maps/' + name + '/').href);
+    if (def.names) state.named = names(map, canvas, new URL(def.names, location.origin + '/maps/' + name + '/').href,
+        def.layers.filter(l => l.type === 'circle').map(l => l.id));
     if (def.popup && opts.popups) [].concat(def.popup).forEach(p => popups(map, p));
     return state;
 }
 
 // Names too many to place by hand (a map's `names` file: each a text, a longitude and latitude, a kind and the
 // least zoom it shows at, in the order they claim their room) are set as page text like the labels. At every move
-// those in view at the zoom are placed in the file's order, a city's name to the right of its point and any other
-// centred on it, and a name that would touch one already placed, or run off the map's side, is left out.
-function names(map, canvas, url) {
+// those in view at the zoom are placed in the file's order. A city's name stands off from its point, joined to it
+// by a thin line, in the nearest place around it that covers none of the map's dots (`dotLayers`, its circle
+// layers) and no name already placed; any other name is centred on its point, and shows only where it covers neither.
+// A name with no room is left out.
+const SVG = 'http://www.w3.org/2000/svg';
+const AROUND = [[1, 0], [1, -1], [1, 1], [-1, 0], [-1, -1], [-1, 1], [0, -1], [0, 1]].map(([x, y]) => [x / Math.hypot(x, y), y / Math.hypot(x, y)]);
+const SPOTS = [14, 22, 32, 44].flatMap(gap => AROUND.map(([x, y]) => [x, y, gap]));
+
+function names(map, canvas, url, dotLayers) {
     const box = document.createElement('div');
     box.className = 'map-names';
+    const lines = document.createElementNS(SVG, 'svg');
+    lines.setAttribute('class', 'map-leaders');
+    const path = document.createElementNS(SVG, 'path');
+    lines.append(path);
+    box.append(lines);
     canvas.append(box);
     return Promise.all([fetch(url).then(r => r.json()), document.fonts.ready]).then(([list]) => {
         const items = list.map(([text, lon, lat, kind, zoom]) => ({ text, at: [lon, lat], kind, zoom }));
         const place = () => {
             const z = map.getZoom(), w = canvas.clientWidth, h = canvas.clientHeight, placed = [];
+            // every dot now drawn, as [x, y, radius] on the screen
+            let dots = [];
+            try {
+                dots = map.queryRenderedFeatures({ layers: dotLayers }).map(f => {
+                    const p = map.project(f.geometry.coordinates), paint = f.layer.paint || {};
+                    return [p.x, p.y, (+paint['circle-radius'] || 5) + (+paint['circle-stroke-width'] || 0)];
+                });
+            } catch { /* the style is still loading: the names are placed again once the map is idle */ }
+            const clear = r => r[0] >= 0 && r[2] <= w
+                && !placed.some(q => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3])
+                && !dots.some(([x, y, rad]) => Math.hypot(x - Math.max(r[0], Math.min(x, r[2])), y - Math.max(r[1], Math.min(y, r[3]))) < rad);
+            let d = '';
             for (const it of items) {
                 let on = false;
                 if (z >= it.zoom) {
@@ -106,27 +130,52 @@ function names(map, canvas, url) {
                             it.w = it.el.offsetWidth;
                             it.h = it.el.offsetHeight;
                         }
-                        const x = it.kind === 'city' ? p.x + 7 : p.x - it.w / 2, y = p.y - it.h / 2;
-                        // a city's room includes its point, so no other name is set over the dots it names
-                        const r = [it.kind === 'city' ? x - 12 : x - 3, y - 1, x + it.w + 3, y + it.h + 1];
-                        if (x >= 0 && x + it.w <= w && !placed.some(q => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3])) {
-                            placed.push(r);
-                            it.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
-                            on = true;
+                        let x, y;
+                        if (it.kind === 'city') {
+                            // while the zoom holds, the place it held last is tried first, so a name stays put as the map is dragged
+                            for (const spot of it.spot && it.z === z ? [it.spot, ...SPOTS] : SPOTS) {
+                                const [ux, uy, gap] = spot, ax = p.x + ux * gap, ay = p.y + uy * gap;
+                                const bx = ux > 0.1 ? ax : ux < -0.1 ? ax - it.w : ax - it.w / 2;
+                                const by = uy > 0.1 ? ay : uy < -0.1 ? ay - it.h : ay - it.h / 2;
+                                const r = [bx - 2, by - 1, bx + it.w + 2, by + it.h + 1];
+                                if (r[1] < 0 || r[3] > h || !clear(r)) continue;
+                                placed.push(r);
+                                // the line runs from the edge of the dot at the city's point, if one is there, to the name
+                                const from = dots.reduce((m, [dx, dy, rad]) => (Math.hypot(dx - p.x, dy - p.y) < 2 ? Math.max(m, rad) : m), 0) + 1;
+                                d += 'M' + (p.x + ux * from).toFixed(1) + ' ' + (p.y + uy * from).toFixed(1)
+                                    + 'L' + (ax - ux * 2).toFixed(1) + ' ' + (ay - uy * 2).toFixed(1);
+                                it.spot = spot;
+                                it.z = z;
+                                x = bx;
+                                y = by;
+                                on = true;
+                                break;
+                            }
+                        } else {
+                            x = p.x - it.w / 2;
+                            y = p.y - it.h / 2;
+                            const r = [x - 3, y - 1, x + it.w + 3, y + it.h + 1];
+                            if (x >= 0 && x + it.w <= w && clear([Math.max(r[0], 0), r[1], Math.min(r[2], w), r[3]])) {
+                                placed.push(r);
+                                on = true;
+                            }
                         }
+                        if (on) it.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
                     }
                 }
                 if (it.el) it.el.classList.toggle('off', !on);
             }
+            path.setAttribute('d', d);
         };
         map.on('move', place);
         map.on('resize', place);
+        map.on('idle', place);
         place();
     }).catch(e => console.warn('map names:', e.message));
 }
 
-// Clicking a feature of the named layer shows its title and lines, each a template of {field} names;
-// a line that comes out empty is left out.
+// Clicking a feature of the named layer shows its title and, as a bulleted list, its lines, each a template of
+// {field} names; a line that comes out empty is left out.
 function popups(map, { layer, title, lines = [], link }) {
     const fill = (t, p) => t.replace(/\{(\w+)\}/g, (_, k) => p[k] ?? '').replace(/^[\s,·]+|[\s,·]+$/g, '');
     // `layer` may be a list of layers that share one popup (a parish and a mission at one address show together).
@@ -144,12 +193,14 @@ function popups(map, { layer, title, lines = [], link }) {
             seen.add(key);
             const block = document.createElement('div');
             block.className = 'map-popup-item';
+            const list = document.createElement('ul');
+            list.className = 'map-popup-lines';
             [[title, 'map-popup-title'], ...lines.map(l => [l, 'map-popup-line'])].forEach(([t, cls]) => {
                 // A line given as {text, href} is a link (a website, a phone number), left out when its address comes out empty.
                 const text = fill(t.text || t, f.properties);
                 const href = t.href && fill(t.href, f.properties);
                 if (!text || (t.href && !/^(https?:\/\/|tel:)./.test(href))) return;
-                const row = document.createElement('div');
+                const row = document.createElement(cls === 'map-popup-line' ? 'li' : 'div');
                 row.className = cls;
                 if (t.href && href.startsWith('tel:')) {
                     // a record with two numbers gets a link for each
@@ -164,8 +215,9 @@ function popups(map, { layer, title, lines = [], link }) {
                     Object.assign(a, { href, target: '_blank', rel: 'noopener', textContent: text });
                     row.append(a);
                 } else row.textContent = text;
-                block.append(row);
+                (cls === 'map-popup-line' ? list : block).append(row);
             });
+            if (list.children.length) block.append(list);
             // `link` is a template for an address: the item ends with a Source link to it
             const href = link && fill(link, f.properties);
             if (href && /^https?:\/\//.test(href)) {
