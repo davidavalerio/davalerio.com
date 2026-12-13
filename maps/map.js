@@ -127,10 +127,10 @@ function placeLabels(map, canvas, items, dotLayers) {
         };
         let pick = set;
         if (moves(it)) {
-            // while the zoom holds, the place it held last is tried first, so a name stays put as the map is dragged
-            // a name set on one side of its point (a border town's, kept inside its state) never crosses to the other
-            const side = SPOTS.filter(([ux, uy]) => ux * set[0] >= 0 && uy * set[1] >= 0);
-            pick = [...(it.spot && it.z === z ? [it.spot] : []), set, ...side].find(spot => {
+            // while the zoom and the dots shown hold, the place it held last is tried first, so a name stays put as the
+            // map is dragged; a name set on one side of its point (a border town's, kept inside its state) never crosses to the other
+            const side = SPOTS.filter(([ux, uy]) => !it.l.anchor || ux * set[0] + uy * set[1] > 0);
+            pick = [...(it.spot && it.z === z && it.n === dots.length ? [it.spot] : []), set, ...side].find(spot => {
                 const r = room(spot), own = spot === set && it.l.anchor;         // set beside its own dot, a name may touch it
                 if (spot !== set && (r[0] < 0 || r[1] < 0 || r[2] > W || r[3] > H)) return false;      // nor off the map's edge
                 return !placed.some(q => touch(r, q)) && !dots.some(d => !(own && Math.hypot(d[0] - p.x, d[1] - p.y) < 2) && covers(r, d));
@@ -139,6 +139,7 @@ function placeLabels(map, canvas, items, dotLayers) {
         placed.push(room(pick));
         it.spot = pick;
         it.z = z;
+        it.n = dots.length;
         const [x, y] = beside(p, it.w, it.h, pick), off = [Math.round(x + it.w / 2 - p.x), Math.round(y + it.h / 2 - p.y)];
         if (!it.off || it.off[0] !== off[0] || it.off[1] !== off[1]) it.marker.setOffset(it.off = off);
     }
