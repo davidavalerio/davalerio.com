@@ -460,8 +460,8 @@ def map_page(name, m):
             if m.get("timeline"):
                 buttons = ('<button type="button" class="step" data-step="-1">Previous</button><span class="now">{}</span>'.format(esc(m["views"][m["start"]]["preset"])) + buttons +
                            '<button type="button" class="step" data-step="1">Next</button><span class="break"></span><button type="button" class="play">Play</button>')
-                buttons += "".join('<button type="button" class="scale" data-center="{},{}" data-zoom="{}">{}</button>'.format(
-                    s["center"][0], s["center"][1], s["zoom"], esc(s["label"])) for s in m.get("scales", []))
+                buttons += "".join('<button type="button" class="scale" data-center="{},{}" data-zoom="{}"{}>{}</button>'.format(
+                    s["center"][0], s["center"][1], s["zoom"], ' data-fit="{}"'.format(s["fit"]) if s.get("fit") else "", esc(s["label"])) for s in m.get("scales", []))
             bar = '        <div class="map-presets{}" role="group" aria-label="{}" data-map="{}">{}</div>\n'.format(
                 " timeline" if m.get("timeline") else "", "Timeline" if m.get("timeline") else "Views", name, buttons)
         under = bool(m.get("timeline") and m.get("legend"))      # a timeline's bar and its cuts' texts go beneath the map

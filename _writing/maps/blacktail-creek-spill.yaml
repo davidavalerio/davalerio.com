@@ -22,7 +22,7 @@ credits: |-
   - **After 2021:** Summit Midstream Corporation, [Form 10-Q for the quarter ended 2026-09-30](https://www.sec.gov/Archives/edgar/data/0002024218/000202421826000096/smc-20260930.htm); U.S. Department of Justice, [sentencing announcement](https://www.justice.gov/archives/opa/pr/pipeline-company-sentenced-largest-ever-inland-oil-spill).
 bounds: [-104.02, 48.06, -103.18, 48.56]
 scales:
-- {label: Blacktail Creek, center: [-103.62, 48.394], zoom: 13.1}
+- {label: Blacktail Creek, center: [-103.62, 48.394], zoom: 13.1, fit: 1.8}
 - {label: Whole Path, center: [-103.6, 48.268], zoom: 10.1}
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
@@ -205,7 +205,7 @@ popup:
   link: '{source}'
 views:
   before:
-    preset: July 2014
+    preset: Jul 2014
     heading: Before the Rupture
     text: |-
       **What Happened:** Summit Midstream's Marmon Water Gathering System, about 96 miles of buried pipe carrying produced water from some 37 well pads to disposal wells, went into service with no working meter at its outlet, so what went in could not be checked against what came out. From July 17 the pressure at the well pad nearest the later break held above 500 pounds per square inch.
@@ -215,12 +215,13 @@ views:
       **What Is Inferred or Unknown:** The creek's chemistry before the spill was never measured. The upstream reference sites of the later studies are places above the rupture, sampled afterward.
     center: [-103.62, 48.394]
     zoom: 13.1
+    fit: 1.8
     show: &base [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, reach-inferred, reach-estimated, reach-cleanup,
       gauges, events, sediment, seeps, samples, rupture, rupture-ring, name-williston, name-blacktail, name-muddy, name-missouri, name-gauge]
     alt: Blacktail Creek winding east to the Little Muddy River over shaded relief, before the rupture.
     caption: July 2014, before the rupture.
   rupture:
-    preset: Aug–Sep 2014
+    preset: Aug 2014
     heading: The Rupture
     text: |-
       **What Happened:** About midnight on August 16 to 17, 2014, the pipe broke about 178 feet west of the creek. Pressure at the nearest well pad fell below 100 pounds per square inch and stayed largely below 200. The line kept running.
@@ -230,6 +231,7 @@ views:
       **What Is Inferred or Unknown:** How far downstream the discoloration ran is not recorded, and no water was sampled. The photographs are described in the court papers and were not seen for this map.
     center: [-103.62, 48.394]
     zoom: 13.1
+    fit: 1.8
     show: &cuts [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, reach-inferred, reach-estimated, reach-cleanup,
       gauges, events, sediment, seeps, samples, rupture, rupture-ring, name-williston, name-blacktail, name-muddy, name-missouri, name-gauge, name-rupture]
     alt: The rupture marked beside Blacktail Creek, with the point where the release reached the creek.
@@ -259,6 +261,7 @@ views:
       **What Is Inferred or Unknown:** Blacktail Creek is marked to its confluence, where brine was measured on January 7. Nothing was measured in December, and how far down the Little Muddy the water was affected then is not recorded.
     center: [-103.62, 48.394]
     zoom: 13.1
+    fit: 1.8
     show: *cuts
     alt: Blacktail Creek from the rupture to its confluence marked as a reach produced water passed through.
     caption: December 2014, open water in winter.
@@ -291,7 +294,7 @@ views:
     alt: The seven sites sampled in February 2015 colored by chloride, the cleanup reach below the rupture, and an estimated reach between two sites.
     caption: February 2015, first sampling, under ice.
   response:
-    preset: Mar–May 2015
+    preset: Spring 2015
     heading: The Cleanup
     text: |-
       **What Happened:** Through the spring the cleanup reach was held behind dams, about 10,000 square meters of surface soil and sediment were removed at the site, and six miles of road were built for the work. Oil removal was generally complete in May. The groundwater was pumped so heavily that the creek through the reach largely stopped flowing.
@@ -301,6 +304,7 @@ views:
       **What Is Inferred or Unknown:** The response agencies' own sampling and maps of the works for these months are not drawn here.
     center: [-103.62, 48.394]
     zoom: 13.1
+    fit: 1.8
     show: *cuts
     alt: The cleanup reach of Blacktail Creek below the rupture, with the temporary gauge.
     caption: March to May 2015, the cleanup.
@@ -315,6 +319,7 @@ views:
       **What Is Inferred or Unknown:** Chloride is estimated between the two downstream sites, and nowhere else.
     center: [-103.62, 48.394]
     zoom: 13.1
+    fit: 1.8
     show: *cuts
     alt: The sites sampled in June 2015 along Blacktail Creek colored by chloride, two ringed for radium in their sediment.
     caption: June 2015, six months on.
@@ -329,6 +334,7 @@ views:
       **What Is Inferred or Unknown:** The 2021 study could not quantify produced water in the stream this year. That is not a finding that none remained.
     center: [-103.62, 48.394]
     zoom: 13.1
+    fit: 1.8
     show: *cuts
     alt: The sites sampled in June 2016 along Blacktail Creek, all in the lowest chloride class, one ringed for radium in its floodplain sediment.
     caption: June 2016, clear water, marked sediment.
@@ -343,6 +349,7 @@ views:
       **What Is Inferred or Unknown:** The study concludes that sediment and bank seeps can be lasting sources of what the spill left. Chloride is estimated between the two downstream sites.
     center: [-103.62, 48.394]
     zoom: 13.1
+    fit: 1.8
     show: *cuts
     alt: The sites sampled in June 2017 along Blacktail Creek, with a bank seep near the confluence in a higher chloride class than the stream.
     caption: June 2017, seeps.
@@ -357,6 +364,7 @@ views:
       **What Is Inferred or Unknown:** Neither acreage has an outline in the papers used here, so neither is drawn. Nothing was sampled for this date.
     center: [-103.62, 48.394]
     zoom: 13.1
+    fit: 1.8
     show: *cuts
     alt: The rupture and the cleanup reach of Blacktail Creek as the court record of 2021 describes them.
     caption: 2021, the court record.
