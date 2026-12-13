@@ -9,7 +9,7 @@ date: '2026-12-13'
 page: true
 timeline: true
 note: >-
-  Between August 2014 and January 2015 a ruptured pipeline north of Williston, North Dakota, released about 700,000 barrels of oilfield produced water, a brine carrying oil, beside Blacktail Creek, which runs to the Little Muddy River and the Missouri. This map follows the spill in twelve dated cuts, from the summer before the rupture to the present, drawn from the federal court record and the U.S. Geological Survey's studies of the creek. Under each cut lies the public aerial photograph or satellite image nearest its date, marked with the day it was taken. A measurement is a dot at the place and date it was taken. Between two measurements of one campaign the stream is shaded as an estimate, and where produced water is known to have passed but nothing was measured, the stream is marked without a value. Distances are measured along the mapped stream and run longer than the distances the studies name their sites by.
+  Between August 2014 and January 2015 a ruptured pipeline north of Williston, North Dakota, released about 700,000 barrels of oilfield produced water, a brine carrying oil, beside Blacktail Creek, which runs to the Little Muddy River and the Missouri. This map follows the spill in twelve dated cuts, from the summer before the rupture to the present, drawn from the federal court record and the U.S. Geological Survey's studies of the creek. Under each cut lies the public aerial photograph nearest its date, marked with the day it was taken. A measurement is a dot at the place and date it was taken. Between two measurements of one campaign the stream is shaded as an estimate, and where produced water is known to have passed but nothing was measured, the stream is marked without a value. Distances are measured along the mapped stream and run longer than the distances the studies name their sites by.
 start: before
 credits: |-
   - **Court Record:** United States v. Summit Midstream Partners, LLC, D.N.D. No. 1:21-cr-00152, [Joint Factual Statement](https://www.justice.gov/file/1159396/dl?inline=), and United States and State of North Dakota v. Summit Midstream Partners, LLC, No. 1:21-cv-00161, [Complaint](https://www.justice.gov/enrd/consent-decree/file/1422091/dl) and [Consent Decree](https://www.justice.gov/enrd/consent-decree/file/1422086/dl), all filed 2021-08-05.
@@ -18,7 +18,6 @@ credits: |-
   - **Gauge Records:** U.S. Geological Survey, National Water Information System, stations [06331000](https://waterdata.usgs.gov/monitoring-location/06331000/) and [06330515](https://waterdata.usgs.gov/monitoring-location/06330515/), pulled 2026-12-13.
   - **Rupture Location:** North Dakota Department of Health, [Incident 20150107160242](https://response.epa.gov/sites/9716/files/rptOilFieldSpillSummary1_OilGas.pdf), printed 2015-01-13.
   - **Aerial Photographs:** U.S. Department of Agriculture, Farm Service Agency, [National Agriculture Imagery Program](https://naip-usdaonline.hub.arcgis.com/), flown 2014-08-14, 2015-09-28 and 2015-10-12, 2016-07-24 and 2016-07-25, 2017-10-04, 2021-09-28, and 2025-07-01.
-  - **Satellite Images:** U.S. Geological Survey, [Landsat 8 Collection 2 Level-2](https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products), scenes of 2014-08-19, 2014-10-13, 2014-12-09, 2015-01-17, 2015-02-27, and 2015-05-18, in natural color at 30 m.
   - **Streams and Water:** U.S. Geological Survey, [National Hydrography Dataset](https://www.usgs.gov/national-hydrography/national-hydrography-dataset), published 2023-12-17.
   - **Elevation:** U.S. Geological Survey, [3DEP 1/3 arc-second DEM](https://www.usgs.gov/3d-elevation-program), published 2026-07-29.
   - **Highways and Towns:** U.S. Census Bureau, [TIGER/Line 2025](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) and 2025 cartographic boundary files.
@@ -32,12 +31,6 @@ sources:
   vectors: {type: vector, url: vectors.pmtiles}
   relief: {type: raster-dem, url: terrain.pmtiles, encoding: terrarium, tileSize: 256, maxzoom: 13}
   img-2014-08-14: {type: raster, url: imagery-2014-08-14.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
-  img-2014-08-19: {type: raster, url: imagery-2014-08-19.pmtiles, tileSize: 256, minzoom: 9, maxzoom: 12}
-  img-2014-10-13: {type: raster, url: imagery-2014-10-13.pmtiles, tileSize: 256, minzoom: 9, maxzoom: 12}
-  img-2014-12-09: {type: raster, url: imagery-2014-12-09.pmtiles, tileSize: 256, minzoom: 9, maxzoom: 12}
-  img-2015-01-17: {type: raster, url: imagery-2015-01-17.pmtiles, tileSize: 256, minzoom: 9, maxzoom: 12}
-  img-2015-02-27: {type: raster, url: imagery-2015-02-27.pmtiles, tileSize: 256, minzoom: 9, maxzoom: 12}
-  img-2015-05-18: {type: raster, url: imagery-2015-05-18.pmtiles, tileSize: 256, minzoom: 9, maxzoom: 12}
   img-2015-10-12: {type: raster, url: imagery-2015-10-12.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
   img-2016-07-24: {type: raster, url: imagery-2016-07-24.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
   img-2017-10-04: {type: raster, url: imagery-2017-10-04.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
@@ -86,49 +79,13 @@ layers:
   type: raster
   source: img-2014-08-14
   minzoom: 11
-  metadata: {cuts: [1, 1], note: 'Aerial photograph of August 14, 2014, three days before the rupture (USDA NAIP)'}
+  metadata: {cuts: [1, 6], note: 'Aerial photograph of August 14, 2014, three days before the rupture (USDA NAIP)'}
   paint: {raster-resampling: linear, raster-fade-duration: 0}
-- id: img-2014-08-19
-  type: raster
-  source: img-2014-08-19
-  minzoom: 11
-  metadata: {cuts: [2, 2], note: 'Satellite image of August 19, 2014 (Landsat 8, 30 m)'}
-  paint: {raster-resampling: nearest, raster-fade-duration: 0}
-- id: img-2014-10-13
-  type: raster
-  source: img-2014-10-13
-  minzoom: 11
-  metadata: {cuts: [3, 3], note: 'Satellite image of October 13, 2014 (Landsat 8, 30 m)'}
-  paint: {raster-resampling: nearest, raster-fade-duration: 0}
-- id: img-2014-12-09
-  type: raster
-  source: img-2014-12-09
-  minzoom: 11
-  metadata: {cuts: [4, 4], note: 'Satellite image of December 9, 2014 (Landsat 8, 30 m)'}
-  paint: {raster-resampling: nearest, raster-fade-duration: 0}
-- id: img-2015-01-17
-  type: raster
-  source: img-2015-01-17
-  minzoom: 11
-  metadata: {cuts: [5, 5], note: 'Satellite image of January 17, 2015 (Landsat 8, 30 m)'}
-  paint: {raster-resampling: nearest, raster-fade-duration: 0}
-- id: img-2015-02-27
-  type: raster
-  source: img-2015-02-27
-  minzoom: 11
-  metadata: {cuts: [6, 6], note: 'Satellite image of February 27, 2015 (Landsat 8, 30 m)'}
-  paint: {raster-resampling: nearest, raster-fade-duration: 0}
-- id: img-2015-05-18
-  type: raster
-  source: img-2015-05-18
-  minzoom: 11
-  metadata: {cuts: [7, 7], note: 'Satellite image of May 18, 2015 (Landsat 8, 30 m)'}
-  paint: {raster-resampling: nearest, raster-fade-duration: 0}
 - id: img-2015-10-12
   type: raster
   source: img-2015-10-12
   minzoom: 11
-  metadata: {cuts: [8, 8], note: 'Aerial photograph of September 28 and October 12, 2015 (USDA NAIP)'}
+  metadata: {cuts: [7, 8], note: 'Aerial photograph of September 28 and October 12, 2015 (USDA NAIP)'}
   paint: {raster-resampling: linear, raster-fade-duration: 0}
 - id: img-2016-07-24
   type: raster
@@ -497,7 +454,7 @@ legend:
   - {shape: ring, color: --map-sediment, label: 'Radium-226 more than three times the upstream reference'}
 - heading: Imagery
   items:
-  - {color: '#6F7A5A', label: 'Aerial photograph or satellite image nearest the cut, dated in the map’s corner'}
+  - {color: '#6F7A5A', label: 'Aerial photograph nearest the cut, dated in the map’s corner'}
 - heading: Places
   items:
   - {shape: target, color: --map-well, label: 'The rupture, as the state incident report locates it'}

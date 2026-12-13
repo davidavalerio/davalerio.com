@@ -7,8 +7,8 @@ Run on the mini from the repo root under the print engine's Python:
 Reads the Blacktail Creek Spill project in Drive without touching it (data.py beside this file builds it), fetches a
 coarser 3DEP elevation for the land around it, and writes into maps/blacktail-creek-spill/ vectors.pmtiles (the
 streams, water, highways and towns, and the dated points and reaches, each with the first and last cut it is drawn
-in and what a reader sees on clicking it), terrain.pmtiles, and one imagery-<date>.pmtiles for each picture in the
-project's Imagery folder (fetch_imagery.py reads them): an aerial photograph to zoom 16, a satellite image to zoom 12.
+in and what a reader sees on clicking it), terrain.pmtiles, and one imagery-<date>.pmtiles for each aerial photograph
+in the project's Imagery folder (fetch_imagery.py reads them), to zoom 16.
 """
 import os
 import shutil
@@ -55,7 +55,6 @@ if not pictures:
     sys.exit("no pictures in the project's Imagery folder: run fetch_imagery.py and data.py, and move Imagery/ into the project")
 for tif in pictures:
     date, source = os.path.basename(tif)[:-4].split(" ", 1)
-    photo = source == "NAIP"
     with rasterio.open(tif) as src:
         rgb, alpha, prof = src.read(), src.dataset_mask(), src.profile
     prof.update(count=4, compress="deflate", photometric="RGB", alpha="YES")
@@ -65,8 +64,8 @@ for tif in pictures:
         dst.write(np.concatenate([rgb, alpha[None]]))
     out = os.path.join(scratch, "imagery-{}.pmtiles".format(date))
     subprocess.run([os.path.join(os.path.dirname(sys.executable), "rio"), "pmtiles", rgba, out, "--rgba", "-f", "WEBP",
-                    "--tile-size", "256", "--zoom-levels", "11..16" if photo else "9..12", "--silent",
-                    "--resampling", "bilinear" if photo else "nearest", *(["--co", "QUALITY=80"] if photo else ["--co", "LOSSLESS=TRUE"])],
+                    "--tile-size", "256", "--zoom-levels", "11..16", "--silent",
+                    "--resampling", "bilinear", "--co", "QUALITY=80"],
                    check=True)
     shutil.copyfile(out, os.path.join(OUT, os.path.basename(out)))
     print(os.path.basename(out), source, round(os.path.getsize(out) / 1e6, 1), "MB")
