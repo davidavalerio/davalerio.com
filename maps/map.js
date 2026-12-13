@@ -299,6 +299,12 @@ export function restyle(state) {
 function layers(state, v) {
     const { map, def, labels } = state;
     for (const l of def.layers) map.setLayoutProperty(l.id, 'visibility', v.show.includes(l.id) ? 'visible' : 'none');
+    if (def.timeline) {
+        // A timeline's views are cuts in order: a timed layer draws the features whose first-to-last cuts hold this one.
+        const n = Object.values(def.views).indexOf(v) + 1;
+        const now = [['<=', ['get', 'first'], n], ['>=', ['get', 'last'], n]];
+        for (const l of def.layers) if (l.metadata?.timed) map.setFilter(l.id, ['all', ...(l.filter ? [l.filter] : []), ...now]);
+    }
     for (const [id, m] of Object.entries(labels)) m.getElement().classList.toggle('off', !v.show.includes(id));
     map.setTerrain(v.terrain ? { source: 'terrain', exaggeration: def.exaggeration || 1 } : null);
 }
@@ -451,7 +457,9 @@ function presets(state, name) {
     const bar = document.querySelector('.map-presets[data-map="' + name + '"]');
     if (!bar) return;
     bar.classList.add('live');          // shown only once the map can answer them
-    const buttons = [...bar.querySelectorAll('button')];
+    const buttons = [...bar.querySelectorAll('button[data-view]')];
+    const cuts = document.querySelector('.map-cuts[data-map="' + name + '"]');
+    cuts?.classList.add('live');
     buttons.forEach(b => b.addEventListener('click', () => {
         const v = state.def.views[b.dataset.view];
         if (!v) return;
@@ -459,6 +467,41 @@ function presets(state, name) {
         state.current = b.dataset.view;
         layers(state, v);
         buttons.forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+        // a timeline's column shows what the cut says
+        cuts?.querySelectorAll('section').forEach(c => c.classList.toggle('on', c.dataset.view === b.dataset.view));
+        const now = bar.querySelector('.now');
+        if (now) now.textContent = b.textContent;
+    }));
+    // A timeline's Previous and Next step through its cuts, stopping at either end, and Play steps on every few
+    // seconds until the last. Its scale buttons move the camera and leave the cut as it is.
+    const step = d => {
+        const next = buttons[buttons.findIndex(o => o.getAttribute('aria-pressed') === 'true') + d];
+        next?.click();
+        return !!next;
+    };
+    const play = bar.querySelector('button.play');
+    let timer = null;
+    const stop = () => {
+        clearInterval(timer);
+        timer = null;
+        if (play) play.textContent = 'Play';
+    };
+    const last = () => buttons.at(-1).getAttribute('aria-pressed') === 'true';
+    bar.querySelectorAll('button.step').forEach(b => b.addEventListener('click', () => {
+        stop();
+        step(+b.dataset.step);
+    }));
+    buttons.forEach(b => b.addEventListener('click', e => e.isTrusted && stop()));          // a cut the reader picks ends the play
+    play?.addEventListener('click', () => {
+        if (timer) return stop();
+        if (!step(1)) buttons[0].click();          // from the last cut, play begins again at the first
+        play.textContent = 'Pause';
+        timer = setInterval(() => (step(1) && !last()) || stop(), 6000);
+    });
+    bar.querySelectorAll('button.scale').forEach(b => b.addEventListener('click', () => {
+        const cam = camera({ center: b.dataset.center.split(',').map(Number), zoom: +b.dataset.zoom }, state.map.getContainer());
+        if (reduceMotion.matches) state.map.jumpTo(cam);
+        else state.map.flyTo({ ...cam, duration: 1600, essential: false });
     }));
 }
 

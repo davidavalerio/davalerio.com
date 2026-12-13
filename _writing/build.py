@@ -365,7 +365,7 @@ def map_body(body, map_name, m, slug, strict, page=None):
 
 
 def map_head(map_name, maps):
-    data = json.dumps({k: maps[map_name][k] for k in ("start", "bounds", "exaggeration", "sources", "layers", "labels", "names", "views", "popup")
+    data = json.dumps({k: maps[map_name][k] for k in ("start", "bounds", "exaggeration", "sources", "layers", "labels", "names", "views", "popup", "timeline")
                        if k in maps[map_name]}, separators=(",", ":"))
     return (SANS +
             '\n    <link rel="stylesheet" href="/maps/lib/maplibre-gl.css">\n    <link rel="stylesheet" href="{}">'
@@ -450,12 +450,28 @@ def map_page(name, m):
         # Views that name a preset get a button each above the map: it shows that view's layers, the camera left alone.
         presets = [(k, v["preset"]) for k, v in m["views"].items() if v.get("preset")]
         if len(presets) > 1:
-            out += '        <div class="map-presets" role="group" aria-label="Views" data-map="{}">{}</div>\n'.format(name, "".join(
+            buttons = "".join(
                 '<button type="button" data-view="{}" aria-pressed="{}">{}</button>'.format(k, "true" if k == m["start"] else "false", esc(label))
-                for k, label in presets))
+                for k, label in presets)
+            if m.get("timeline"):
+                # A timeline's views are cuts in order: Previous, Next and Play step through them, and its `scales`
+                # (each a label, a centre and a zoom) get a button each that moves the camera and leaves the cut alone.
+                buttons = ('<button type="button" class="step" data-step="-1">Previous</button><span class="now">{}</span>'.format(esc(m["views"][m["start"]]["preset"])) + buttons +
+                           '<button type="button" class="step" data-step="1">Next</button><button type="button" class="play">Play</button>')
+                buttons += "".join('<button type="button" class="scale" data-center="{},{}" data-zoom="{}">{}</button>'.format(
+                    s["center"][0], s["center"][1], s["zoom"], esc(s["label"])) for s in m.get("scales", []))
+            out += '        <div class="map-presets{}" role="group" aria-label="{}" data-map="{}">{}</div>\n'.format(
+                " timeline" if m.get("timeline") else "", "Timeline" if m.get("timeline") else "Views", name, buttons)
         # The map and its key side by side (maps/map.css stacks them on a narrow screen).
         keyed = bool(m.get("legend"))
         out += '        <div class="map-keyed">\n' if keyed else ''
+        if keyed and m.get("timeline"):
+            # What each cut says, across the top of the map and its key (between them on a narrow screen): the live
+            # map shows the current one, and without it (print, no JavaScript) they stand in order as the whole account.
+            out += '        <div class="map-cuts" data-map="{}">\n{}        </div>\n'.format(name, "".join(
+                '            <section data-view="{}"{}>\n                <h3>{} · {}</h3>\n{}\n            </section>\n'.format(
+                    k, ' class="on"' if k == m["start"] else "", esc(v["preset"]), esc(v["heading"]), md(v["text"]))
+                for k, v in m["views"].items() if v.get("preset")))
         out += '        <div class="map-full" data-map="{}" data-view="{}">{}</div>\n'.format(
             name, m["start"], still(name, m, m["start"], strict=False).replace(' style="margin: 1.6em 0;"', ""))
         if keyed:
