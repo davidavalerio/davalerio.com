@@ -422,10 +422,10 @@ def downloads(name, m, side=False):
         listed = sets[0] if len(sets) == 1 else ", ".join(sets[:-1]) + " and " + sets[-1]
         lines.append('Download the data: {}, free to reuse with credit (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)'.format(listed))
     if os.path.isdir(os.path.join(MAP_SRC, name)):
-        lines.append('<a href="{}{}">The code that builds this map</a>, free to reuse (<a href="https://opensource.org/license/mit">MIT License</a>)'.format(CODE_URL, name))
+        lines.append('<a href="{}{}">Code available here</a>, free to reuse'.format(CODE_URL, name))    # the license is in the repo
     if side and lines:
-        return '            <div class="map-downloads">\n                <h3>Data and Code</h3>\n                <ul>\n{}                </ul>\n            </div>\n'.format(
-            "".join('                    <li>{}</li>\n'.format(l) for l in lines))
+        return '            <div class="map-downloads">\n                <h3>{}</h3>\n                <ul>\n{}                </ul>\n            </div>\n'.format(
+            "Data and Code" if m.get("data") else "Code", "".join('                    <li>{}</li>\n'.format(l) for l in lines))
     return '        <p class="map-downloads">{}</p>\n'.format("<br>\n            ".join(lines)) if lines else ""
 
 
