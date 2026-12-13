@@ -466,7 +466,7 @@ def map_page(name, m):
         if keyed:
             # The key, and beneath it in the same column and the same type the sources and the downloads; the column
             # can scroll beside the map, so it takes a tab stop.
-            out += '        <div class="map-side" tabindex="0" aria-label="Key and Sources">\n' + legend(m["legend"])
+            out += '        <div class="map-side" role="region" tabindex="0" aria-label="Key and Sources">\n' + legend(m["legend"])
             if m.get("credits"):
                 out += '            <div class="map-credits">\n                <h3>Sources</h3>\n{}</div>\n'.format(md(m["credits"]))
             out += downloads(name, m, side=True) + '        </div>\n        </div>\n'
