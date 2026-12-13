@@ -35,6 +35,13 @@
     --map-well: #3A4145;
     --map-pad: #3A4145;
     --map-gravel: #B5651D;
+    --map-chloride-1: #DDE7EC;    /* chloride in water, one scale for every date: pale water, then yellow to a dark red */
+    --map-chloride-2: #F3DC8E;
+    --map-chloride-3: #EBA54E;
+    --map-chloride-4: #CE5B30;
+    --map-chloride-5: #7B1E22;
+    --map-inferred: #7C8086;      /* a reach marked with no value: grey, since no colour of the scale is known for it */
+    --map-sediment: #7A5A2E;
     --map-wide: min(82rem, calc(100vw - 3rem));
     --frame: #BDB7AC;   /* the edge of anything readers can move: maps and models */
 }
@@ -336,9 +343,127 @@ body.wide main {
     outline-offset: 2px;
 }
 
+/* A timeline's bar: Previous, its cuts, Next and Play, then the scale buttons, set a little apart */
+
+.map-presets.timeline button.step,
+.map-presets.timeline button.play,
+.map-presets.timeline button.scale {
+    color: var(--muted, #6B7075);
+}
+
+.map-presets.timeline button.step:hover,
+.map-presets.timeline button.play:hover,
+.map-presets.timeline button.scale:hover {
+    color: var(--accent);
+}
+
+.map-presets.timeline button.play {
+    margin-right: 1rem;
+}
+
+/* On a narrow screen the cuts' own buttons give way to the current cut's date between Previous and Next */
+
+.map-presets.timeline .now {
+    display: none;
+    align-self: center;
+    min-width: 7.5rem;
+    text-align: center;
+    font-weight: 600;
+}
+
+@media (max-width: 47.99rem) {
+    .map-presets.timeline button[data-view] {
+        display: none;
+    }
+
+    .map-presets.timeline .now {
+        display: block;
+    }
+}
+
+/* What each cut says: above the map in three columns, every cut laid in the same place so the map below never
+   moves as they change; beneath the map on a narrow screen, the current cut alone */
+
+.map-cuts {
+    font-family: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    margin-bottom: 1rem;
+}
+
+.map-cuts h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 0.4rem;
+}
+
+.map-cuts p {
+    margin: 0 0 0.6rem;
+}
+
+.map-cuts section + section {
+    margin-top: 1.25rem;
+}
+
+.map-cuts.live section + section {
+    margin-top: 0;
+}
+
+.map-cuts.live section:not(.on) {
+    display: none;
+}
+
+@media screen and (min-width: 72rem) {
+    .map-cuts section {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 2rem;
+    }
+
+    .map-cuts h3 {
+        grid-column: 1 / -1;
+    }
+
+    .map-cuts.live {
+        display: grid;
+    }
+
+    .map-cuts.live section,
+    .map-cuts.live section:not(.on) {
+        display: grid;
+        grid-area: 1 / 1;        align-content: start;
+    }
+
+    .map-cuts.live section:not(.on) {
+        visibility: hidden;
+    }
+}
+
+@media screen and (max-width: 71.99rem) {
+    main:has(> .map-cuts) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    main:has(> .map-cuts) > .map-cuts {
+        order: 1;
+        margin-top: 1rem;
+    }
+
+    main:has(> .map-cuts) > footer {
+        order: 2;
+    }
+}
+
 @media print {
     .map-presets {
         display: none;
+    }
+
+    .map-cuts.live section:not(.on) {
+        display: block;
+        visibility: visible;
+        margin-top: 1.25rem;
     }
 }
 

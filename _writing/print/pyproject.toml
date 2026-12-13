@@ -25,6 +25,7 @@ dependencies = [
     "mercantile>=1.2.1",
     "esridump>=1.14.0",
     "seamless-3dep>=0.5.2",
+    "networkx>=3.7",
 ]
 
 [tool.uv]
