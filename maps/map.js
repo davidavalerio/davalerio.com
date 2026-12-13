@@ -84,22 +84,16 @@ export function makeMap(el, name, opts = {}) {
 
 // Names too many to place by hand (a map's `names` file: each a text, a longitude and latitude, a kind and the
 // least zoom it shows at, in the order they claim their room) are set as page text like the labels. At every move
-// those in view at the zoom are placed in the file's order. A city's name stands off from its point, joined to it
-// by a thin line, in the nearest place around it that covers none of the map's dots (`dotLayers`, its circle
+// those in view at the zoom are placed in the file's order. A city's name stands off from its point,
+// in the nearest place around it that covers none of the map's dots (`dotLayers`, its circle
 // layers) and no name already placed; any other name is centred on its point, and shows only where it covers neither.
 // A name with no room is left out.
-const SVG = 'http://www.w3.org/2000/svg';
 const AROUND = [[1, 0], [1, -1], [1, 1], [-1, 0], [-1, -1], [-1, 1], [0, -1], [0, 1]].map(([x, y]) => [x / Math.hypot(x, y), y / Math.hypot(x, y)]);
-const SPOTS = [14, 22, 32, 44].flatMap(gap => AROUND.map(([x, y]) => [x, y, gap]));
+const SPOTS = [9, 15, 22].flatMap(gap => AROUND.map(([x, y]) => [x, y, gap]));
 
 function names(map, canvas, url, dotLayers) {
     const box = document.createElement('div');
     box.className = 'map-names';
-    const lines = document.createElementNS(SVG, 'svg');
-    lines.setAttribute('class', 'map-leaders');
-    const path = document.createElementNS(SVG, 'path');
-    lines.append(path);
-    box.append(lines);
     canvas.append(box);
     return Promise.all([fetch(url).then(r => r.json()), document.fonts.ready]).then(([list]) => {
         const items = list.map(([text, lon, lat, kind, zoom]) => ({ text, at: [lon, lat], kind, zoom }));
@@ -116,7 +110,6 @@ function names(map, canvas, url, dotLayers) {
             const clear = r => r[0] >= 0 && r[2] <= w
                 && !placed.some(q => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3])
                 && !dots.some(([x, y, rad]) => Math.hypot(x - Math.max(r[0], Math.min(x, r[2])), y - Math.max(r[1], Math.min(y, r[3]))) < rad);
-            let d = '';
             for (const it of items) {
                 let on = false;
                 if (z >= it.zoom) {
@@ -140,10 +133,6 @@ function names(map, canvas, url, dotLayers) {
                                 const r = [bx - 2, by - 1, bx + it.w + 2, by + it.h + 1];
                                 if (r[1] < 0 || r[3] > h || !clear(r)) continue;
                                 placed.push(r);
-                                // the line runs from the edge of the dot at the city's point, if one is there, to the name
-                                const from = dots.reduce((m, [dx, dy, rad]) => (Math.hypot(dx - p.x, dy - p.y) < 2 ? Math.max(m, rad) : m), 0) + 1;
-                                d += 'M' + (p.x + ux * from).toFixed(1) + ' ' + (p.y + uy * from).toFixed(1)
-                                    + 'L' + (ax - ux * 2).toFixed(1) + ' ' + (ay - uy * 2).toFixed(1);
                                 it.spot = spot;
                                 it.z = z;
                                 x = bx;
@@ -165,7 +154,6 @@ function names(map, canvas, url, dotLayers) {
                 }
                 if (it.el) it.el.classList.toggle('off', !on);
             }
-            path.setAttribute('d', d);
         };
         map.on('move', place);
         map.on('resize', place);
