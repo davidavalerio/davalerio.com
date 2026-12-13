@@ -334,7 +334,7 @@ print('Elevation 10m.tif', z.shape)
 # ---- the dated pictures fetch_imagery.py read, as they are
 import shutil
 (OUT / 'Imagery').mkdir(exist_ok=True)
-for tif in sorted((SRC / 'imagery').glob('*.tif')):
+for tif in sorted((SRC / 'imagery').glob('* NAIP.tif')):
     shutil.copyfile(tif, OUT / 'Imagery' / tif.name)
 print('Imagery', len(list((OUT / 'Imagery').glob('*.tif'))))
 
