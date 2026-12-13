@@ -377,7 +377,8 @@ def map_head(map_name, maps):
 def legend(groups):
     """The key beneath a map page's map: groups of swatches, each a fill, a dot or a line
     (`shape`, with `dash` dashed or dotted), a ring (with an optional `fill`) or a target (a ring round a dot),
-    coloured with a hex value or a --map token."""
+    coloured with a hex value or a --map token. An item that names `layers` is in the key only while the view on
+    screen shows one of them (map.js); the page as written holds every item."""
     css = lambda c: "var({})".format(c) if c.startswith("--") else c
     out = '        <div class="map-legend">\n'
     for g in groups:
@@ -399,8 +400,9 @@ def legend(groups):
             else:
                 style = "background: {}".format(color)
             code = '<span class="code">{}</span>'.format(esc(item["code"])) if item.get("code") else ""
-            out += '                    <li><span class="{}" style="{}"></span>{}<span>{}</span></li>\n'.format(
-                cls, style, code, esc(item["label"]))
+            shown = ' data-layers="{}"'.format(esc(" ".join(item["layers"]))) if item.get("layers") else ""
+            out += '                    <li{}><span class="{}" style="{}"></span>{}<span>{}</span></li>\n'.format(
+                shown, cls, style, code, esc(item["label"]))
         out += '                </ul>\n            </div>\n'
     return out + '        </div>\n'
 
@@ -408,24 +410,21 @@ def legend(groups):
 CODE_URL = "https://github.com/davidavalerio/davalerio.com/tree/main/_writing/maps/"
 
 
-def downloads(name, m, side=False):
-    """Beneath a map page's credits (or, with `side`, as a headed list in the column beside the map), one line each: the data compiled for it (`data`: a list of
+def downloads(name, m):
+    """Beneath a map page's credits, in the column beside the map or model where it has a key, a headed section each, Code and then Data: the data compiled for it (`data`: a list of
     `label`, `files` in maps/<name>/, each file linked by its format, and an optional markdown `note`, such as where
     it was drawn from), and the code that builds it, when the map has a folder of its own in _writing/maps/."""
-    lines = []
+    code, data = [], []
+    if os.path.isdir(os.path.join(MAP_SRC, name)):
+        code.append('<a href="{}{}">Code available here</a>, free to reuse'.format(CODE_URL, name))    # the license is in the repo
     if m.get("data"):
         sets = ['{} ({}){}'.format(esc(d["label"]), ", ".join('<a href="/maps/{}/{}">{}</a>'.format(
             name, f, f.rsplit(".", 1)[-1].upper().replace("GEOJSON", "GeoJSON")) for f in d["files"]),
             ", " + md_inline(d["note"]) if d.get("note") else "") for d in m["data"]]
         listed = sets[0] if len(sets) == 1 else ", ".join(sets[:-1]) + " and " + sets[-1]
-        lines.append('Download the data: {}, free to reuse with credit (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)'.format(listed))
-    if os.path.isdir(os.path.join(MAP_SRC, name)):
-        lines.append('<a href="{}{}">The code that builds this map</a>, free to reuse (<a href="https://opensource.org/license/mit">MIT License</a>)'.format(CODE_URL, name))
-    if side and lines:
-        return '            <div class="map-downloads">\n                <h3>Data and Code</h3>\n                <ul>\n{}                </ul>\n            </div>\n'.format(
-            "".join('                    <li>{}</li>\n'.format(l) for l in lines))
-    return '        <p class="map-downloads">{}</p>\n'.format("<br>\n            ".join(lines)) if lines else ""
-
+        data.append('Download the data: {}, free to reuse with credit (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)'.format(listed))
+    return "".join('            <div class="map-downloads">\n                <h3>{}</h3>\n                <ul>\n{}                </ul>\n            </div>\n'.format(
+            heading, "".join('                    <li>{}</li>\n'.format(l) for l in lines)) for heading, lines in (("Code", code), ("Data", data)) if lines)
 
 def map_page(name, m):
     url = "{}/maps/{}/".format(SITE, name)
@@ -487,7 +486,7 @@ def map_page(name, m):
             out += '        <div class="map-side" role="region" tabindex="0" aria-label="Key and Sources">\n' + legend(m["legend"])
             if m.get("credits"):
                 out += '            <div class="map-credits">\n                <h3>Sources</h3>\n{}</div>\n'.format(md(m["credits"]))
-            out += downloads(name, m, side=True) + '        </div>\n        </div>\n'
+            out += downloads(name, m) + '        </div>\n        </div>\n'
     else:
         # A model (a turnable stack drawn by maps/model.js) takes the image's place once it draws.
         figure = '<figure class="showpiece"><a href="{0}"><img src="{0}" alt="{1}"></a></figure>'.format(

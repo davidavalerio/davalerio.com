@@ -338,6 +338,16 @@ function layers(state, v) {
     }
     for (const [id, m] of Object.entries(labels)) m.getElement().classList.toggle('off', !v.show.includes(id));
     map.setTerrain(v.terrain ? { source: 'terrain', exaggeration: def.exaggeration || 1 } : null);
+    key(state, v);
+}
+
+// A map page's key holds what the view on screen shows: an item that names layers is left out while none of them
+// is shown, and a group left with no items goes with them.
+function key(state, v) {
+    const legend = state.map.getContainer().closest('.map-keyed')?.querySelector('.map-legend');
+    if (!legend) return;
+    for (const li of legend.querySelectorAll('li[data-layers]')) li.hidden = !li.dataset.layers.split(' ').some(id => v.show.includes(id));
+    for (const group of legend.children) group.hidden = !group.querySelector('li:not([hidden])');
 }
 
 export function show(state, viewName, animate) {
@@ -473,6 +483,7 @@ function full(el) {
     el.classList.add('live');
     // On a touch screen the page must still scroll past the map, so moving it takes two fingers.
     const state = makeMap(el, el.dataset.map, { view, interactive: !stillView, cooperative: matchMedia('(pointer: coarse)').matches, popups: !stillView });
+    key(state, state.def.views[view]);      // before the map has drawn, so the key does not change under the reader
     if (!stillView) placeStill(el, view, state.map);
     if (!stillView) state.map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
     state.map.once('load', () => {
