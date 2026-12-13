@@ -507,7 +507,7 @@ def map_tiles(maps, shown=None, lead=False):
     items = [x for x in items if x[0] in thumbs]
     total = len(items)
     if shown:
-        items = items[:shown]
+        items = items[:max(3, min(shown, total) // 3 * 3)]
 
     def tile(i, name, m):
         t, href = thumbs[name], "/maps/{}/".format(name)
@@ -541,11 +541,11 @@ def featured(posts):
 
 
 def homepage_sections(posts, maps):
-    """The homepage's two sections: the newest six maps as tiles and the featured pieces, each heading
+    """The homepage's two sections: the newest maps as tiles (six, or three while there are fewer than six) and the featured pieces, each heading
     with a link to its full page."""
     tiles, total = map_tiles(maps, shown=6)
     out = {"maps": '    <section id="maps">\n        <div class="heading"><h2>Maps</h2>{}</div>\n{}    </section>\n'.format(
-        '<a href="/maps/">All Maps</a>' if total > 6 else "", tiles)}
+        '<a href="/maps/">All Maps</a>' if total > tiles.count("<li") else "", tiles)}
     if posts is not None:
         out["writing"] = ('    <section id="writing">\n        <div class="heading"><h2>Writing</h2><a href="/writing/">All Writing</a></div>\n'
                           '{}    </section>\n').format(featured(posts))
