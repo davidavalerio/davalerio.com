@@ -1022,6 +1022,23 @@ html.still-mode .map-full.live {
     column-gap: 2.5rem;
 }
 
+/* An item or group the view on screen does not show. Print sets the opening still, so it keeps the whole key. */
+@media screen {
+    .map-legend [hidden] {
+        display: none;
+    }
+}
+
+@media print {
+    .map-legend [hidden] {
+        display: revert;
+    }
+
+    .map-legend li[hidden] {
+        display: flex;
+    }
+}
+
 .map-legend > div:not(:has(li:nth-child(9))) {
     break-inside: avoid;    /* a short group stays in one column */
 }

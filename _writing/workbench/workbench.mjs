@@ -124,8 +124,8 @@ function textSettings(name) {
 
 // The legend: groups, each an optional heading and its items, each a label with a swatch (fill, dot, line, ring or
 // target; a line solid, dashed or dotted, with an optional weight; a ring with an optional fill) in a hex colour or a
-// --map token, and an optional code
-const ITEM_KEYS = ['code', 'shape', 'dash', 'weight', 'color', 'fill', 'label'];
+// --map token, an optional code, and optional layers (the map layers it stands for)
+const ITEM_KEYS = ['code', 'shape', 'dash', 'weight', 'color', 'fill', 'label', 'layers'];
 function checkLegend(legend) {
     if (!Array.isArray(legend)) throw new Error('the legend is not a list of groups');
     const colours = palette().colors;   // the map's colour tokens (a token holding no colour is refused)
@@ -145,6 +145,8 @@ function checkLegend(legend) {
             out.color = it.color;
             if (shape === 'ring' && (/^#[0-9A-Fa-f]{6}$/.test(it.fill || '') || it.fill in colours)) out.fill = it.fill;
             out.label = label;
+            // the layers an item stands for, kept as written: the page's key shows it only in a view that shows one
+            if (Array.isArray(it.layers) && it.layers.length && it.layers.every(id => /^[\w-]+$/.test(id))) out.layers = it.layers;
             return out;
         });
         if (!items.length) throw new Error('every legend group needs an item');
@@ -158,7 +160,7 @@ function legendYaml(legend) {
     for (const g of legend) {
         if (g.heading) lines.push('- heading: ' + q(g.heading), '  items:');
         else lines.push('- items:');
-        for (const it of g.items) lines.push('  - {' + ITEM_KEYS.filter(k => k in it).map(k => k + ': ' + (k === 'weight' ? it[k] : q(it[k]))).join(', ') + '}');
+        for (const it of g.items) lines.push('  - {' + ITEM_KEYS.filter(k => k in it).map(k => k + ': ' + (k === 'weight' ? it[k] : k === 'layers' ? '[' + it[k].join(', ') + ']' : q(it[k]))).join(', ') + '}');
     }
     return lines;
 }
