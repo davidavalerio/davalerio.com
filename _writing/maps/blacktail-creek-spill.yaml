@@ -22,8 +22,8 @@ credits: |-
   - **After 2021:** Summit Midstream Corporation, [Form 10-Q for the quarter ended 2026-09-30](https://www.sec.gov/Archives/edgar/data/0002024218/000202421826000096/smc-20260930.htm); U.S. Department of Justice, [sentencing announcement](https://www.justice.gov/archives/opa/pr/pipeline-company-sentenced-largest-ever-inland-oil-spill).
 bounds: [-104.02, 48.06, -103.18, 48.56]
 scales:
-- {label: Whole Path, center: [-103.6, 48.268], zoom: 10.1}
 - {label: Blacktail Creek, center: [-103.62, 48.394], zoom: 13.1}
+- {label: Whole Path, center: [-103.6, 48.268], zoom: 10.1}
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
   relief: {type: raster-dem, url: terrain.pmtiles, encoding: terrarium, tileSize: 256, maxzoom: 13}
@@ -213,11 +213,11 @@ views:
       **What Was Observed:** No water sample from Blacktail Creek for this date is in the record. At the gauge on the Little Muddy River, chloride samples since 1972 had a median of 8.1 mg/L and had never passed 89.
 
       **What Is Inferred or Unknown:** The creek's chemistry before the spill was never measured. The upstream reference sites of the later studies are places above the rupture, sampled afterward.
-    center: [-103.6, 48.268]
-    zoom: 10.1
+    center: [-103.62, 48.394]
+    zoom: 13.1
     show: &base [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, reach-inferred, reach-estimated, reach-cleanup,
       gauges, events, sediment, seeps, samples, rupture, rupture-ring, name-williston, name-blacktail, name-muddy, name-missouri, name-gauge]
-    alt: Blacktail Creek and the Little Muddy River running south to the Missouri at Williston over shaded relief, with the stream gauge marked.
+    alt: Blacktail Creek winding east to the Little Muddy River over shaded relief, before the rupture.
     caption: July 2014, before the rupture.
   rupture:
     preset: Aug–Sep 2014
@@ -257,8 +257,8 @@ views:
       **What Was Observed:** An aerial photograph of December 10 shows the creek under ice and snow above the rupture and open below it. The landowner downstream reported the creek flowing all winter, which was unusual in freezing temperatures.
 
       **What Is Inferred or Unknown:** Blacktail Creek is marked to its confluence, where brine was measured on January 7. Nothing was measured in December, and how far down the Little Muddy the water was affected then is not recorded.
-    center: [-103.6, 48.268]
-    zoom: 10.1
+    center: [-103.62, 48.394]
+    zoom: 13.1
     show: *cuts
     alt: Blacktail Creek from the rupture to its confluence marked as a reach produced water passed through.
     caption: December 2014, open water in winter.

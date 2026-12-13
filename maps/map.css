@@ -343,12 +343,35 @@ body.wide main {
     outline-offset: 2px;
 }
 
-/* A timeline's bar: Previous, its cuts, Next and Play, then the scale buttons, set a little apart */
+/* A timeline's bar, beneath its map: Previous, its cuts and Next in one row, the cuts sharing the row's
+   width; then Play and its scale buttons on a row of their own */
+
+.map-presets.timeline {
+    gap: 0.3rem;
+    margin: 0.6rem 0 0;
+}
+
+.map-presets.timeline button {
+    font-size: 0.82rem;
+    padding: 0.35rem 0.45rem;
+    white-space: nowrap;
+}
+
+.map-presets.timeline button[data-view] {
+    flex: 1 1 auto;
+}
+
+.map-presets.timeline .break {
+    flex-basis: 100%;
+    height: 0;
+}
 
 .map-presets.timeline button.step,
 .map-presets.timeline button.play,
 .map-presets.timeline button.scale {
     color: var(--muted, #6B7075);
+    padding-left: 0.7rem;
+    padding-right: 0.7rem;
 }
 
 .map-presets.timeline button.step:hover,
@@ -357,16 +380,12 @@ body.wide main {
     color: var(--accent);
 }
 
-.map-presets.timeline button.play {
-    margin-right: 1rem;
-}
-
 /* On a narrow screen the cuts' own buttons give way to the current cut's date between Previous and Next */
 
 .map-presets.timeline .now {
     display: none;
     align-self: center;
-    min-width: 7.5rem;
+    flex: 1 1 auto;
     text-align: center;
     font-weight: 600;
 }
@@ -381,14 +400,14 @@ body.wide main {
     }
 }
 
-/* What each cut says: across the top of the map and its key in three columns, every cut laid in the same place so
-   the map below never moves as they change; on a narrow screen between the map and its key, the current cut alone */
+/* What each cut says, beneath the bar: three columns across the map and its key, every cut laid in the same place
+   so what follows never moves as they change; on a narrow screen the current cut alone, in one column */
 
 .map-cuts {
     font-family: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
     font-size: 0.92rem;
     line-height: 1.45;
-    margin-bottom: 1rem;
+    margin: 1.25rem 0 0;
 }
 
 .map-cuts h3 {
@@ -414,14 +433,30 @@ body.wide main {
 }
 
 @media screen and (min-width: 72rem) {
+    /* the map and its key in the first row, the bar under the map, the cuts' text across both columns */
+    .map-keyed > .map-full {
+        grid-area: 1 / 1;
+    }
+
+    .map-keyed > .map-side {
+        grid-area: 1 / 2;
+    }
+
+    .map-keyed > .map-presets.timeline {
+        grid-area: 2 / 1;
+    }
+
+    .map-keyed > .map-cuts {
+        grid-area: 3 / 1 / auto / -1;
+    }
+
     .map-cuts section {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         column-gap: 2rem;
     }
 
-    .map-cuts h3,
-    .map-keyed > .map-cuts {
+    .map-cuts h3 {
         grid-column: 1 / -1;
     }
 
@@ -432,27 +467,12 @@ body.wide main {
     .map-cuts.live section,
     .map-cuts.live section:not(.on) {
         display: grid;
-        grid-area: 1 / 1;        align-content: start;
+        grid-area: 1 / 1;
+        align-content: start;
     }
 
     .map-cuts.live section:not(.on) {
         visibility: hidden;
-    }
-}
-
-@media screen and (max-width: 71.99rem) {
-    .map-keyed:has(> .map-cuts) {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .map-keyed > .map-cuts {
-        order: 1;
-        margin: 1rem 0 0;
-    }
-
-    .map-keyed:has(> .map-cuts) > .map-side {
-        order: 2;
     }
 }
 
