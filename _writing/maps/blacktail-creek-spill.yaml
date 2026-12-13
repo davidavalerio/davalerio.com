@@ -267,7 +267,7 @@ views:
     center: [-103.62, 48.394]
     zoom: 13.1
     fit: 1.3
-    show: &base [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2014-08-19, img-2014-10-13, img-2014-12-09, img-2015-01-17, img-2015-02-27, img-2015-05-18, img-2015-10-12, img-2016-07-24, img-2017-10-04, img-2021-09-28, img-2025-07-01,
+    show: &base [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2016-07-24, img-2017-10-04, img-2021-09-28, img-2025-07-01,
       reach-casing, reach-inferred, reach-estimated, reach-cleanup,
       gauges, events, sediment, seeps, samples, rupture, rupture-ring, name-williston, name-blacktail, name-muddy, name-missouri, name-gauge]
     alt: Blacktail Creek winding east to the Little Muddy River over shaded relief, before the rupture.
@@ -284,7 +284,7 @@ views:
     center: [-103.62, 48.394]
     zoom: 13.1
     fit: 1.3
-    show: &cuts [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2014-08-19, img-2014-10-13, img-2014-12-09, img-2015-01-17, img-2015-02-27, img-2015-05-18, img-2015-10-12, img-2016-07-24, img-2017-10-04, img-2021-09-28, img-2025-07-01,
+    show: &cuts [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2016-07-24, img-2017-10-04, img-2021-09-28, img-2025-07-01,
       reach-casing, reach-inferred, reach-estimated, reach-cleanup,
       gauges, events, sediment, seeps, samples, rupture, rupture-ring, name-williston, name-blacktail, name-muddy, name-missouri, name-gauge, name-rupture]
     alt: The rupture marked beside Blacktail Creek, with the point where the release reached the creek.

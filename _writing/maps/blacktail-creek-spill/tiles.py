@@ -50,7 +50,7 @@ import subprocess  # noqa: E402
 import numpy as np  # noqa: E402
 import rasterio  # noqa: E402
 
-pictures = sorted(glob.glob(os.path.join(SRC, "Imagery", "*.tif")))
+pictures = sorted(glob.glob(os.path.join(SRC, "Imagery", "* NAIP.tif")))
 if not pictures:
     sys.exit("no pictures in the project's Imagery folder: run fetch_imagery.py and data.py, and move Imagery/ into the project")
 for tif in pictures:
