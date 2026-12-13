@@ -14,7 +14,7 @@ credits: |-
   - **Water:** U.S. Geological Survey, [National Hydrography Dataset](https://www.usgs.gov/national-hydrography/national-hydrography-dataset), published 2023-12-17.
   - **Named Roads:** [North Dakota GIS Hub](https://www.gis.nd.gov/), NG911 centerlines, pulled 2026-11-20.
   - **Gravel Proposal:** USDA Forest Service notice of 2014-04-29 for the [Elkhorn Gravel Pit](https://www.fs.usda.gov/r01/dpg/projects/37369).
-bounds: [-103.70, 47.118, -103.39, 47.318]
+bounds: [-103.82, 47.03, -103.28, 47.40]
 exaggeration: 1.5
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
@@ -305,8 +305,8 @@ popup:
 views:
   surface:
     preset: Surface and Grazing
-    center: [-103.5355, 47.2257]
-    zoom: 11.5
+    center: [-103.5473, 47.2143]
+    zoom: 10.6
     show: [owner-forest, owner-park, owner-state, owner-private, owner-water, hillshade, river, ponds, streams, sections, allotments, pastures, roads-county,
       roads-forest, roads-well, tracts, ranchlands, pads, name-ranchlands, name-park, name-river, park-line]
     alt: The Elkhorn Ranchlands outlined in red over shaded Badlands relief, tinted by who owns the surface, with pasture lines, roads, and
@@ -314,8 +314,8 @@ views:
     caption: Surface ownership, pastures, and roads.
   minerals:
     preset: Minerals and Wells
-    center: [-103.5355, 47.2257]
-    zoom: 11.5
+    center: [-103.5473, 47.2143]
+    zoom: 10.6
     show: [minerals-reserved, minerals-coal, minerals-federal, minerals-none, hillshade, river, streams, sections, spacing-units, laterals, gravel, tracts,
       ranchlands, wells, name-ranchlands, name-park, name-river, park-line]
     alt: The Elkhorn Ranchlands colored by the mineral record under each tract, with wells, horizontal well paths, and drilling spacing
@@ -323,8 +323,8 @@ views:
     caption: Minerals of record, wells, and spacing units.
   access:
     preset: Access and Rights of Way
-    center: [-103.5355, 47.2257]
-    zoom: 11.5
+    center: [-103.5473, 47.2143]
+    zoom: 10.6
     show: [owner-forest, owner-park, owner-state, owner-private, owner-water, hillshade, river, streams, sections, rights-of-way, trail-right-of-way,
       roads-county, roads-forest, roads-well, gravel, tracts, ranchlands, name-ranchlands, name-park, name-river, park-line, name-blacktail, name-elkhorn-road, name-river-road]
     alt: The Elkhorn Ranchlands with county and Forest Service roads and the recorded road and trail rights of way that cross them.
