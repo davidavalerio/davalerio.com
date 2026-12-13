@@ -50,7 +50,7 @@ coarse = maptiles.coarse((-104.08, 46.86, -103.01, 47.58), 26913, 57, scratch, "
 fine = os.path.join(scratch, "fine-dem.tif")
 maptiles.feather(os.path.join(SRC, "Elevation 2m.tif"), coarse, fine, trim=5, cells=300)
 n = maptiles.terrain([coarse, fine], os.path.join(OUT, "terrain.pmtiles"), scratch,
-                     region=(-103.95, 46.95, -103.1, 47.5), core=(-103.68, 47.13, -103.4, 47.31),
+                     region=(-103.95, 46.95, -103.1, 47.5), core=(-103.82, 47.03, -103.28, 47.40),
                      region_maxzoom=11, core_maxzoom=14, minzoom=8)
 print("terrain tiles:", n)
 for f in ("vectors.pmtiles", "terrain.pmtiles"):
