@@ -408,8 +408,8 @@ def legend(groups):
 CODE_URL = "https://github.com/davidavalerio/davalerio.com/tree/main/_writing/maps/"
 
 
-def downloads(name, m):
-    """Beneath a map page's credits, one line each: its PDF (`pdf`, or `pdfs`, a list of `label` and `file`, for a
+def downloads(name, m, side=False):
+    """Beneath a map page's credits (or, with `side`, as a headed list in the column beside the map), one line each: its PDF (`pdf`, or `pdfs`, a list of `label` and `file`, for a
     map with several printed forms), the data compiled for it (`data`: a list of
     `label`, `files` in maps/<name>/, each file linked by its format, and an optional markdown `note`, such as where
     it was drawn from), and the code that builds it, when the map has a folder of its own in _writing/maps/."""
@@ -426,6 +426,9 @@ def downloads(name, m):
         lines.append('Download the data: {}, free to reuse with credit (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)'.format(listed))
     if os.path.isdir(os.path.join(MAP_SRC, name)):
         lines.append('<a href="{}{}">The code that builds this map</a>, free to reuse (<a href="https://opensource.org/license/mit">MIT License</a>)'.format(CODE_URL, name))
+    if side and lines:
+        return '            <div class="map-downloads">\n                <h3>Data and Code</h3>\n                <ul>\n{}                </ul>\n            </div>\n'.format(
+            "".join('                    <li>{}</li>\n'.format(l) for l in lines))
     return '        <p class="map-downloads">{}</p>\n'.format("<br>\n            ".join(lines)) if lines else ""
 
 
@@ -447,6 +450,7 @@ def map_page(name, m):
     if m.get("note"):
         out += '            <div class="subtitle">{}</div>\n'.format(md(m["note"]))
     out += '        </header>\n'
+    keyed = False
     if interactive:
         # Views that name a preset get a button each above the map: it shows that view's layers, the camera left alone.
         presets = [(k, v["preset"]) for k, v in m["views"].items() if v.get("preset")]
@@ -460,8 +464,12 @@ def map_page(name, m):
         out += '        <div class="map-full" data-map="{}" data-view="{}">{}</div>\n'.format(
             name, m["start"], still(name, m, m["start"], strict=False).replace(' style="margin: 1.6em 0;"', ""))
         if keyed:
-            # the key can scroll beside the map, so it takes a tab stop
-            out += legend(m["legend"]).replace('<div class="map-legend">', '<div class="map-legend" tabindex="0" aria-label="Key">', 1) + '        </div>\n'
+            # The key, and beneath it in the same column and the same type the sources and the downloads; the column
+            # can scroll beside the map, so it takes a tab stop.
+            out += '        <div class="map-side" tabindex="0" aria-label="Key and Sources">\n' + legend(m["legend"])
+            if m.get("credits"):
+                out += '            <div class="map-credits">\n                <h3>Sources</h3>\n{}</div>\n'.format(md(m["credits"]))
+            out += downloads(name, m, side=True) + '        </div>\n        </div>\n'
     else:
         # A model (a turnable stack drawn by maps/model.js) takes the image's place once it draws.
         figure = '<figure class="showpiece"><a href="{0}"><img src="{0}" alt="{1}"></a></figure>'.format(
@@ -471,9 +479,10 @@ def map_page(name, m):
         out += '        {}\n'.format(figure)
     if m.get("legend") and not interactive:
         out += legend(m["legend"])
-    if m.get("credits"):
-        out += '        <div class="map-credits">{}</div>\n'.format(md(m["credits"]))
-    out += downloads(name, m)
+    if not (interactive and keyed):
+        if m.get("credits"):
+            out += '        <div class="map-credits">{}</div>\n'.format(md(m["credits"]))
+        out += downloads(name, m)
     out += '        <footer class="post">\n        {}\n        <a href="/maps/">← Maps</a>\n        </footer>\n    </main>\n'.format(SUBSCRIBE)
     return out + FOOT
 
