@@ -21,6 +21,7 @@ from drive import gis  # noqa: E402
 HERE = Path(gis("North Dakota Data Centers"))
 OUT.mkdir(parents=True, exist_ok=True)
 PULLED, AS_OF, CRS = '2026-12-01', '2026-12-01', 'EPSG:32614'
+MANDAN = '2026-12-16'   # the day Mandan's row of Moratoria.csv was brought up to its vote
 GENZ = 'https://www2.census.gov/geo/tiger/GENZ2025/shp/'
 cite_cb = lambda what, f, more='': (f'{what}: U.S. Census Bureau, 2025 Cartographic Boundary Files\n'
                                     f'U.S. Census Bureau, 2025 Cartographic Boundary Files, {more}1:500,000, {f}.zip. {GENZ}{f}.zip . NAD 83. Pulled {PULLED}.')
@@ -116,7 +117,7 @@ CITE_DC = ('Data centers: compiled by David A. Valerio from public records, ' + 
            'materials, company releases and news reports, each record carrying its primary source (source_url). Locations are placed from a '
            'published address, parcel or site plan where one exists; precision says how closely. Data Centers.csv in the project is the full table.')
 CITE_MOR = ('Moratoria: compiled by David A. Valerio from county and city records, ' + AS_OF + '\n'
-            'County data center moratoria, ordinances and votes in North Dakota as publicly documented to ' + AS_OF + ', from Moratoria.csv in the '
+            'County data center moratoria, ordinances and votes in North Dakota as publicly documented to ' + AS_OF + ', updated on ' + MANDAN + ' for Mandan\'s ban of 2026-12-15, from Moratoria.csv in the '
             'project (each with its source), on the counties of ' + cite_cb('', 'cb_2025_us_county_500k', 'Counties, ').split('\n')[1])
 
 gpkg = OUT / 'North Dakota Data Centers.gpkg'
