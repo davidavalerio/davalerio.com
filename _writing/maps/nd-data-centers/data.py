@@ -117,7 +117,7 @@ CITE_DC = ('Data centers: compiled by David A. Valerio from public records, ' + 
            'materials, company releases and news reports, each record carrying its primary source (source_url). Locations are placed from a '
            'published address, parcel or site plan where one exists; precision says how closely. Data Centers.csv in the project is the full table.')
 CITE_MOR = ('Moratoria: compiled by David A. Valerio from county and city records, ' + AS_OF + '\n'
-            'County data center moratoria, ordinances and votes in North Dakota as publicly documented to ' + AS_OF + ', updated on ' + MANDAN + ' for Mandan\'s ban of 2026-12-15, from Moratoria.csv in the '
+            'County data center moratoria, ordinances and votes in North Dakota as publicly documented to ' + AS_OF + ', from Moratoria.csv in the '
             'project (each with its source), on the counties of ' + cite_cb('', 'cb_2025_us_county_500k', 'Counties, ').split('\n')[1])
 
 gpkg = OUT / 'North Dakota Data Centers.gpkg'
@@ -131,7 +131,7 @@ layers = (
     ('towns', towns, 'Towns: U.S. Census Bureau, 2025 Cartographic Boundary Files and 2020 Census\n'
      f'A point inside each place of U.S. Census Bureau, 2025 Cartographic Boundary Files, Places, North Dakota, 1:500,000, cb_2025_38_place_500k.zip, {GENZ}cb_2025_38_place_500k.zip ; '
      'pop2020 is its total population (POP100) in the 2020 Census Redistricting Data (P.L. 94-171) Summary File, North Dakota, '
-     f'https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/North_Dakota/nd2020.pl.zip . The cities named on the map and every city with its own data center action. Pulled {PULLED}.'),
+     f'https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/North_Dakota/nd2020.pl.zip . The cities named on the map and every city with its own data center action. Pulled {PULLED}. Its moratorium field is the city\'s data center action from Moratoria.csv in the project, as publicly documented to {AS_OF}, updated on {MANDAN} for Mandan\'s ban of 2026-12-15.'),
     ('highways', roads, 'Highways: U.S. Census Bureau, TIGER/Line 2025\n'
      'U.S. Census Bureau, TIGER/Line Shapefiles 2025, Primary and Secondary Roads, North Dakota, tl_2025_38_prisecroads.zip, '
      f'https://www2.census.gov/geo/tiger/TIGER2025/PRISECROADS/tl_2025_38_prisecroads.zip . Interstates and US highways, business routes and bypasses left out, cut to the state. Pulled {PULLED}.'),
