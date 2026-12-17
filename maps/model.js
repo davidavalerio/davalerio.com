@@ -186,7 +186,7 @@ export async function turnable(view, opts = {}) {
     // last in the view, so without the model they still follow the image
     const side = el('div', 'model-side', view);
     const key = el('ul', 'model-key', side);
-    while (view.nextElementSibling?.matches('.map-credits, .map-downloads')) side.append(view.nextElementSibling);
+    side.append(...view.parentElement.querySelectorAll(':scope > .map-credits, :scope > .map-downloads'));
     const swatches = {};
     for (const s of model.sheets) {
         const li = el('li', null, key);
@@ -537,7 +537,8 @@ if (supported()) {
             console.warn('model:', e.message);
             view.classList.remove('live', 'ready');
             view.classList.add('fallback');   // the image shows only now that the model cannot draw
-            view.after(...view.querySelectorAll('.model-side .map-credits, .model-side .map-downloads'));   // back to their place after the image
+            // back to their place after the image and the note
+            (view.nextElementSibling?.matches('.map-about') ? view.nextElementSibling : view).after(...view.querySelectorAll('.model-side .map-credits, .model-side .map-downloads'));
             view.querySelectorAll('.model-stage, .model-bar, .model-side').forEach(x => x.remove());
         }));
 } else {

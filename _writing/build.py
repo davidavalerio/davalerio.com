@@ -426,6 +426,18 @@ def downloads(name, m):
     return "".join('            <div class="map-downloads">\n                <h3>{}</h3>\n                <ul>\n{}                </ul>\n            </div>\n'.format(
             heading, "".join('                    <li>{}</li>\n'.format(l) for l in lines)) for heading, lines in (("Code", code), ("Data", data)) if lines)
 
+def about(m):
+    """A map's note, beneath the map under its own heading, set as an article: a note of more than a few lines runs
+    in columns across the map and its key (maps/map.css), a shorter one stands as a paragraph."""
+    if not m.get("note"):
+        return ""
+    return '        <div class="map-about">\n            <h3>About This Map</h3>\n            <div class="text{}">{}</div>\n        </div>\n'.format(
+        " columns" if len(md_plain(m["note"])) > ABOUT_COLUMNS else "", md(m["note"]))
+
+
+ABOUT_COLUMNS = 320      # characters; the workbench (workbench.js) sets a note in columns past the same length
+
+
 def map_page(name, m):
     url = "{}/maps/{}/".format(SITE, name)
     interactive = "views" in m
@@ -441,8 +453,6 @@ def map_page(name, m):
     rev = ' · Revised <time datetime="{0}">{0}</time>'.format(m["revised"].isoformat()) if m.get("revised") else ""
     out += '            <p class="meta">Map · <time datetime="{0}">{0}</time>{1}</p>\n'.format(m["date"].isoformat(), rev)
     out += '            <h1>{}</h1>\n'.format(esc(m["title"]))
-    if m.get("note"):
-        out += '            <div class="subtitle">{}</div>\n'.format(md(m["note"]))
     out += '        </header>\n'
     keyed = False
     if interactive:
@@ -480,6 +490,7 @@ def map_page(name, m):
                 '            <section data-view="{}"{}>\n                <h3>{} · {}</h3>\n{}\n            </section>\n'.format(
                     k, ' class="on"' if k == m["start"] else "", esc(v["preset"]), esc(v["heading"]), md(v["text"]))
                 for k, v in m["views"].items() if v.get("preset")))
+        out += about(m)      # in the map's grid when it has a key, so it runs beneath the map and the key together
         if keyed:
             # The key, and beneath it in the same column and the same type the sources and the downloads; the column
             # can scroll beside the map, so it takes a tab stop.
@@ -493,7 +504,7 @@ def map_page(name, m):
             "/maps/{}/{}".format(name, m["image"]), esc(m.get("alt")))
         if m.get("model"):
             figure = '<div class="model-view" data-model="/maps/{}/{}/">{}</div>'.format(name, m["model"], figure)
-        out += '        {}\n'.format(figure)
+        out += '        {}\n'.format(figure) + about(m)
     if m.get("legend") and not interactive:
         out += legend(m["legend"])
     if not (interactive and keyed):
