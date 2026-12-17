@@ -523,47 +523,18 @@ body.wide main {
     }
 }
 
-/* The map's note, beneath the map (and a timeline's cuts) in the cuts' type: a long one in columns across the map
-   and its key, three on a wide screen and two on a middling one; a short one a paragraph */
+/* The map's note, beneath the map (and a timeline's cuts): one column of an essay's width and type (.body in
+   writing/style.css), centred on the page */
 
 .map-about {
-    font-family: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
-    font-size: 0.92rem;
-    line-height: 1.45;
-    margin: 1.5rem 0 0;
-}
-
-.map-about h3 {
-    font-size: 1.05rem;
-    font-weight: 600;
-    margin: 0 0 0.4rem;
-}
-
-.map-about .text {
-    max-width: 44rem;
-    text-wrap: pretty;
-}
-
-.map-about .text p {
-    orphans: 2;
-    widows: 2;
-}
-
-@media screen and (min-width: 48rem) {
-    .map-about .text.columns {
-        max-width: none;
-        columns: 2;
-        column-gap: 2rem;
-    }
+    max-width: var(--measure);
+    margin: 2.6rem auto 0;
 }
 
 @media screen and (min-width: 72rem) {
-    .map-about .text.columns {
-        columns: 3;
-    }
-
     .map-keyed > .map-about {
         grid-area: 4 / 1 / auto / -1;
+        width: 100%;
     }
 }
 
@@ -607,24 +578,19 @@ body.wide main {
 }
 
 /* A map's note and credits are written in markdown: paragraphs, line breaks, lists and links */
-.map-about .text > *,
 div.map-credits > * {
     margin: 0;
 }
 
-.map-about .text > * + *,
 div.map-credits > * + * {
     margin-top: 0.5em;
 }
 
-.map-about .text ul,
-.map-about .text ol,
 div.map-credits ul,
 div.map-credits ol {
     padding-left: 1.4em;
 }
 
-.map-about .text li + li,
 div.map-credits li + li {
     margin-top: 0.2em;
 }
