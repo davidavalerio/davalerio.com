@@ -22,7 +22,7 @@ from printmap import number, color, text, choice, toggle, view, labels, legend, 
 NAME = 'Test'
 SETTINGS = [choice('page', 'Page', 'Page', 'Letter Landscape', list(PAGES)), view('view', 'Extent', 'Page', [-103.6, 48.15], 24),
             text('title', 'Title', 'Text', 'Test Map'), text('subtitle', 'Subtitle', 'Text', 'Four Kinds of Label'),
-            text('credits', 'Credits', 'Text', 'Made-up data  ·  {date}\\n{sources}'),
+            text('credits', 'Credits', 'Text', 'Made-up data, {date}\\n{sources}'),
             color('water', 'Water', 'Water', '#b7d2e6'), number('contour.weight', 'Contour Weight', 'Contours', 0.5, 0, 2, 0.05),
             toggle('contours.show', 'Contours', 'Contours', True, 'paint'),
             legend(value=[{'heading': 'Water', 'items': [{'color': 'water', 'label': 'Lake'}, {'shape': 'line', 'color': '#4a7fae', 'label': 'River'}]},

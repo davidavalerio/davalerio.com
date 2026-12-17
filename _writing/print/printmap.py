@@ -552,31 +552,23 @@ class Page:
     def _credit_text(self, with_sources=True):
         s = self.credits.replace('{date}', self.map.today)
         if '{sources}' in s:
-            s = s.replace('{sources}', '  ·  '.join(self.sources()) if with_sources else '')
+            s = s.replace('{sources}', ' '.join(self.sources()) if with_sources else '')
         return s
 
     def _wrap(self, text, style, size, width, items=False):
-        """Text wrapped to a width with the page's own font metrics. With `items`, a line breaks between its items
-        (set apart by a middle dot) before it breaks inside one."""
+        """Text wrapped to a width with the page's own font metrics (`items` is kept for its callers and changes
+        nothing: a line's parts are joined by commas and break as words do)."""
         fits = lambda s: T.width(s, style, size) <= width
         lines = []
         for para in text.split('\n'):
             cur = ''
-            for item in ([i.strip() for i in para.split('·') if i.strip()] if items else [para]):
-                trial = f'{cur}  ·  {item}' if cur else item
-                if items and fits(trial):
-                    cur = trial
-                    continue
-                if cur:
+            for word in para.split():
+                trial = f'{cur} {word}' if cur else word
+                if cur and not fits(trial):
                     lines.append(cur)
-                cur = ''
-                for word in item.split():
-                    trial = f'{cur} {word}' if cur else word
-                    if cur and not fits(trial):
-                        lines.append(cur)
-                        cur = word
-                    else:
-                        cur = trial
+                    cur = word
+                else:
+                    cur = trial
             lines.append(cur)
         return [l for l in lines if l] if items else lines
 

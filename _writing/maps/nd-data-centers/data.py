@@ -87,13 +87,13 @@ def mw_text(r):
         parts.append(f'{fmt(e)} MW energized' + (f' ({r.mw_energized_measure})' if r.mw_energized_measure else ''))
     if a and a != e:
         parts.append(f'{fmt(a)} MW announced' + (f' ({r.mw_announced_measure})' if r.mw_announced_measure else ''))
-    return ' · '.join(parts)
+    return ', '.join(parts)
 def label_mw(r):
     e, a = num(r.mw_energized), num(r.mw_announced)
     if r.status == 'operating' and e and e >= 50:
-        return f'{r.name} · {e:,.0f} MW' + (', expanding' if r.expanding == 'yes' else '')
+        return f'{r.name}, {e:,.0f} MW' + (', expanding' if r.expanding == 'yes' else '')
     if r.status not in ('operating', 'closed', 'cancelled') and (a or e) and (a or e) >= 50:
-        return f'{r.name} · {(a or e):,.0f} MW planned'
+        return f'{r.name}, {(a or e):,.0f} MW planned'
     return r.name
 def years(r):
     if r.closed:

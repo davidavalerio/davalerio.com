@@ -38,11 +38,11 @@ FACTS = [
 SETTINGS = [
     view('view', 'Extent', 'Page', [-103.591, 47.2445], 7.6),
     text('title', 'Title', 'Text', 'Elkhorn Gravel Pit Proposal, 2014'),
-    text('subtitle', 'Subtitle', 'Text', 'Location and Roads of Record  ·  Billings County, North Dakota  ·  Portfolio Example, Prepared for No Proceeding'),
+    text('subtitle', 'Subtitle', 'Text', 'Location and Roads of Record, Billings County, North Dakota, Portfolio Example, Prepared for No Proceeding'),
     text('credits', 'Credits', 'Text', '• Sources: the documents cited at right; USDA Forest Service land status and road records, pulled 2026-11-22; North Dakota Department of Mineral Resources '
          'section grid, file of 2026-12-09; USGS National Hydrography Dataset, 2023-12-17; North Dakota GIS Hub NG911 roads, pulled 2026-11-20.\n'
          '• Compiled from public records for reference. Not a survey: no line here locates a boundary on the ground; the quarter section is drawn by halving the sides of the '
-         'section in the state grid. Not a title opinion.\n• NAD 83, UTM zone 13N  ·  Map by David A. Valerio  ·  {date}'),
+         'section in the state grid. Not a title opinion.\n• NAD 83, UTM zone 13N, Map by David A. Valerio, {date}'),
     *[text(f'fact.{i + 1}', f'Fact {i + 1}', 'Text', body) for i, (_, body, _) in enumerate(FACTS)],
     legend(value=KEY),
     number('label.section', 'Section Number Size', 'Labels', 6, 3, 12, 0.2, 'structure'),
