@@ -109,6 +109,10 @@ header.post {
     padding: 1.4rem 0 1.6rem;
 }
 
+header.post > * {
+    min-width: 0;   /* so a long word in a title still breaks on a narrow screen */
+}
+
 header.post .meta {
     order: 1;
     font-size: 0.78rem;
