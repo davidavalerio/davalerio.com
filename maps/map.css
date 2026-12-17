@@ -288,26 +288,10 @@ body.wide main {
     max-width: 82rem;
 }
 
-/* A map page opens on its map: the title stands close under the masthead and close over the map, with the date
-   at the far right of its line (beneath it when the line has no room for both) */
+/* A map page opens on its map: the title stands close over it */
 
 body.wide header.post {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.3rem 2rem;
-    padding: 1.4rem 0 1.1rem;
-}
-
-body.wide header.post .meta {
-    order: 1;
-    margin: 0;
-    white-space: nowrap;
-}
-
-body.wide header.post h1 {
-    font-size: clamp(1.7rem, 4.5vw, 2.2rem);
+    padding-bottom: 1.1rem;
 }
 
 .map-full {

@@ -97,19 +97,27 @@ header.site .home {
 
 /* Piece */
 
+/* The title stands close under the masthead, with the kind and date at the far right of its line (beneath it
+   when the line has no room for both) and the subtitle on a line of its own below */
+
 header.post {
-    padding: 3.5rem 0 2.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.3rem 2rem;
+    padding: 1.4rem 0 1.6rem;
 }
 
 header.post .meta {
+    order: 1;
     font-size: 0.78rem;
     letter-spacing: 0.02em;
     color: var(--stone);
-    margin-bottom: 1rem;
 }
 
 header.post h1 {
-    font-size: clamp(2rem, 5.5vw, 2.7rem);
+    font-size: clamp(1.7rem, 4.5vw, 2.2rem);
     font-weight: 600;
     line-height: 1.12;
     letter-spacing: 0.002em;
@@ -117,7 +125,9 @@ header.post h1 {
 }
 
 header.post .subtitle {
-    margin-top: 1rem;
+    order: 2;
+    flex-basis: 100%;
+    margin-top: 0.3rem;
     font-size: 1.25rem;
     line-height: 1.45;
     color: var(--stone);
@@ -595,10 +605,6 @@ footer.post .subscribe {
 
     header.site {
         padding-top: 1.4rem;
-    }
-
-    header.post {
-        padding: 2.4rem 0 1.8rem;
     }
 
     .body {
