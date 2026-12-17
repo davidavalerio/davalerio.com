@@ -728,20 +728,27 @@ async function render(el, text) {
         if (error) throw new Error(error);
         // An editable box keeps every line break it holds, so the HTML's own (between its tags) are taken out
         if (document.activeElement !== el && renders.get(el) === mine) el.innerHTML = html.replace(/\n/g, '');
+        // A note of more than a few lines runs in columns, as on its page (ABOUT_COLUMNS in build.py)
+        if (el.dataset.key === 'text.note' && renders.get(el) === mine) el.classList.toggle('columns', el.textContent.length > 320);
     } catch (e) {
         if (document.activeElement !== el && renders.get(el) === mine) el.textContent = text;
         say('Could not show the text as the page will: ' + e.message, 'error');
     }
 }
 
-// The title and the note above the piece and the credits below it, laid out as the map's page has them
+// The title above the piece and, below it, the note under its heading and then the credits, laid out as the
+// map's page has them
 function pageText(piece) {
     const header = document.createElement('header');
     header.className = 'post wb-text';
-    header.append(textBox('h1', 'text.title', 'wb-edit', 'Title', true), textBox('div', 'text.note', 'subtitle wb-edit', 'Description'));
+    header.append(textBox('h1', 'text.title', 'wb-edit', 'Title', true));
+    const about = document.createElement('div'), heading = document.createElement('h3');
+    about.className = 'map-about';
+    heading.textContent = 'About This Map';
+    about.append(heading, textBox('div', 'text.note', 'text wb-edit', 'Description'));
     legendEl = document.createElement('div');
     legendEl.className = 'wb-legend';
-    return { header, legend: legendEl, credits: textBox('div', 'text.credits', 'map-credits wb-edit', 'Credits') };
+    return { header, about, legend: legendEl, credits: textBox('div', 'text.credits', 'map-credits wb-edit', 'Credits') };
 }
 
 function apply(k, v) {
@@ -1092,7 +1099,7 @@ async function open(name) {
         values = structuredClone(saved);
         const drawn = await ADAPTERS[piece.kind](piece);
         if (mine !== generation) return drawn.cleanup?.();
-        if (text) page.append(text.legend, text.credits);
+        if (text) page.append(text.about, text.legend, text.credits);
         else if (piece.settings.some(s => s.type === 'legend')) {
             legendEl = document.createElement('div');
             legendEl.className = 'wb-legend';
