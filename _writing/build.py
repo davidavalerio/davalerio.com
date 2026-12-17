@@ -207,7 +207,7 @@ def post_page(p, maps):
                       og_image=og_image(p["share_image"]), favicon=FAVICON,
                       extra_head=map_head(p["map"], maps) if p["map"] else "", body_class="")
     out += '    <main>\n        <article>\n            <header class="post">\n'
-    out += '                <p class="meta">{} · <time datetime="{}">{}</time></p>\n'.format(
+    out += '                <p class="meta">{}, <time datetime="{}">{}</time></p>\n'.format(
         KIND_LABEL[p["kind"]], p["date"].isoformat(), p["date"].isoformat())
     out += '                <h1>{}</h1>\n'.format(esc(p["title"]))
     if p["subtitle"]:
@@ -446,8 +446,8 @@ def map_page(name, m):
                       description=esc(md_plain(m.get("note"))), url=url, og_type="article", og_image=og_image(share),
                       favicon=FAVICON, extra_head=map_head(name, {name: m}) if interactive else head, body_class=' class="wide"')
     out += '    <main>\n        <header class="post">\n'
-    rev = ' · Revised <time datetime="{0}">{0}</time>'.format(m["revised"].isoformat()) if m.get("revised") else ""
-    out += '            <p class="meta">Map · <time datetime="{0}">{0}</time>{1}</p>\n'.format(m["date"].isoformat(), rev)
+    rev = ', Revised <time datetime="{0}">{0}</time>'.format(m["revised"].isoformat()) if m.get("revised") else ""
+    out += '            <p class="meta">Map, <time datetime="{0}">{0}</time>{1}</p>\n'.format(m["date"].isoformat(), rev)
     out += '            <h1>{}</h1>\n'.format(esc(m["title"]))
     out += '        </header>\n'
     keyed = False
