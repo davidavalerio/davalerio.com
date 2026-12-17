@@ -124,7 +124,7 @@ POST_MD = "commonmark+footnotes+fenced_divs+attributes+bracketed_spans+pipe_tabl
 
 
 # A map's note and credits are markdown: each new line a line break, a blank line a new
-# paragraph, lines starting "- " a list, [text](url) a link, and a full web address (https://…)
+# paragraph, lines starting "- " a list, "## " a heading, "> " a quotation, [text](url) a link, and a full web address (https://…)
 # a link. Raw HTML is not let through.
 TEXT_MD = "markdown+hard_line_breaks+autolink_bare_uris+lists_without_preceding_blankline-raw_html"
 
@@ -427,15 +427,11 @@ def downloads(name, m):
             heading, "".join('                    <li>{}</li>\n'.format(l) for l in lines)) for heading, lines in (("Code", code), ("Data", data)) if lines)
 
 def about(m):
-    """A map's note, beneath the map under its own heading, set as an article: a note of more than a few lines runs
-    in columns across the map and its key (maps/map.css), a shorter one stands as a paragraph."""
+    """A map's note, beneath the map, set as an essay is: one column of an essay's width and type, centred on the
+    page, holding whatever the markdown says (paragraphs, headings, lists, quotations, links)."""
     if not m.get("note"):
         return ""
-    return '        <div class="map-about">\n            <h3>About This Map</h3>\n            <div class="text{}">{}</div>\n        </div>\n'.format(
-        " columns" if len(md_plain(m["note"])) > ABOUT_COLUMNS else "", md(m["note"]))
-
-
-ABOUT_COLUMNS = 320      # characters; the workbench (workbench.js) sets a note in columns past the same length
+    return '        <div class="body map-about">\n{}\n        </div>\n'.format(md(m["note"]))
 
 
 def map_page(name, m):
