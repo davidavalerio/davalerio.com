@@ -20,7 +20,7 @@ OFF = ['minerals-reserved', 'minerals-coal', 'minerals-federal', 'minerals-none'
 SETTINGS = [
     view('view', 'Extent', 'Page', [-103.5375, 47.2262], 14.85),      # 1:24,000 on the 36 x 24 sheet
     text('title', 'Title', 'Text', web.title),
-    text('subtitle', 'Subtitle', 'Text', 'Billings County, North Dakota  ·  1:24,000'),
+    text('subtitle', 'Subtitle', 'Text', 'Billings County, North Dakota, 1:24,000'),
     text('note', 'Note', 'Text', 'The Forest Service bought this ranch in two purchases, 1,915.72 acres of record in 2006 and 3,233.98 in 2007, 5,149.70 in all, across the '
          'Little Missouri from the Elkhorn Ranch Unit of Theodore Roosevelt National Park. The acquisition deeds reserved minerals under most of it, so most of the ground is '
          'federal surface over minerals in other hands. To offset the purchase, Congress directed the sale of between 5,195 and 5,205 acres of national grassland '
@@ -34,7 +34,7 @@ SETTINGS = [
          '• Water: U.S. Geological Survey, National Hydrography Dataset, published 2023-12-17.\n'
          '• Named Roads: North Dakota GIS Hub, NG911 centerlines, pulled 2026-11-20.\n'
          '• Locator: U.S. Census Bureau, 2025 Cartographic Boundary Files and TIGER/Line 2025.\n'
-         'Compiled from public records; not a survey or a title opinion.\nNAD 83, UTM zone 13N  ·  Map by David A. Valerio  ·  {date}'),
+         'Compiled from public records; not a survey or a title opinion.\nNAD 83, UTM zone 13N, Map by David A. Valerio, {date}'),
     legend(value=web.legend),
     *[toggle(f'layer.{k}', k.replace('-', ' ').title(), 'Layers', False) for k in OFF],
 
@@ -140,7 +140,7 @@ def pages(m):
     f.point('summits', GPKG, 'summits', radius=1.0, fill=INK, stroke='#ffffff', weight=0.4)
 
     lines = ['ranchlands', 'roads-county', 'roads-forest', 'streams', 'allotments', 'townships']
-    f.label('tracts', lambda r: f'{r.phase}, {r.year:.0f}  ·  {r.gis_acres:,.0f} acres', 'area', key='tract', style='sans-semibold', size=m['label.tract'],
+    f.label('tracts', lambda r: f'{r.phase}, {r.year:.0f}, {r.gis_acres:,.0f} acres', 'area', key='tract', style='sans-semibold', size=m['label.tract'],
             color=v('ranch'), priority=1, avoid=lines, show=ranch)          # every tract lettered, a small one's name overrunning it
     f.label('park', lambda r: 'Elkhorn Ranch Unit', 'area', key='name', style='sans-semibold', size=m['label.park'], color='#3F5F35', priority=1, avoid=lines)
     f.label('little-missouri', 'name', 'line', style='sans-italic', size=m['label.water'], color=v('label.river'), priority=2, on_line=True, spread=True,

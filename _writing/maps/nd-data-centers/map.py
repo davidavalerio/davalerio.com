@@ -27,7 +27,7 @@ SETTINGS = [
     view('inset.fargo', 'Fargo Inset', 'Page', [-96.86, 46.895], 88.0),
     text('title', 'Title', 'Text', web.title),
     text('subtitle', 'Subtitle', 'Text', 'Publicly Documented Sites, Historical, Current and Proposed, as of 2026-12-01'),
-    text('credits', 'Credits', 'Text', web.credits('UTM zone 14N, WGS 84  ·  Map by David A. Valerio  ·  {date}')),
+    text('credits', 'Credits', 'Text', web.credits('UTM zone 14N, WGS 84, Map by David A. Valerio, {date}')),
     text('unplaced.title', 'Not Located Heading', 'Text', 'Known Sites Not Located'),
     legend(value=web.legend),
     color('site', 'Data Centers', 'Data Centers', web.token('--map-site')),
@@ -126,7 +126,7 @@ def pages(m):
     yy = by + 16
     for r in gone:
         mw = r['mw_announced'] or r['mw_energized']
-        line = '• ' + ' · '.join(x for x in (r['name'], r['operator'] if r['operator'] != r['name'] else '', f'{float(mw):,.0f} MW' if mw and float(mw) >= 10 else (f'{float(mw):g} MW' if mw else ''),
+        line = '• ' + ', '.join(x for x in (r['name'], r['operator'] if r['operator'] != r['name'] else '', f'{float(mw):,.0f} MW' if mw and float(mw) >= 10 else (f'{float(mw):g} MW' if mw else ''),
                                       {'operating': 'operating', 'closed': 'closed', 'cancelled': 'cancelled', 'proposed': 'proposed',
                                        'construction': 'under construction', 'approved': 'approved', 'unconfirmed': 'status unconfirmed'}[r['status']],
                                       ', '.join(x for x in (r['town'], r['county'] + ' County' if r['county'] else '') if x) or 'North Dakota') if x)

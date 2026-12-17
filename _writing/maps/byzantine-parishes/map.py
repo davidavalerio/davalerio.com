@@ -41,7 +41,7 @@ SETTINGS = [
         text(f'title{n}', f'Title, Page {n}', 'Text', title), text(f'subtitle{n}', f'Subtitle, Page {n}', 'Text', sub))],
     text('title6', 'Title, Page 6', 'Text', 'Byzantine-Rite Catholic Parishes of Chicago and Detroit'),
     text('subtitle6', 'Subtitle, Page 6', 'Text', 'Chicago and Northwest Indiana, and Detroit, at One Scale'),
-    text('credits', 'Credits', 'Text', web.credits('Albers equal-area conic, NAD 83  ·  Map by David A. Valerio  ·  {date}')),
+    text('credits', 'Credits', 'Text', web.credits('Albers equal-area conic, NAD 83, Map by David A. Valerio, {date}')),
     legend(value=web.legend),
     view('view', 'Extent, the Country', 'Extents', [-96.0, 38.45], 5000.0),
     view('view.alaska', 'Extent, Alaska', 'Extents', [-151.5, 63.2], 2700.0),
