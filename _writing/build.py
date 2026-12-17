@@ -483,7 +483,7 @@ def map_page(name, m):
             # without it (print, no JavaScript) the texts stand in order as the whole account.
             out += bar
             out += '        <div class="map-cuts" data-map="{}">\n{}        </div>\n'.format(name, "".join(
-                '            <section data-view="{}"{}>\n                <h3>{} · {}</h3>\n{}\n            </section>\n'.format(
+                '            <section data-view="{}"{}>\n                <h3>{}, {}</h3>\n{}\n            </section>\n'.format(
                     k, ' class="on"' if k == m["start"] else "", esc(v["preset"]), esc(v["heading"]), md(v["text"]))
                 for k, v in m["views"].items() if v.get("preset")))
         out += about(m)      # in the map's grid when it has a key, so it runs beneath the map and the key together

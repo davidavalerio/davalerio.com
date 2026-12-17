@@ -108,7 +108,7 @@ def email_html(title, url, meta, subtitle, body, test, note=None):
 {sub}<p style="color: #6B7075; font-size: 12.5px; letter-spacing: 0.05em; margin: 0;">{meta}</p>
 </td></tr></table>
 {note}{body}
-<p style="margin: 32px 0 0; padding-top: 16px; border-top: 1px solid #E6E3DC; color: #6B7075; font-size: 12.5px;"><a href="{url}" style="color: #6B7075; text-decoration: none;">Read on davalerio.com</a> · {unsubscribe}<br>You receive this because you subscribed to {name} at davalerio.com.</p>
+<p style="margin: 32px 0 0; padding-top: 16px; border-top: 1px solid #E6E3DC; color: #6B7075; font-size: 12.5px;"><a href="{url}" style="color: #6B7075; text-decoration: none;">Read on davalerio.com</a>, {unsubscribe}<br>You receive this because you subscribed to {name} at davalerio.com.</p>
 </div>
 </body></html>""".format(font=FONT, url=url, title=esc(title), sub=sub, meta=meta, body=styled(body, url),
                          unsubscribe=unsubscribe, name=esc(SUBSCRIBE_NAME),
