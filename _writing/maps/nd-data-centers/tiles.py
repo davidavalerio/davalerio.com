@@ -24,7 +24,7 @@ os.makedirs(OUT, exist_ok=True)
 
 gpkg = os.path.join(SRC, "North Dakota Data Centers.gpkg")
 maptiles.vectors({
-    "sites": (gpkg, "SELECT name, label, operator, workload, status, status_text, expanding, mw_text, years, place, note, source_url, geom FROM data_centers"),
+    "sites": (gpkg, "SELECT name, label, operator, workload, status, status_text, expanding, replace(mw_text, ' · ', ', ') AS mw_text, years, place, note, source_url, geom FROM data_centers"),
     "highways": (gpkg, "SELECT name, kind, geom FROM highways"),
     "reservations": (gpkg, "SELECT name, geom FROM reservations"),
     "counties": (gpkg, "SELECT name, moratorium, geom FROM counties"),

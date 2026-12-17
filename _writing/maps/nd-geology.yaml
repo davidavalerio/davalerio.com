@@ -477,14 +477,14 @@ views:
       twice.
     caption: Lake Sakakawea and the Little Missouri badlands, relief exaggerated twice.
 legend:
-- heading: Oahe Formation · Holocene
+- heading: 'Oahe Formation, Holocene'
   items:
   - {code: Qor, color: '#FBF1B8', label: 'River sediment: overbank clay and sand over channel sand'}
   - {code: Qod, color: '#F3DC74', label: Windblown sand in dunes}
   - {code: Qol, color: '#EBDFB2', label: Windblown silt}
   - {code: Qop, color: '#DBE8E3', label: Pond sediment in ephemeral ponds}
   - {code: ls, color: '#D9B79C', label: Landslide deposits}
-- heading: Coleharbor Group · Pleistocene
+- heading: 'Coleharbor Group, Pleistocene'
   items:
   - {code: Qccg, color: '#DBE9C9', label: 'Collapsed glacial sediment, gently undulating'}
   - {code: Qccu, color: '#C2DCAC', label: 'Collapsed glacial sediment, undulating'}

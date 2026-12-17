@@ -216,7 +216,7 @@ labels:
 popup:
 - layer: wells
   title: 'Well file {file_no}'
-  lines: ['{kind} · {status}', '{field} field', 'Spud {spud}', '{legal}', 'North Dakota Oil and Gas Division well file']
+  lines: ['{kind}, {status}', '{field} field', 'Spud {spud}', '{legal}', 'North Dakota Oil and Gas Division well file']
   link: '{source}'
 - layer: pads
   title: Well pad

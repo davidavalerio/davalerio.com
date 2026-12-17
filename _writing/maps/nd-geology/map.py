@@ -13,9 +13,9 @@ OUTPUT = 'North-Dakota-Geologic-Map'
 GPKG, DEM = 'North Dakota Geology.gpkg', 'Elevation.tif'
 
 UNITS = [  # heading, [(code, colour, wording)]: the codes drawn, in the order of the web map's legend (colours and wording are the web map's)
-    ('Oahe Formation · Holocene', [('Qor', '#FBF1B8', 'River sediment: overbank clay and sand over channel sand'), ('Qod', '#F3DC74', 'Windblown sand in dunes'),
+    ('Oahe Formation, Holocene', [('Qor', '#FBF1B8', 'River sediment: overbank clay and sand over channel sand'), ('Qod', '#F3DC74', 'Windblown sand in dunes'),
                                    ('Qol', '#EBDFB2', 'Windblown silt'), ('Qop', '#DBE8E3', 'Pond sediment in ephemeral ponds'), ('ls', '#D9B79C', 'Landslide deposits')]),
-    ('Coleharbor Group · Pleistocene', [('Qccg', '#DBE9C9', 'Collapsed glacial sediment, gently undulating'), ('Qccu', '#C2DCAC', 'Collapsed glacial sediment, undulating'),
+    ('Coleharbor Group, Pleistocene', [('Qccg', '#DBE9C9', 'Collapsed glacial sediment, gently undulating'), ('Qccu', '#C2DCAC', 'Collapsed glacial sediment, undulating'),
                                         ('Qccr', '#A4CB8E', 'Collapsed glacial sediment, rolling'), ('Qcch', '#80B373', 'Collapsed glacial sediment, hilly'),
                                         ('Qcdc', '#D4DEA0', 'Collapsed sediment draped over older topography'), ('Qcdg', '#E5E9BF', 'Draped over older glacial topography'),
                                         ('Qcdn', '#EEF0D8', 'Draped over nonglacial topography'), ('Qcm', '#B3D5C4', 'On subglacially molded ridges and grooves'),

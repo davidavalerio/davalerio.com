@@ -138,7 +138,7 @@ labels:
 popup:
 - layer: sites
   title: '{name}'
-  lines: ['{operator}', '{workload} · {status_text}', '{mw_text}', '{years}', '{place}', '{note}']
+  lines: ['{operator}', '{workload}, {status_text}', '{mw_text}', '{years}', '{place}', '{note}']
   link: '{source_url}'
 views:
   state:
