@@ -115,9 +115,10 @@ header.post > * {
 
 header.post .meta {
     order: 1;
-    font-size: 0.78rem;
-    letter-spacing: 0.02em;
-    color: var(--stone);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ink);
 }
 
 header.post h1 {
