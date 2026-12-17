@@ -396,9 +396,10 @@ body.index main {
 .list time {
     display: block;
     margin-top: 0.2rem;
-    color: var(--stone);
-    font-size: 0.78rem;
-    letter-spacing: 0.02em;
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
