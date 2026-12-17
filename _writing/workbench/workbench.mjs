@@ -258,8 +258,10 @@ function setViewYaml(text, view, cam) {
 const ORDER = ['title', 'date', 'page', 'note', 'start', 'credits'];
 function valueEnd(lines, i) {
     let end = i + 1;
-    for (let j = i + 1; j < lines.length && (/^\s+\S/.test(lines[j]) || /^\s*(#|$)/.test(lines[j])); j++)
-        if (!/^\s*(#|$)/.test(lines[j])) end = j + 1;
+    // an indented line is the value's own, a markdown heading ("  ## …") included; only a comment at the margin
+    // or a blank line may lie between it and the next key
+    for (let j = i + 1; j < lines.length && (/^\s+\S/.test(lines[j]) || /^(#|\s*$)/.test(lines[j])); j++)
+        if (!/^(#|\s*$)/.test(lines[j])) end = j + 1;
     return end;
 }
 function setTextYaml(text, key, value) {
