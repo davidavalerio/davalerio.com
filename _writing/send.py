@@ -129,7 +129,7 @@ def piece(name, test, note=None):
         if p["kind"] == "conversation":
             sys.exit("{} is a conversation; only writing and maps are emailed".format(name))
         url = "{}/writing/{}/".format(SITE, name)
-        meta = "{} · {}".format(KIND_LABEL[p["kind"]], p["date"].isoformat())
+        meta = "{}, {}".format(KIND_LABEL[p["kind"]], p["date"].isoformat())
         return ("writing:" + name, p["title"], email_html(p["title"], url, meta, p["subtitle"], offline(p), test, note), url,
                 post_page(p, maps))
     if name in pages:
@@ -146,7 +146,7 @@ def piece(name, test, note=None):
             # The credits' own paragraphs and list items carry the credits' small grey type
             small = '<{} style="margin: 0 0 0.5em; color: #6B7075; font-size: 12.5px; line-height: 1.5;">'
             body += '<div class="map-credits">{}</div>\n'.format(re.sub(r"<(p|ul|ol|li)>", lambda t: small.format(t.group(1)), md(m["credits"])))
-        meta = "Map · {}".format(m["date"].isoformat())
+        meta = "Map, {}".format(m["date"].isoformat())
         return ("map:" + name, m["title"], email_html(m["title"], url, meta, None, body, test, note), url,
                 map_page(name, m))
     sys.exit("no piece or map page named " + name)

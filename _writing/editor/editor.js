@@ -223,7 +223,7 @@ async function edit(name) {
 
     const status = () => {
         const published = note.status === 'published';
-        meta.textContent = `Essay · ${published ? note.date : note.status === 'draft' ? 'Draft' : 'Idea'}`;
+        meta.textContent = `Essay, ${published ? note.date : note.status === 'draft' ? 'Draft' : 'Idea'}`;
         state.textContent = [saved, published ? (note.live === 'live' && !dirty ? 'Live' : 'Changes Not Live') : ''].filter(Boolean).join(' · ');
         if (!busy && !go.armed) go.textContent = published ? 'Update' : 'Publish';
     };
