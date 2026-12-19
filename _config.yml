@@ -4,4 +4,6 @@ exclude:
   - CLAUDE.md
   - AGENTS.md
   - HISTORY.md
+  - MAPS.md
+  - SITE.md
   - README.md

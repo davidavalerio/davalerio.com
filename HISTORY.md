@@ -23,3 +23,7 @@ In November 2026 David had the archived `consulting.html` removed from the site.
 ## Homepage Leads With the Work
 
 In December 2026 the calling-card first screen (the Williston line drawing with the name card over it) and the three date lists beneath it gave way to a letterhead over the work: the newest maps as tiles and six featured pieces. The full lists moved to a Maps page and a Writing page, the podcasts to a section of the Writing page, and `home/hero-light.jpg` and `home/hero-phone-light.jpg` were removed.
+
+## Notes Aligned When the Editor Was Made
+
+When the essay editor was made, the published notes were brought in line with their live pages, the live page winning; the notes as they were are in `~/.local/share/editor/backup-2026-12-10/`.
