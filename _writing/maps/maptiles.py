@@ -21,6 +21,7 @@ from PIL import Image
 from pmtiles.tile import Compression, TileType, zxy_to_tileid
 from pmtiles.writer import write
 from rasterio.transform import from_bounds
+from rasterio.fill import fillnodata
 from rasterio.warp import Resampling, reproject
 from rasterio.windows import Window
 
@@ -88,7 +89,7 @@ def terrarium(h, steps=4):
     return np.stack([r, g, b]).astype(np.uint8)
 
 
-def terrain(dems, out, scratch, region, core, region_maxzoom, core_maxzoom, minzoom=5, size=256, steps=4):
+def terrain(dems, out, scratch, region, core, region_maxzoom, core_maxzoom, minzoom=5, size=256, steps=4, extend=False):
     """Terrarium-encoded elevation tiles.
 
     dems: GeoTIFFs in meters, coarsest first, each drawn over the one before;
@@ -97,6 +98,8 @@ def terrain(dems, out, scratch, region, core, region_maxzoom, core_maxzoom, minz
     smaller box tiled further, to core_maxzoom. steps: how many steps to a
     meter the heights are rounded to (4, a quarter meter, suits a 10 m DEM;
     LiDAR on flat ground needs finer, or its shading shows the steps as terraces).
+    extend: carry the heights at the DEMs' edge across the empty part of a tile
+    that holds some ground, so an archive shaded on its own ends without a cliff.
     """
     tiles = [t for z in range(minzoom, core_maxzoom + 1)
              for t in mercantile.tiles(*(region if z <= region_maxzoom else core), zooms=z)]
@@ -114,6 +117,8 @@ def terrain(dems, out, scratch, region, core, region_maxzoom, core_maxzoom, minz
                 reproject(rasterio.band(src, 1), h, src_nodata=0, dst_crs="EPSG:3857", dst_nodata=-32768,
                           dst_transform=from_bounds(b.left, b.bottom, b.right, b.top, size, size), init_dest_nodata=False,
                           resampling=Resampling.average if res > max(30, abs(src.transform.a)) else Resampling.bilinear)
+            if extend and (h > -32767).any() and (h <= -32767).any():
+                h = fillnodata(h, mask=h > -32767, max_search_distance=2 * size)
             h = h.astype(np.float64)
             h[h <= -32767] = 0
             png = io.BytesIO()

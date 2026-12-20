@@ -65,6 +65,7 @@ n = maptiles.terrain([coarse, fine], os.path.join(OUT, "terrain.pmtiles"), scrat
                      region_maxzoom=10, core_maxzoom=13, minzoom=8)
 print("terrain tiles:", n)
 # The site itself from the 1 m LiDAR, an archive of its own that the map shades over the regional relief.
+import numpy as np  # noqa: E402
 import rasterio  # noqa: E402
 from rasterio.warp import transform_bounds  # noqa: E402
 
@@ -74,16 +75,22 @@ with rasterio.open(lidar) as src:
     site = tuple(round(v, 5) for v in transform_bounds(src.crs, 4326, *src.bounds))
     z, prof = src.read(1), src.profile
 steep = os.path.join(scratch, "lidar-steep.tif")
+# Toward its edge the ground gives way, over 300 m, to a smoothed copy of itself, so the shading fades out there and
+# the heights carried past the edge (extend) are smooth too.
+from scipy.ndimage import gaussian_filter  # noqa: E402
+
+i, j = np.arange(z.shape[0])[:, None], np.arange(z.shape[1])[None, :]
+inward = np.clip(np.minimum(np.minimum(i, z.shape[0] - 1 - i), np.minimum(j, z.shape[1] - 1 - j)) / 300, 0, 1)
+z = inward * z + (1 - inward) * gaussian_filter(z, 150, mode="nearest")
 with rasterio.open(steep, "w", **prof) as dst:
-    dst.write((z.min() + (z - z.min()) * STEEPER).astype(z.dtype), 1)
+    dst.write((z.min() + (z - z.min()) * STEEPER).astype(prof["dtype"]), 1)
 n = maptiles.terrain([steep], os.path.join(OUT, "lidar.pmtiles"), scratch, region=site, core=site,
-                     region_maxzoom=17, core_maxzoom=17, minzoom=11, steps=32)
+                     region_maxzoom=17, core_maxzoom=17, minzoom=11, steps=32, extend=True)
 print("lidar tiles:", n, site)
 # The dated pictures, each cut into tiles by rio-pmtiles with the ground outside its square left clear.
 import glob  # noqa: E402
 import subprocess  # noqa: E402
 
-import numpy as np  # noqa: E402
 
 PICTURES = ("2014-08-14", "2015-10-12", "2025-07-01")          # before the rupture, during the cleanup, and the newest
 pictures = [f for f in sorted(glob.glob(os.path.join(SRC, "Imagery", "* NAIP.tif"))) if os.path.basename(f)[:10] in PICTURES]
