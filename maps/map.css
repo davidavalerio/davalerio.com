@@ -42,6 +42,14 @@
     --map-chloride-5: #7B1E22;
     --map-inferred: #7C8086;      /* a reach marked with no value: grey, since no colour of the scale is known for it */
     --map-sediment: #7A5A2E;
+    --map-trench: #D9772B;        /* remediation works, set to read on an aerial photograph and on paper alike */
+    --map-extraction: #1E7C8A;
+    --map-monitoring: #4E7A3A;
+    --map-dam: #274C77;
+    --map-wall: #A0306E;
+    --map-impact: #EFC406;
+    --map-boundary: #8C3B2A;
+    --map-cell: #D69A3C;
     --map-wide: min(82rem, calc(100vw - 3rem));
     --frame: #BDB7AC;   /* the edge of anything readers can move: maps and models */
 }
@@ -347,6 +355,19 @@ body.wide header.post {
 .map-presets button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+}
+
+/* A second row of a map's bar: the pictures a reader chooses among, after their label */
+
+.map-presets .break {
+    flex-basis: 100%;
+    height: 0;
+}
+
+.map-presets .label {
+    align-self: center;
+    font-size: 0.9rem;
+    color: var(--stone);
 }
 
 /* A timeline's bar, beneath its map: Previous, its cuts and Next in one row, the cuts sharing the row's

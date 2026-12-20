@@ -4,11 +4,12 @@ Run on the mini from the repo root under the print engine's Python:
 
     uv run --project _writing/print python _writing/maps/blacktail-creek-spill/tiles.py <scratch folder>
 
-Reads the Blacktail Creek Spill project in Drive without touching it (data.py beside this file builds it), fetches a
-coarser 3DEP elevation for the land around it, and writes into maps/blacktail-creek-spill/ vectors.pmtiles (the
-streams, water, highways and towns, and the dated points and reaches, each with the first and last cut it is drawn
-in and what a reader sees on clicking it), terrain.pmtiles, and one imagery-<date>.pmtiles for each aerial photograph
-in the project's Imagery folder (fetch_imagery.py reads them), to zoom 16.
+Reads the Blacktail Creek Spill project in Drive without touching it (data.py and works.py beside this file build
+it), fetches a coarser 3DEP elevation for the land around it, and writes into maps/blacktail-creek-spill/
+vectors.pmtiles (the streams, water, highways and towns; the remediation works, their lines and areas; the sampled
+places and the reaches; each with what a reader sees on clicking it), names.json (the numbers of the trenches and
+wells, set beside them from zoom 15.5), terrain.pmtiles, and one imagery-<date>.pmtiles, to zoom 16, for each of the
+three aerial photographs the map offers (PICTURES; fetch_imagery.py reads them into the project's Imagery folder).
 """
 import os
 import shutil
@@ -33,7 +34,25 @@ maptiles.vectors({
     "towns": q("name", "towns"),
     "reaches": q('kind, cls, "first", "last", title, why, source', "reaches"),
     "points": q('kind, cls, ring, "first", "last", title, l1, l2, l3, l4, l5, l6, l7, source', "points"),
+    "stations": q("kind, cls, ring, title, l1, l2, l3, l4, l5, l6, l7, source", "stations"),
+    "works": q("kind, title, l1, l2, l3, l4, l5, l6, source", "works"),
+    "works_lines": q("kind, title, why, source", "works_lines"),
+    "works_areas": q("kind, title, why, source", "works_areas"),
 }, os.path.join(OUT, "vectors.pmtiles"), scratch, minzoom=8, maxzoom=14)
+
+# The numbers of the trenches and wells, as names set beside their symbols once the map is close enough to tell them apart.
+import json  # noqa: E402
+
+import geopandas as gpd  # noqa: E402
+
+works = gpd.read_file(gpkg, layer="works", engine="pyogrio").to_crs(4326)
+works = works[works.kind.isin(["trench", "trench-removed", "extraction", "monitoring"])].sort_values(["kind", "title"])
+LAYER = {"trench": "trenches", "trench-removed": "trenches-removed", "extraction": "extraction", "monitoring": "monitoring"}   # each shows with its symbol's layer
+names = [[r.title.split(" Sumps ")[-1].split(" Sump ")[-1].split(" Well ")[-1], round(r.geometry.x, 6), round(r.geometry.y, 6), "city", 15.5, LAYER[r.kind]]
+         for r in works.itertuples()]
+with open(os.path.join(OUT, "names.json"), "w") as f:
+    json.dump(names, f, separators=(",", ":"))
+print("names:", len(names))
 
 # 3DEP at about 60 m over the land around the project's 10 m elevation, so tilted views have ground past its edge.
 coarse = maptiles.coarse((-104.2, 47.85, -103.0, 48.8), 32613, 57, scratch, "region-dem-blacktail")
@@ -50,8 +69,9 @@ import subprocess  # noqa: E402
 import numpy as np  # noqa: E402
 import rasterio  # noqa: E402
 
-pictures = sorted(glob.glob(os.path.join(SRC, "Imagery", "* NAIP.tif")))
-if not pictures:
+PICTURES = ("2014-08-14", "2015-10-12", "2025-07-01")          # before the rupture, during the cleanup, and the newest
+pictures = [f for f in sorted(glob.glob(os.path.join(SRC, "Imagery", "* NAIP.tif"))) if os.path.basename(f)[:10] in PICTURES]
+if len(pictures) != len(PICTURES):
     sys.exit("no pictures in the project's Imagery folder: run fetch_imagery.py and data.py, and move Imagery/ into the project")
 for tif in pictures:
     date, source = os.path.basename(tif)[:-4].split(" ", 1)
