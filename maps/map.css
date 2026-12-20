@@ -587,6 +587,11 @@ body.wide header.post {
     .map-side > .map-downloads {
         order: 2;
     }
+
+    .map-keyed > .map-about + .map-side > .map-credits,
+    .map-keyed > .map-about + .map-side > .map-legend + .map-downloads {
+        margin-top: 2.2rem;      /* the first thing after the note stands off from it */
+    }
 }
 
 /* While the map loads, its still stands in its box at the scale and centre the map opens at (maps/map.js) */
