@@ -1,16 +1,15 @@
 # The Blacktail Creek spill as a site map: where the release went and what was built to recover it. Tiles are built by
 # blacktail-creek-spill/tiles.py from the Blacktail Creek Spill project in Drive. Its three views each move the camera
-# (`moves: true`), and its three aerial photographs are a choice of their own beside the views: a raster layer with
-# `metadata: {picture: <button label>, note: …}` is one of them, `picture` names the one the map opens on, and its note
-# stands in the map's corner while it is in view.
+# (`moves: true`). At the site the ground is shaded from the 1 m LiDAR (`lidar`, over the regional relief). Its three
+# aerial photographs are a choice of their own beside the views: a raster layer with `metadata: {picture: <button
+# label>, note: …}` is one of them, none chosen as the map opens, and its note stands in the map's corner while it is in view.
 title: The Blacktail Creek Spill
 date: '2026-12-13'
 page: true
 moves: true
-picture: img-2015-10-12
 names: names.json
 note: >-
-  Between August 2014 and January 2015 a ruptured pipeline north of Williston, North Dakota, released about 700,000 barrels of oilfield produced water, a brine carrying oil, beside Blacktail Creek, which runs to the Little Muddy River and the Missouri. This map shows where the release went and what was built to recover it. The release area and the remediation works are drawn from the control measures maps the operator's contractor prepared in February, March, and April 2015, which the U.S. Environmental Protection Agency posted in its record of the response: interceptor trenches and sumps, groundwater extraction wells along a hydraulic wall, monitoring wells, containment dams, boom, skimmers, and cells for excavated soil. The remediation boundary is the one drawn in the consent decree of 2021. Downstream, each sampled place is colored by the highest chloride measured there, with its samples listed, and the stream is marked as it stood when the spill was discovered. The aerial photographs are from three days before the rupture, the autumn of the cleanup, and 2025. What the public record does not hold is not drawn: the works built after April 2015, the depth of excavation beyond the one figure EPA recorded, groundwater levels, and outlines for the 60 acres of contaminated groundwater and the 2,700 acres the court papers count as affected.
+  Between August 2014 and January 2015 a ruptured pipeline north of Williston, North Dakota, released about 700,000 barrels of oilfield produced water, a brine carrying oil, beside Blacktail Creek, which runs to the Little Muddy River and the Missouri. This map shows where the release went and what was built to recover it. The release area and the remediation works are drawn from the control measures maps the operator's contractor prepared in February, March, and April 2015, which the U.S. Environmental Protection Agency posted in its record of the response: interceptor trenches and sumps, groundwater extraction wells along a hydraulic wall, monitoring wells, containment dams, boom, skimmers, and cells for excavated soil. The remediation boundary is the one drawn in the consent decree of 2021. Downstream, each sampled place is colored by the highest chloride measured there, with its samples listed, and the stream is marked as it stood when the spill was discovered. The ground at the site is shaded from LiDAR flown between 2016 and 2021, after the works of 2015, and aerial photographs can be set under it from three days before the rupture, the autumn of the cleanup, and 2025. What the public record does not hold is not drawn: the works built after April 2015, the depth of excavation beyond the one figure EPA recorded, groundwater levels, and outlines for the 60 acres of contaminated groundwater and the 2,700 acres the court papers count as affected.
 start: works
 credits: |-
   - **Remediation Works:** Stantec, for Meadowlark Midstream Company, Control Measures maps of [2015-02-16](https://response.epa.gov/sites/9716/files/2015.02.17_Operations%20Site%20Map.pdf), [2015-03-14](https://response.epa.gov/sites/9716/files/2015.03.15_Operations%20Site%20Map.pdf), and [2015-04-04](https://response.epa.gov/sites/9716/files/2015.04.06%20-%20Control%20Measures%20Map.PDF), in the U.S. Environmental Protection Agency's [response archive](https://response.epa.gov/site/doc_list.aspx?site_id=9716) for the spill, placed against the 2014 aerial photograph they were drawn on.
@@ -24,6 +23,7 @@ credits: |-
   - **Rupture Location:** North Dakota Department of Health, [Incident 20150107160242](https://response.epa.gov/sites/9716/files/rptOilFieldSpillSummary1_OilGas.pdf), printed 2015-01-13.
   - **Aerial Photographs:** U.S. Department of Agriculture, Farm Service Agency, [National Agriculture Imagery Program](https://naip-usdaonline.hub.arcgis.com/), flown 2014-08-14, 2015-09-28 and 2015-10-12, and 2025-07-01.
   - **Streams and Water:** U.S. Geological Survey, [National Hydrography Dataset](https://www.usgs.gov/national-hydrography/national-hydrography-dataset), published 2023-12-17.
+  - **LiDAR:** U.S. Geological Survey, [3DEP 1 m DEM](https://www.usgs.gov/3d-elevation-program), survey ND_3DEPProcessing_D22, flown 2016-11-14 to 2021-04-29, published 2024-10-24.
   - **Elevation:** U.S. Geological Survey, [3DEP 1/3 arc-second DEM](https://www.usgs.gov/3d-elevation-program), published 2026-07-29.
   - **Highways and Towns:** U.S. Census Bureau, [TIGER/Line 2025](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) and 2025 cartographic boundary files.
 bounds: [-104.02, 48.06, -103.18, 48.56]
@@ -31,6 +31,7 @@ pictures: [-103.69, 48.35, -103.555, 48.44]
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
   relief: {type: raster-dem, url: terrain.pmtiles, encoding: terrarium, tileSize: 256, maxzoom: 13}
+  lidar: {type: raster-dem, url: lidar.pmtiles, encoding: terrarium, tileSize: 256, minzoom: 11, maxzoom: 17}
   img-2014-08-14: {type: raster, url: imagery-2014-08-14.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
   img-2015-10-12: {type: raster, url: imagery-2015-10-12.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
   img-2025-07-01: {type: raster, url: imagery-2025-07-01.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
@@ -44,6 +45,11 @@ layers:
   type: hillshade
   source: relief
   paint: {hillshade-shadow-color: --map-shadow, hillshade-highlight-color: --map-highlight, hillshade-accent-color: --map-shadow, hillshade-exaggeration: 0.35}
+- id: hillshade-lidar
+  type: hillshade
+  source: lidar
+  minzoom: 12
+  paint: {hillshade-shadow-color: --map-shadow, hillshade-highlight-color: --map-highlight, hillshade-accent-color: --map-shadow, hillshade-exaggeration: 0.6}
 - id: water
   type: fill
   source: vectors
@@ -303,22 +309,22 @@ views:
     center: [-103.6285, 48.4003]
     zoom: 14.3
     fit: 1.2
-    show: [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2025-07-01, boundary-casing, boundary, cells, cells-line, pipeline-casing, pipeline, impact, wall-casing, wall, boom, skimmers, dams, trenches-removed, trenches, extraction, rupture, rupture-ring, name-rupture]
-    alt: Blacktail Creek below the rupture in an aerial photograph of 2015, with the interceptor trenches, extraction wells, hydraulic wall, dams, and remediation boundary drawn on it.
+    show: [towns, hillshade, hillshade-lidar, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2025-07-01, boundary-casing, boundary, cells, cells-line, pipeline-casing, pipeline, impact, wall-casing, wall, boom, skimmers, dams, trenches-removed, trenches, extraction, rupture, rupture-ring, name-rupture]
+    alt: Blacktail Creek below the rupture over LiDAR relief, with the interceptor trenches, extraction wells, hydraulic wall, dams, and remediation boundary drawn on it.
     caption: The remediation works below the rupture, as of April 2015.
   release:
     preset: Release Area
     center: [-103.6384, 48.4011]
     zoom: 16.5
     fit: 1
-    show: [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2025-07-01, boundary-casing, boundary, cells, cells-line, pipeline-casing, pipeline, impact, wall-casing, wall, boom, skimmers, dams, trenches-removed, trenches, extraction, monitoring, rupture, rupture-ring, name-rupture]
+    show: [towns, hillshade, hillshade-lidar, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2025-07-01, boundary-casing, boundary, cells, cells-line, pipeline-casing, pipeline, impact, wall-casing, wall, boom, skimmers, dams, trenches-removed, trenches, extraction, monitoring, rupture, rupture-ring, name-rupture]
     alt: The rupture beside Blacktail Creek, with the outlines of excavation and visible impacts, the soil containment cells, the first interceptor trenches, and the monitoring wells.
     caption: The release area at the rupture.
   downstream:
     preset: Downstream Extent
     center: [-103.6, 48.268]
     zoom: 10.1
-    show: [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2025-07-01, boundary-casing, boundary, reach-casing, reach-inferred, reach-estimated, gauges, events, sediment, seeps, samples, rupture, rupture-ring,
+    show: [towns, hillshade, hillshade-lidar, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2025-07-01, boundary-casing, boundary, reach-casing, reach-inferred, reach-estimated, gauges, events, sediment, seeps, samples, rupture, rupture-ring,
       name-williston, name-blacktail, name-muddy, name-missouri, name-gauge, name-rupture]
     alt: The path of the release from the rupture down Blacktail Creek and the Little Muddy River to the Missouri at Williston, with each sampled place colored by its highest chloride.
     caption: The stream below the rupture, to the Missouri.

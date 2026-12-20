@@ -80,27 +80,29 @@ def feather(fine, coarse, out, trim=30, cells=80):
             dst.write(blended.astype(np.float32), 1)
 
 
-def terrarium(h):
-    v = np.round(np.clip(h, -32768, 32767) * 4) / 4 + 32768.0  # quarter-meter steps compress far better
+def terrarium(h, steps=4):
+    v = np.round(np.clip(h, -32768, 32767) * steps) / steps + 32768.0  # quarter-meter steps compress far better
     r = np.floor(v / 256)
     g = np.floor(v) - r * 256
     b = np.floor((v - np.floor(v)) * 256)
     return np.stack([r, g, b]).astype(np.uint8)
 
 
-def terrain(dems, out, scratch, region, core, region_maxzoom, core_maxzoom, minzoom=5, size=256):
+def terrain(dems, out, scratch, region, core, region_maxzoom, core_maxzoom, minzoom=5, size=256, steps=4):
     """Terrarium-encoded elevation tiles.
 
     dems: GeoTIFFs in meters, coarsest first, each drawn over the one before;
     a value of 0 counts as empty, so a finer DEM's blank edges let the coarser
     one show through. region: lon/lat box tiled up to region_maxzoom; core: the
-    smaller box tiled further, to core_maxzoom.
+    smaller box tiled further, to core_maxzoom. steps: how many steps to a
+    meter the heights are rounded to (4, a quarter meter, suits a 10 m DEM;
+    LiDAR on flat ground needs finer, or its shading shows the steps as terraces).
     """
     tiles = [t for z in range(minzoom, core_maxzoom + 1)
              for t in mercantile.tiles(*(region if z <= region_maxzoom else core), zooms=z)]
     tiles.sort(key=lambda t: zxy_to_tileid(t.z, t.x, t.y))   # the archive is written in its own tile order
     sources = [rasterio.open(d) for d in dems]
-    built = os.path.join(scratch, "terrain.pmtiles")
+    built = os.path.join(scratch, os.path.basename(out))
     with write(built) as archive:
         for t in tiles:
             b = mercantile.xy_bounds(t)
@@ -115,7 +117,7 @@ def terrain(dems, out, scratch, region, core, region_maxzoom, core_maxzoom, minz
             h = h.astype(np.float64)
             h[h <= -32767] = 0
             png = io.BytesIO()
-            Image.fromarray(np.moveaxis(terrarium(h), 0, -1)).save(png, "PNG", compress_level=9)
+            Image.fromarray(np.moveaxis(terrarium(h, steps), 0, -1)).save(png, "PNG", compress_level=9)
             archive.write_tile(zxy_to_tileid(t.z, t.x, t.y), png.getvalue())
         west, south, east, north = region
         e7 = lambda v: int(round(v * 1e7))

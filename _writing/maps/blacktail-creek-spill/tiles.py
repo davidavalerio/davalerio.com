@@ -8,7 +8,9 @@ Reads the Blacktail Creek Spill project in Drive without touching it (data.py an
 it), fetches a coarser 3DEP elevation for the land around it, and writes into maps/blacktail-creek-spill/
 vectors.pmtiles (the streams, water, highways and towns; the remediation works, their lines and areas; the sampled
 places and the reaches; each with what a reader sees on clicking it), names.json (the numbers of the trenches and
-wells, set beside them from zoom 15.5), terrain.pmtiles, and one imagery-<date>.pmtiles, to zoom 16, for each of the
+wells, set beside them from zoom 15.5), terrain.pmtiles, lidar.pmtiles (the 1 m LiDAR elevation at the site, which
+lidar.py reads, to zoom 17 in steps of 1/32 m, its heights stretched six times so the flat ground shades; it is for
+shading only), and one imagery-<date>.pmtiles, to zoom 16, for each of the
 three aerial photographs the map offers (PICTURES; fetch_imagery.py reads them into the project's Imagery folder).
 """
 import os
@@ -62,12 +64,26 @@ n = maptiles.terrain([coarse, fine], os.path.join(OUT, "terrain.pmtiles"), scrat
                      region=(-104.2, 47.9, -103.0, 48.75), core=(-104.02, 48.06, -103.18, 48.56),
                      region_maxzoom=10, core_maxzoom=13, minzoom=8)
 print("terrain tiles:", n)
+# The site itself from the 1 m LiDAR, an archive of its own that the map shades over the regional relief.
+import rasterio  # noqa: E402
+from rasterio.warp import transform_bounds  # noqa: E402
+
+lidar = os.path.join(SRC, "Elevation 1m.tif")
+STEEPER = 6          # the prairie is nearly flat: its heights are stretched about their lowest, for the shading alone
+with rasterio.open(lidar) as src:
+    site = tuple(round(v, 5) for v in transform_bounds(src.crs, 4326, *src.bounds))
+    z, prof = src.read(1), src.profile
+steep = os.path.join(scratch, "lidar-steep.tif")
+with rasterio.open(steep, "w", **prof) as dst:
+    dst.write((z.min() + (z - z.min()) * STEEPER).astype(z.dtype), 1)
+n = maptiles.terrain([steep], os.path.join(OUT, "lidar.pmtiles"), scratch, region=site, core=site,
+                     region_maxzoom=17, core_maxzoom=17, minzoom=11, steps=32)
+print("lidar tiles:", n, site)
 # The dated pictures, each cut into tiles by rio-pmtiles with the ground outside its square left clear.
 import glob  # noqa: E402
 import subprocess  # noqa: E402
 
 import numpy as np  # noqa: E402
-import rasterio  # noqa: E402
 
 PICTURES = ("2014-08-14", "2015-10-12", "2025-07-01")          # before the rupture, during the cleanup, and the newest
 pictures = [f for f in sorted(glob.glob(os.path.join(SRC, "Imagery", "* NAIP.tif"))) if os.path.basename(f)[:10] in PICTURES]
@@ -89,5 +105,5 @@ for tif in pictures:
                    check=True)
     shutil.copyfile(out, os.path.join(OUT, os.path.basename(out)))
     print(os.path.basename(out), source, round(os.path.getsize(out) / 1e6, 1), "MB")
-for f in ("vectors.pmtiles", "terrain.pmtiles"):
+for f in ("vectors.pmtiles", "terrain.pmtiles", "lidar.pmtiles"):
     print(f, round(os.path.getsize(os.path.join(OUT, f)) / 1e6, 1), "MB")
