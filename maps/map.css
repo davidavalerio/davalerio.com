@@ -565,6 +565,35 @@ body.wide header.post {
     }
 }
 
+/* On a screen too narrow for the key to stand beside the map, the key comes straight under the map (and a timeline's
+   cuts), above the note, and the sources and downloads after the note: the side column gives up its box so its parts
+   take their places in the page's one column */
+@media screen and (max-width: 71.99rem) {
+    .map-keyed {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .map-keyed > .map-side {
+        display: contents;
+    }
+
+    .map-keyed > .map-about {
+        order: 1;
+        width: 100%;
+    }
+
+    .map-side > .map-credits,
+    .map-side > .map-downloads {
+        order: 2;
+    }
+
+    .map-keyed > .map-about + .map-side > .map-credits,
+    .map-keyed > .map-about + .map-side > .map-legend + .map-downloads {
+        margin-top: 2.2rem;      /* the first thing after the note stands off from it */
+    }
+}
+
 /* While the map loads, its still stands in its box at the scale and centre the map opens at (maps/map.js) */
 @media screen {
     .still.placed {
