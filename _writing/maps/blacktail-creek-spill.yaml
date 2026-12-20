@@ -1,40 +1,38 @@
-# The Blacktail Creek spill, told as a timeline. Tiles are built by blacktail-creek-spill/tiles.py from the Blacktail
-# Creek Spill project in Drive. `timeline: true` makes its views a sequence of cuts: every view shows the same
-# layers, and a layer marked `metadata: {timed: true}` draws only the features whose first-to-last cuts hold the
-# view's place in the list, and a raster layer with `metadata: {cuts: [first, last], note: …}` is the picture under
-# those cuts, its note set in the map's corner. Each view's `preset` is its date on the timeline, its `heading` and
-# `text` what the page says of it beneath the map.
+# The Blacktail Creek spill as a site map: where the release went and what was built to recover it. Tiles are built by
+# blacktail-creek-spill/tiles.py from the Blacktail Creek Spill project in Drive. Its three views each move the camera
+# (`moves: true`), and its three aerial photographs are a choice of their own beside the views: a raster layer with
+# `metadata: {picture: <button label>, note: …}` is one of them, `picture` names the one the map opens on, and its note
+# stands in the map's corner while it is in view.
 title: The Blacktail Creek Spill
 date: '2026-12-13'
 page: true
-timeline: true
+moves: true
+picture: img-2015-10-12
+names: names.json
 note: >-
-  Between August 2014 and January 2015 a ruptured pipeline north of Williston, North Dakota, released about 700,000 barrels of oilfield produced water, a brine carrying oil, beside Blacktail Creek, which runs to the Little Muddy River and the Missouri. This map follows the spill in twelve dated cuts, from the summer before the rupture to the present, drawn from the federal court record and the U.S. Geological Survey's studies of the creek. Under each cut lies the public aerial photograph nearest its date, marked with the day it was taken. A measurement is a dot at the place and date it was taken. Between two measurements of one campaign the stream is shaded as an estimate, and where produced water is known to have passed but nothing was measured, the stream is marked without a value. Distances are measured along the mapped stream and run longer than the distances the studies name their sites by.
-start: before
+  Between August 2014 and January 2015 a ruptured pipeline north of Williston, North Dakota, released about 700,000 barrels of oilfield produced water, a brine carrying oil, beside Blacktail Creek, which runs to the Little Muddy River and the Missouri. This map shows where the release went and what was built to recover it. The release area and the remediation works are drawn from the control measures maps the operator's contractor prepared in February, March, and April 2015, which the U.S. Environmental Protection Agency posted in its record of the response: interceptor trenches and sumps, groundwater extraction wells along a hydraulic wall, monitoring wells, containment dams, boom, skimmers, and cells for excavated soil. The remediation boundary is the one drawn in the consent decree of 2021. Downstream, each sampled place carries every sample taken there, colored by the highest, and the stream is marked as it stood when the spill was discovered. The aerial photographs are from three days before the rupture, the autumn of the cleanup, and 2025. What the public record does not hold is not drawn: the works built after April 2015, the depth of excavation beyond the one figure EPA recorded, groundwater levels, and outlines for the 60 acres of contaminated groundwater and the 2,700 acres the court papers count as affected.
+start: works
 credits: |-
-  - **Court Record:** United States v. Summit Midstream Partners, LLC, D.N.D. No. 1:21-cr-00152, [Joint Factual Statement](https://www.justice.gov/file/1159396/dl?inline=), and United States and State of North Dakota v. Summit Midstream Partners, LLC, No. 1:21-cv-00161, [Complaint](https://www.justice.gov/enrd/consent-decree/file/1422091/dl) and [Consent Decree](https://www.justice.gov/enrd/consent-decree/file/1422086/dl), all filed 2021-08-05.
+  - **Remediation Works:** Stantec, for Meadowlark Midstream Company, Control Measures maps of [2015-02-16](https://response.epa.gov/sites/9716/files/2015.02.17_Operations%20Site%20Map.pdf), [2015-03-14](https://response.epa.gov/sites/9716/files/2015.03.15_Operations%20Site%20Map.pdf), and [2015-04-04](https://response.epa.gov/sites/9716/files/2015.04.06%20-%20Control%20Measures%20Map.PDF), in the U.S. Environmental Protection Agency's [response archive](https://response.epa.gov/site/doc_list.aspx?site_id=9716) for the spill, placed against the 2014 aerial photograph they were drawn on.
+  - **Depth and Excavation:** Weston Solutions, for U.S. EPA Region 8, [Removal Assessment Report, Blacktail Creek Spill](https://response.epa.gov/sites/9716/files/0001-1505-05%20Blacktail%20Creek%20Removal%20Assessment%20Report-FinalAll.pdf), April 2015.
+  - **Groundwater Results:** Stantec, [Final Groundwater Sampling Results](https://response.epa.gov/sites/9716/files/Stantec_GroundwaterDetections_All.xlsx), 2015-01-14 to 2015-02-11, in the same archive.
+  - **Remediation Boundary:** United States and State of North Dakota v. Summit Midstream Partners, LLC, D.N.D. No. 1:21-cv-00161, [Consent Decree](https://www.justice.gov/enrd/consent-decree/file/1422086/dl), Appendix C, lodged 2021-08-05.
+  - **Court Record:** United States v. Summit Midstream Partners, LLC, D.N.D. No. 1:21-cr-00152, [Joint Factual Statement](https://www.justice.gov/file/1159396/dl?inline=), and the [Complaint](https://www.justice.gov/enrd/consent-decree/file/1422091/dl) in No. 1:21-cv-00161, both filed 2021-08-05.
   - **Samples of 2015 to 2017:** Jaeschke and others, 2020, [Geochemistry Data from Samples Collected in 2015-2017 to Study an OG Wastewater Spill in Blacktail Creek, North Dakota](https://doi.org/10.5066/P961J30G), U.S. Geological Survey data release.
   - **Studies:** Cozzarelli and others, 2017, [Environmental signatures and effects of an oil and gas wastewater spill in the Williston Basin, North Dakota](https://doi.org/10.1016/j.scitotenv.2016.11.157), and Cozzarelli and others, 2021, [Geochemical and geophysical indicators of oil and gas wastewater can trace potential exposure pathways following releases to surface waters](https://doi.org/10.1016/j.scitotenv.2020.142909), Science of the Total Environment.
   - **Gauge Records:** U.S. Geological Survey, National Water Information System, stations [06331000](https://waterdata.usgs.gov/monitoring-location/06331000/) and [06330515](https://waterdata.usgs.gov/monitoring-location/06330515/), pulled 2026-12-13.
   - **Rupture Location:** North Dakota Department of Health, [Incident 20150107160242](https://response.epa.gov/sites/9716/files/rptOilFieldSpillSummary1_OilGas.pdf), printed 2015-01-13.
-  - **Aerial Photographs:** U.S. Department of Agriculture, Farm Service Agency, [National Agriculture Imagery Program](https://naip-usdaonline.hub.arcgis.com/), flown 2014-08-14, 2015-09-28 and 2015-10-12, 2016-07-24 and 2016-07-25, 2017-10-04, 2021-09-28, and 2025-07-01.
+  - **Aerial Photographs:** U.S. Department of Agriculture, Farm Service Agency, [National Agriculture Imagery Program](https://naip-usdaonline.hub.arcgis.com/), flown 2014-08-14, 2015-09-28 and 2015-10-12, and 2025-07-01.
   - **Streams and Water:** U.S. Geological Survey, [National Hydrography Dataset](https://www.usgs.gov/national-hydrography/national-hydrography-dataset), published 2023-12-17.
   - **Elevation:** U.S. Geological Survey, [3DEP 1/3 arc-second DEM](https://www.usgs.gov/3d-elevation-program), published 2026-07-29.
   - **Highways and Towns:** U.S. Census Bureau, [TIGER/Line 2025](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) and 2025 cartographic boundary files.
-  - **After 2021:** Summit Midstream Corporation, [Form 10-Q for the quarter ended 2026-09-30](https://www.sec.gov/Archives/edgar/data/0002024218/000202421826000096/smc-20260930.htm); U.S. Department of Justice, [sentencing announcement](https://www.justice.gov/archives/opa/pr/pipeline-company-sentenced-largest-ever-inland-oil-spill).
 bounds: [-104.02, 48.06, -103.18, 48.56]
 pictures: [-103.69, 48.35, -103.555, 48.44]
-scales:
-- {label: Blacktail Creek, center: [-103.62, 48.394], zoom: 13.1, fit: 1.3}
-- {label: Whole Path, center: [-103.6, 48.268], zoom: 10.1}
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
   relief: {type: raster-dem, url: terrain.pmtiles, encoding: terrarium, tileSize: 256, maxzoom: 13}
   img-2014-08-14: {type: raster, url: imagery-2014-08-14.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
   img-2015-10-12: {type: raster, url: imagery-2015-10-12.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
-  img-2016-07-24: {type: raster, url: imagery-2016-07-24.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
-  img-2017-10-04: {type: raster, url: imagery-2017-10-04.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
-  img-2021-09-28: {type: raster, url: imagery-2021-09-28.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
   img-2025-07-01: {type: raster, url: imagery-2025-07-01.pmtiles, tileSize: 256, minzoom: 11, maxzoom: 16}
 layers:
 - id: towns
@@ -79,123 +77,175 @@ layers:
   type: raster
   source: img-2014-08-14
   minzoom: 11
-  metadata: {cuts: [1, 6], note: 'Aerial photograph of August 14, 2014, three days before the rupture (USDA NAIP)'}
+  metadata: {picture: Aug 2014, note: 'Aerial photograph of August 14, 2014, three days before the rupture (USDA NAIP)'}
   paint: {raster-resampling: linear, raster-fade-duration: 0}
 - id: img-2015-10-12
   type: raster
   source: img-2015-10-12
   minzoom: 11
-  metadata: {cuts: [7, 8], note: 'Aerial photograph of September 28 and October 12, 2015 (USDA NAIP)'}
-  paint: {raster-resampling: linear, raster-fade-duration: 0}
-- id: img-2016-07-24
-  type: raster
-  source: img-2016-07-24
-  minzoom: 11
-  metadata: {cuts: [9, 9], note: 'Aerial photograph of July 24 and 25, 2016 (USDA NAIP)'}
-  paint: {raster-resampling: linear, raster-fade-duration: 0}
-- id: img-2017-10-04
-  type: raster
-  source: img-2017-10-04
-  minzoom: 11
-  metadata: {cuts: [10, 10], note: 'Aerial photograph of October 4, 2017 (USDA NAIP)'}
-  paint: {raster-resampling: linear, raster-fade-duration: 0}
-- id: img-2021-09-28
-  type: raster
-  source: img-2021-09-28
-  minzoom: 11
-  metadata: {cuts: [11, 11], note: 'Aerial photograph of September 28, 2021 (USDA NAIP)'}
+  metadata: {picture: Fall 2015, note: 'Aerial photograph of September 28 and October 12, 2015, during the cleanup (USDA NAIP)'}
   paint: {raster-resampling: linear, raster-fade-duration: 0}
 - id: img-2025-07-01
   type: raster
   source: img-2025-07-01
   minzoom: 11
-  metadata: {cuts: [12, 12], note: 'Aerial photograph of July 1, 2025 (USDA NAIP)'}
+  metadata: {picture: Jul 2025, note: 'Aerial photograph of July 1, 2025 (USDA NAIP)'}
   paint: {raster-resampling: linear, raster-fade-duration: 0}
+- id: boundary-casing
+  type: line
+  source: vectors
+  source-layer: works_areas
+  filter: ['==', [get, kind], boundary]
+  paint: {line-color: --paper, line-opacity: 0.8, line-width: 4}
+- id: boundary
+  type: line
+  source: vectors
+  source-layer: works_areas
+  filter: ['==', [get, kind], boundary]
+  paint: {line-color: --map-boundary, line-width: 1.8, line-dasharray: [4, 2]}
+- id: cells
+  type: fill
+  source: vectors
+  source-layer: works_areas
+  filter: ['==', [get, kind], cell]
+  paint: {fill-color: --map-cell, fill-opacity: 0.45}
+- id: cells-line
+  type: line
+  source: vectors
+  source-layer: works_areas
+  filter: ['==', [get, kind], cell]
+  paint: {line-color: --map-cell, line-width: 1.6}
 - id: reach-casing
   type: line
   source: vectors
   source-layer: reaches
-  metadata: {timed: true}
+  filter: [all, ['<=', [get, first], 5], ['>=', [get, last], 5]]
   paint: {line-color: --paper, line-opacity: 0.85, line-width: [interpolate, [linear], [zoom], 9, 8, 13, 12]}
 - id: reach-inferred
   type: line
   source: vectors
   source-layer: reaches
-  metadata: {timed: true}
-  filter: ['==', [get, kind], inferred]
+  filter: [all, ['==', [get, kind], inferred], ['<=', [get, first], 5], ['>=', [get, last], 5]]
   paint: {line-color: --map-inferred, line-width: [interpolate, [linear], [zoom], 9, 5, 13, 8], line-dasharray: [1, 0.6]}
 - id: reach-estimated
   type: line
   source: vectors
   source-layer: reaches
-  metadata: {timed: true}
-  filter: ['==', [get, kind], estimated]
-  paint:
-    line-color: [match, [get, cls], 2, --map-chloride-2, 3, --map-chloride-3, 4, --map-chloride-4, 5, --map-chloride-5, --map-chloride-1]
-    line-width: [interpolate, [linear], [zoom], 9, 5, 13, 8]
-    line-dasharray: [1, 0.6]
-- id: reach-cleanup
+  filter: [all, ['==', [get, kind], estimated], ['<=', [get, first], 5], ['>=', [get, last], 5]]
+  paint: {line-color: --map-chloride-5, line-width: [interpolate, [linear], [zoom], 9, 5, 13, 8], line-dasharray: [1, 0.6]}
+- id: pipeline-casing
   type: line
   source: vectors
-  source-layer: reaches
-  metadata: {timed: true}
-  filter: ['==', [get, kind], cleanup]
-  paint: {line-color: --map-well, line-width: [interpolate, [linear], [zoom], 9, 4, 13, 7], line-dasharray: [0.25, 0.75]}
+  source-layer: works_lines
+  filter: ['==', [get, kind], pipeline]
+  paint: {line-color: --paper, line-opacity: 0.8, line-width: 3.6}
+- id: pipeline
+  type: line
+  source: vectors
+  source-layer: works_lines
+  filter: ['==', [get, kind], pipeline]
+  paint: {line-color: --map-well, line-width: 1.4}
+- id: impact
+  type: line
+  source: vectors
+  source-layer: works_lines
+  minzoom: 14
+  filter: ['==', [get, kind], impact]
+  paint: {line-color: --map-impact, line-width: [interpolate, [linear], [zoom], 14, 1, 17, 2.4]}
+- id: wall-casing
+  type: line
+  source: vectors
+  source-layer: works_lines
+  filter: ['==', [get, kind], wall]
+  paint: {line-color: --paper, line-width: [interpolate, [linear], [zoom], 12, 5, 16, 9]}
+- id: wall
+  type: line
+  source: vectors
+  source-layer: works_lines
+  filter: ['==', [get, kind], wall]
+  paint: {line-color: --map-wall, line-width: [interpolate, [linear], [zoom], 12, 3, 16, 5.5]}
+- id: boom
+  type: circle
+  source: vectors
+  source-layer: works
+  filter: ['==', [get, kind], boom]
+  paint: {circle-radius: [interpolate, [linear], [zoom], 12, 1.8, 15, 3.2], circle-color: --paper, circle-stroke-color: --map-well, circle-stroke-width: 1.3}
+- id: skimmers
+  type: circle
+  source: vectors
+  source-layer: works
+  filter: ['==', [get, kind], skimmer]
+  paint: {circle-radius: [interpolate, [linear], [zoom], 12, 1.8, 15, 3.2], circle-color: --map-well, circle-stroke-color: --paper, circle-stroke-width: 1.1}
+- id: dams
+  type: circle
+  source: vectors
+  source-layer: works
+  filter: ['==', [get, kind], dam]
+  paint: {circle-radius: [interpolate, [linear], [zoom], 12, 3.3, 15, 6], circle-color: --map-dam, circle-stroke-color: --paper, circle-stroke-width: 1.4}
+- id: trenches-removed
+  type: circle
+  source: vectors
+  source-layer: works
+  filter: ['==', [get, kind], trench-removed]
+  paint: {circle-radius: [interpolate, [linear], [zoom], 12, 2.8, 15, 5], circle-color: --paper, circle-stroke-color: --map-trench, circle-stroke-width: 2, circle-opacity: 0.75}
+- id: trenches
+  type: circle
+  source: vectors
+  source-layer: works
+  filter: ['==', [get, kind], trench]
+  paint: {circle-radius: [interpolate, [linear], [zoom], 12, 3.0, 15, 5.5], circle-color: --map-trench, circle-stroke-color: --paper, circle-stroke-width: 1.4}
+- id: extraction
+  type: circle
+  source: vectors
+  source-layer: works
+  filter: ['==', [get, kind], extraction]
+  paint: {circle-radius: [interpolate, [linear], [zoom], 12, 3.0, 15, 5.5], circle-color: --map-extraction, circle-stroke-color: --paper, circle-stroke-width: 1.4}
+- id: monitoring
+  type: circle
+  source: vectors
+  source-layer: works
+  filter: ['==', [get, kind], monitoring]
+  paint: {circle-radius: [interpolate, [linear], [zoom], 12, 3.0, 15, 5.5], circle-color: --map-monitoring, circle-stroke-color: --paper, circle-stroke-width: 1.4}
 - id: gauges
   type: circle
   source: vectors
   source-layer: points
-  metadata: {timed: true}
   filter: ['==', [get, kind], gauge]
   paint: {circle-radius: 4.5, circle-color: --paper, circle-stroke-color: --map-well, circle-stroke-width: 1.6}
 - id: events
   type: circle
   source: vectors
   source-layer: points
-  metadata: {timed: true}
   filter: ['==', [get, kind], event]
   paint: {circle-radius: 4.5, circle-color: --map-city-line, circle-stroke-color: --paper, circle-stroke-width: 1.4}
 - id: sediment
   type: circle
   source: vectors
-  source-layer: points
-  metadata: {timed: true}
+  source-layer: stations
   filter: ['==', [get, ring], 1]
   paint: {circle-radius: 15, circle-color: --paper, circle-opacity: 0.5, circle-stroke-color: --map-sediment, circle-stroke-width: 2.6}
 - id: seeps
   type: circle
   source: vectors
-  source-layer: points
-  metadata: {timed: true}
+  source-layer: stations
   filter: ['==', [get, kind], seep]
-  paint:
-    circle-radius: 10
-    circle-color: [match, [get, cls], 2, --map-chloride-2, 3, --map-chloride-3, 4, --map-chloride-4, 5, --map-chloride-5, --map-chloride-1]
-    circle-stroke-color: --map-water
-    circle-stroke-width: 2.6
+  paint: {circle-radius: 10, circle-color: [match, [get, cls], 2, --map-chloride-2, 3, --map-chloride-3, 4, --map-chloride-4, 5, --map-chloride-5, --map-chloride-1], circle-stroke-color: --map-water, circle-stroke-width: 2.6}
 - id: samples
   type: circle
   source: vectors
-  source-layer: points
-  metadata: {timed: true}
+  source-layer: stations
   filter: ['==', [get, kind], sample]
-  paint:
-    circle-radius: 6.5
-    circle-color: [match, [get, cls], 2, --map-chloride-2, 3, --map-chloride-3, 4, --map-chloride-4, 5, --map-chloride-5, --map-chloride-1]
-    circle-stroke-color: --map-well
-    circle-stroke-width: 1.3
+  paint: {circle-radius: 6.5, circle-color: [match, [get, cls], 2, --map-chloride-2, 3, --map-chloride-3, 4, --map-chloride-4, 5, --map-chloride-5, --map-chloride-1], circle-stroke-color: --map-well, circle-stroke-width: 1.3}
 - id: rupture
   type: circle
   source: vectors
-  source-layer: points
-  metadata: {timed: true}
+  source-layer: works
   filter: ['==', [get, kind], rupture]
   paint: {circle-radius: 4, circle-color: --map-well, circle-stroke-color: --paper, circle-stroke-width: 1.5}
 - id: rupture-ring
   type: circle
   source: vectors
-  source-layer: points
-  metadata: {timed: true}
+  source-layer: works
   filter: ['==', [get, kind], rupture]
   paint: {circle-radius: 9, circle-opacity: 0, circle-stroke-color: --map-well, circle-stroke-width: 1.6}
 labels:
@@ -226,13 +276,17 @@ labels:
     kind: town
     anchor: left
 popup:
+- layer: [trenches, trenches-removed, extraction, monitoring, dams, boom, skimmers, rupture]
+  title: '{title}'
+  lines: ['{l1}', '{l2}', '{l3}', '{l4}', '{l5}', '{l6}']
+  link: '{source}'
+- layer: [wall, pipeline, impact, cells, boundary]
+  title: '{title}'
+  lines: ['{why}']
+  link: '{source}'
 - layer: [samples, seeps]
   title: '{title}'
   lines: ['{l1}', '{l2}', '{l3}', '{l4}', '{l5}', '{l6}', '{l7}']
-  link: '{source}'
-- layer: rupture
-  title: '{title}'
-  lines: ['{l1}', '{l2}', '{l3}', '{l4}', '{l5}']
   link: '{source}'
 - layer: events
   title: '{title}'
@@ -242,225 +296,71 @@ popup:
   title: '{title}'
   lines: ['{l1}', '{l2}', '{l3}']
   link: '{source}'
-- layer: reach-estimated
-  title: '{title}'
-  lines: ['{why}']
-  link: '{source}'
-- layer: reach-inferred
-  title: '{title}'
-  lines: ['{why}']
-  link: '{source}'
-- layer: reach-cleanup
+- layer: [reach-estimated, reach-inferred]
   title: '{title}'
   lines: ['{why}']
   link: '{source}'
 views:
-  before:
-    preset: Jul 2014
-    heading: Before the Rupture
-    text: |-
-      **What Happened:** Summit Midstream's Marmon Water Gathering System, about 96 miles of buried pipe carrying produced water from some 37 well pads to disposal wells, went into service with no working meter at its outlet, so what went in could not be checked against what came out. From July 17 the pressure at the well pad nearest the later break held above 500 pounds per square inch.
-
-      **What Was Observed:** No water sample from Blacktail Creek for this date is in the record. At the gauge on the Little Muddy River, chloride samples since 1972 had a median of 8.1 mg/L and had never passed 89. The aerial photograph under this cut was flown on August 14, 2014, three days before the rupture.
-
-      **What Is Inferred or Unknown:** The creek's chemistry before the spill was never measured. The upstream reference sites of the later studies are places above the rupture, sampled afterward.
-    center: [-103.62, 48.394]
-    zoom: 13.1
-    fit: 1.3
-    show: &base [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2016-07-24, img-2017-10-04, img-2021-09-28, img-2025-07-01,
-      reach-casing, reach-inferred, reach-estimated, reach-cleanup,
-      gauges, events, sediment, seeps, samples, rupture, rupture-ring, name-williston, name-blacktail, name-muddy, name-missouri, name-gauge]
-    alt: Blacktail Creek winding east to the Little Muddy River over shaded relief, before the rupture.
-    caption: July 2014, before the rupture.
-  rupture:
-    preset: Aug 2014
-    heading: The Rupture
-    text: |-
-      **What Happened:** About midnight on August 16 to 17, 2014, the pipe broke about 178 feet west of the creek. Pressure at the nearest well pad fell below 100 pounds per square inch and stayed largely below 200. The line kept running.
-
-      **What Was Observed:** A satellite photograph of August 28 shows a dark crescent on the ground curving toward the creek. Aerial photographs of September 7 and 16 show the creek discolored below that place and not above it.
-
-      **What Is Inferred or Unknown:** How far downstream the discoloration ran is not recorded, and no water was sampled. The photographs are described in the court papers and were not seen for this map.
-    center: [-103.62, 48.394]
-    zoom: 13.1
-    fit: 1.3
-    show: &cuts [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2016-07-24, img-2017-10-04, img-2021-09-28, img-2025-07-01,
-      reach-casing, reach-inferred, reach-estimated, reach-cleanup,
-      gauges, events, sediment, seeps, samples, rupture, rupture-ring, name-williston, name-blacktail, name-muddy, name-missouri, name-gauge, name-rupture]
-    alt: The rupture marked beside Blacktail Creek, with the point where the release reached the creek.
-    caption: August and September 2014, the rupture.
-  october:
-    preset: Oct 2014
-    heading: The Gauge Records It
-    text: |-
-      **What Happened:** On October 14 Summit's construction manager wrote of extreme low pressure on the system and a colleague answered that the company might want to consider shutting down. It did not. The well operator later reported about 115,000 barrels missing for the month.
-
-      **What Was Observed:** On October 20 a U.S. Geological Survey sample at the Little Muddy gauge held 406 mg/L of chloride, the highest in the station's record, and the complaint reports that isotope analysis of it showed produced water. A landowner downstream noticed the creek running rusty and slimy.
-
-      **What Is Inferred or Unknown:** Produced water had reached the gauge by October 20. The route to it is inferred from the connected stream; nothing was measured along it, and its concentration is unknown. The 115,000 barrels is a shortfall in the operator's accounts, not a measured discharge.
+  works:
+    preset: Remediation Works
+    center: [-103.6285, 48.4003]
+    zoom: 14.3
+    fit: 1.2
+    show: [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2025-07-01, boundary-casing, boundary, cells, cells-line, pipeline-casing, pipeline, impact, wall-casing, wall, boom, skimmers, dams, trenches-removed, trenches, extraction, rupture, rupture-ring, name-rupture]
+    alt: Blacktail Creek below the rupture in an aerial photograph of 2015, with the interceptor trenches, extraction wells, hydraulic wall, dams, and remediation boundary drawn on it.
+    caption: The remediation works below the rupture, as of April 2015.
+  release:
+    preset: Release Area
+    center: [-103.6384, 48.4011]
+    zoom: 16.5
+    fit: 1
+    show: [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2025-07-01, boundary-casing, boundary, cells, cells-line, pipeline-casing, pipeline, impact, wall-casing, wall, boom, skimmers, dams, trenches-removed, trenches, extraction, monitoring, rupture, rupture-ring, name-rupture]
+    alt: The rupture beside Blacktail Creek, with the outlines of excavation and visible impacts, the soil containment cells, the first interceptor trenches, and the monitoring wells.
+    caption: The release area at the rupture.
+  downstream:
+    preset: Downstream Extent
     center: [-103.6, 48.268]
     zoom: 10.1
-    show: *cuts
-    alt: The stream from the rupture to the Little Muddy gauge marked as a reach produced water passed through, with the gauge's sample of October 20, 2014.
-    caption: October 2014, the gauge records it.
-  december:
-    preset: Dec 2014
-    heading: Open Water in Winter
-    text: |-
-      **What Happened:** On December 3, 10, and 16 the well operator asked Summit to explain the missing volume, about 4,900 barrels a day by its count. Summit's outlet meters, bought in August, were powered on December 24. Over the ten days that followed they counted 67,007 barrels into the pipe and 9,177 out.
-
-      **What Was Observed:** An aerial photograph of December 10 shows the creek under ice and snow above the rupture and open below it. The landowner downstream reported the creek flowing all winter, which was unusual in freezing temperatures.
-
-      **What Is Inferred or Unknown:** Blacktail Creek is marked to its confluence, where brine was measured on January 7. Nothing was measured in December, and how far down the Little Muddy the water was affected then is not recorded.
-    center: [-103.62, 48.394]
-    zoom: 13.1
-    fit: 1.3
-    show: *cuts
-    alt: Blacktail Creek from the rupture to its confluence marked as a reach produced water passed through.
-    caption: December 2014, open water in winter.
-  discovery:
-    preset: Jan 2015
-    heading: Discovery
-    text: |-
-      **What Happened:** On the afternoon of January 6, 2015, a contractor saw the creek flowing at the Highway 85 crossing while the land around it was frozen. A pipeline operator tasted the water and found it salty, and the line was shut in that evening. The break was found the next morning, and that afternoon Summit reported an unknown quantity of saltwater. By January 10 an analysis inside the company put the loss above 700,000 barrels since August. Summit reported 70,878 barrels to the state on January 13 and about 70,000 to the federal response center on January 21, figures drawn from the last two weeks of metering.
-
-      **What Was Observed:** Three samples of January 7 in Blacktail Creek held 53,983 to 91,971 mg/L of chloride, and a fourth at the confluence 76,976. The gauge on the Little Muddy measured 134 mg/L on January 16.
-
-      **What Is Inferred or Unknown:** The court record does not say where on the creek the three samples were taken, so the creek is marked from them as a whole. Between the confluence and the gauge nothing was measured.
-    center: [-103.6, 48.268]
-    zoom: 10.1
-    show: *cuts
-    alt: Blacktail Creek marked in the darkest chloride class from the rupture to its confluence, with samples at the confluence and the gauge.
-    caption: January 2015, discovery.
-  february:
-    preset: Feb 2015
-    heading: First Sampling, Under Ice
-    text: |-
-      **What Happened:** The cleanup had begun in January: the creek below the rupture was dammed, its water led around the contaminated ground, and the groundwater pumped. From February 9 to 13 the U.S. Geological Survey sampled seven sites through the ice.
-
-      **What Was Observed:** Chloride was 1,030 mg/L at the site the study calls 4.7 km and 783 at 7.2 km, against 10.8 upstream. At the gauge it was 123, against 15.4 at the Little Muddy reference. At the spill site itself it was 16.4, near the reference: the water sampled there was creek water led around the cleanup. Bed sediment at 4.7 km held 166 Bq/kg of radium-226, against 12 upstream.
-
-      **What Is Inferred or Unknown:** Chloride is estimated between the two downstream sites. No estimate is carried through the cleanup reach or below the confluence, where the Little Muddy dilutes what the creek delivers.
-    center: [-103.6, 48.268]
-    zoom: 10.1
-    show: *cuts
-    alt: The seven sites sampled in February 2015 colored by chloride, the cleanup reach below the rupture, and an estimated reach between two sites.
-    caption: February 2015, first sampling, under ice.
-  response:
-    preset: Spring 2015
-    heading: The Cleanup
-    text: |-
-      **What Happened:** Through the spring the cleanup reach was held behind dams, about 10,000 square meters of surface soil and sediment were removed at the site, and six miles of road were built for the work. Oil removal was generally complete in May. The groundwater was pumped so heavily that the creek through the reach largely stopped flowing.
-
-      **What Was Observed:** A temporary gauge 2.6 km below the rupture recorded no flow on 129 of the 256 days it ran, March to November. On March 10, in spring runoff, the Little Muddy gauge measured 3.79 mg/L of chloride.
-
-      **What Is Inferred or Unknown:** The response agencies' own sampling and maps of the works for these months are not drawn here.
-    center: [-103.62, 48.394]
-    zoom: 13.1
-    fit: 1.3
-    show: *cuts
-    alt: The cleanup reach of Blacktail Creek below the rupture, with the temporary gauge.
-    caption: March to May 2015, the cleanup.
-  june-2015:
-    preset: Jun 2015
-    heading: Six Months On
-    text: |-
-      **What Happened:** The U.S. Geological Survey returned from June 15 to 28. With the pumping, the creek through the cleanup reach was largely not flowing.
-
-      **What Was Observed:** Chloride was 259 mg/L at 4.7 km and 157 at 7.2 km, against 14.3 upstream. At the gauge it was 20, and the study reports the spill's chloride signature no longer detectable there. Bed sediment at the spill site held 464 Bq/kg of radium-226, against 17 upstream and 30 at the same site in February; at 4.7 km it held 159.
-
-      **What Is Inferred or Unknown:** Chloride is estimated between the two downstream sites, and nowhere else.
-    center: [-103.62, 48.394]
-    zoom: 13.1
-    fit: 1.3
-    show: *cuts
-    alt: The sites sampled in June 2015 along Blacktail Creek colored by chloride, two ringed for radium in their sediment.
-    caption: June 2015, six months on.
-  june-2016:
-    preset: Jun 2016
-    heading: Clear Water, Marked Sediment
-    text: |-
-      **What Happened:** The U.S. Geological Survey sampled a third time. The complaint states that contaminated groundwater went on discharging to the creek throughout 2016.
-
-      **What Was Observed:** Stream chloride was near the reference: 18.7 and 18.6 mg/L at the two downstream sites, against 14.1 upstream. Floodplain sediment at 4.7 km held 430 Bq/kg of radium-226 in its top 5 centimeters, and 36 and 29 in the layers beneath.
-
-      **What Is Inferred or Unknown:** The 2021 study could not quantify produced water in the stream this year. That is not a finding that none remained.
-    center: [-103.62, 48.394]
-    zoom: 13.1
-    fit: 1.3
-    show: *cuts
-    alt: The sites sampled in June 2016 along Blacktail Creek, all in the lowest chloride class, one ringed for radium in its floodplain sediment.
-    caption: June 2016, clear water, marked sediment.
-  june-2017:
-    preset: Jun 2017
-    heading: Seeps
-    text: |-
-      **What Happened:** The U.S. Geological Survey sampled a fourth time and surveyed the banks with electromagnetic instruments. Eleven dams had been built in the cleanup reach since the spill.
-
-      **What Was Observed:** Chloride was 30.6 mg/L at 4.7 km and 42.5 at 7.2 km, against 19.5 upstream. Water seeping from the bank at 7.2 km held 625, against 20.2 at a seep by the upstream reference. The radium in the bed sediment was now highest at 7.2 km, at 132 Bq/kg; at 4.7 km, where it had been 166, it was 22.7. The survey found higher electrical conductivity under the bank beside the seep.
-
-      **What Is Inferred or Unknown:** The study concludes that sediment and bank seeps can be lasting sources of what the spill left. Chloride is estimated between the two downstream sites.
-    center: [-103.62, 48.394]
-    zoom: 13.1
-    fit: 1.3
-    show: *cuts
-    alt: The sites sampled in June 2017 along Blacktail Creek, with a bank seep near the confluence in a higher chloride class than the stream.
-    caption: June 2017, seeps.
-  court:
-    preset: '2021'
-    heading: The Court Record
-    text: |-
-      **What Happened:** On August 5, 2021, the United States filed criminal and civil cases. In a statement filed that day Summit admitted that the pipe leaked about 700,000 barrels over five months and that it failed to report the discharge as the law required. The consent decree was approved on September 28. On December 6 the company was sentenced to a $15 million fine and three years of probation, beside a $20 million civil penalty.
-
-      **What the Record States:** Two million barrels of surface water and groundwater had been removed, the release had passed beneath about 60 acres and contaminated the groundwater there, 2,700 acres or more were affected by the spill or the cleanup, and more than 30 miles of waterways were contaminated. Groundwater recovery was still running. The decree sets 250 mg/L of chloride as the target for groundwater and surface water at the site.
-
-      **What Is Inferred or Unknown:** Neither acreage has an outline in the papers used here, so neither is drawn. Nothing was sampled for this date.
-    center: [-103.62, 48.394]
-    zoom: 13.1
-    fit: 1.3
-    show: *cuts
-    alt: The rupture and the cleanup reach of Blacktail Creek as the court record of 2021 describes them.
-    caption: 2021, the court record.
-  present:
-    preset: '2026'
-    heading: What Is Known Now
-    text: |-
-      **What Happened:** Summit's report for the quarter ended September 30, 2026, still carries $1.45 million set aside for environmental cleanup, primarily for this spill by the company's account.
-
-      **What Was Observed:** The latest chloride sample on record at the Little Muddy gauge is 22 mg/L, of October 11, 2023. The 36 samples there since 2018 run from 4.27 to 70.8, with a median of 34.6, against 8.1 before the rupture.
-
-      **What Is Inferred or Unknown:** Whether groundwater recovery is still running, whether the 250 mg/L target has been met, and whether the state has certified the cleanup complete are not established from public sources; those records are held by the North Dakota Department of Environmental Quality. The gauge lies below other oil and gas activity too, and no study attributes its recent values to this spill. The cleanup reach is not drawn for this date.
-    center: [-103.6, 48.268]
-    zoom: 10.1
-    show: *cuts
-    alt: The path of the spill from the rupture to the Missouri, with the latest sample on record at the Little Muddy gauge.
-    caption: 2026, what is known now.
+    show: [towns, hillshade, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2025-07-01, boundary-casing, boundary, reach-casing, reach-inferred, reach-estimated, gauges, events, sediment, seeps, samples, rupture, rupture-ring,
+      name-williston, name-blacktail, name-muddy, name-missouri, name-gauge, name-rupture]
+    alt: The path of the release from the rupture down Blacktail Creek and the Little Muddy River to the Missouri at Williston, with each sampled place colored by its highest chloride.
+    caption: The stream below the rupture, to the Missouri.
 legend:
-- heading: Chloride in Water, mg/L
+- heading: Remediation Works, to April 2015
   items:
-  - {shape: dot, color: --map-chloride-1, label: 'Under 25, the range of the upstream references'}
-  - {shape: dot, color: --map-chloride-2, label: 25 to 250}
-  - {shape: dot, color: --map-chloride-3, label: '250 to 1,000'}
-  - {shape: dot, color: --map-chloride-4, label: '1,000 to 10,000'}
-  - {shape: dot, color: --map-chloride-5, label: 'Over 10,000'}
+  - {shape: dot, color: --map-trench, label: 'Interceptor trench and sump, installed', layers: [trenches]}
+  - {shape: ring, color: --map-trench, label: 'Interceptor trench and sump, removed', layers: [trenches-removed]}
+  - {shape: dot, color: --map-extraction, label: Groundwater extraction well, layers: [extraction]}
+  - {shape: line, color: --map-wall, weight: 3, label: 'Hydraulic wall, 533 ft completed', layers: [wall]}
+  - {shape: dot, color: --map-monitoring, label: Monitoring well, layers: [monitoring]}
+  - {shape: dot, color: --map-dam, label: Containment dam, layers: [dams]}
+  - {shape: ring, color: --map-well, label: Containment boom, layers: [boom]}
+  - {shape: dot, color: --map-well, label: Oil skimmer, layers: [skimmers]}
+  - {color: --map-cell, label: Soil containment cell, layers: [cells]}
+- heading: Release
+  items:
+  - {shape: target, color: --map-well, label: 'The rupture, about 6 ft below grade'}
+  - {shape: line, color: --map-impact, weight: 2, label: 'Outlines of excavation and visible impacts, January 2015', layers: [impact]}
+  - {shape: line, color: --map-well, weight: 1.4, label: Produced water pipeline, layers: [pipeline]}
+  - {shape: line, dash: dashed, color: --map-boundary, weight: 2, label: 'Remediation boundary, consent decree of 2021', layers: [boundary]}
+- heading: Highest Chloride in Water, mg/L
+  items:
+  - {shape: dot, color: --map-chloride-1, label: 'Under 25, the range of the upstream references', layers: [samples]}
+  - {shape: dot, color: --map-chloride-2, label: 25 to 250, layers: [samples]}
+  - {shape: dot, color: --map-chloride-3, label: '250 to 1,000', layers: [samples]}
+  - {shape: dot, color: --map-chloride-4, label: '1,000 to 10,000', layers: [samples]}
+  - {shape: dot, color: --map-chloride-5, label: 'Over 10,000', layers: [samples]}
 - heading: How It Is Known
   items:
-  - {shape: ring, color: --map-well, fill: --map-chloride-3, label: 'Measured: a sample at this place and date'}
-  - {shape: ring, color: --map-water, fill: --map-chloride-3, label: 'Measured in water seeping from the bank'}
-  - {shape: line, dash: dashed, color: --map-chloride-3, weight: 2, label: 'Estimated between two samples of one campaign'}
-  - {shape: line, dash: dashed, color: --map-inferred, weight: 2, label: 'Inferred: produced water passed, concentration unknown'}
-- heading: Sediment
-  items:
-  - {shape: ring, color: --map-sediment, label: 'Radium-226 more than three times the upstream reference'}
-- heading: Imagery
-  items:
-  - {color: '#6F7A5A', label: 'Aerial photograph nearest the cut, dated in the map’s corner'}
+  - {shape: ring, color: --map-well, fill: --map-chloride-3, label: 'Measured: every sample at this place, 2014 to 2023', layers: [samples]}
+  - {shape: ring, color: --map-water, fill: --map-chloride-3, label: 'Measured in water seeping from the bank', layers: [seeps]}
+  - {shape: line, dash: dashed, color: --map-chloride-5, weight: 2, label: 'Estimated from the samples of January 7, 2015', layers: [reach-estimated]}
+  - {shape: line, dash: dashed, color: --map-inferred, weight: 2, label: 'Inferred: produced water passed, concentration unknown', layers: [reach-inferred]}
+  - {shape: ring, color: --map-sediment, label: 'Sediment radium-226 more than three times the upstream reference', layers: [sediment]}
 - heading: Places
   items:
-  - {shape: target, color: --map-well, label: 'The rupture, as the state incident report locates it'}
-  - {shape: line, dash: dotted, color: --map-well, weight: 2, label: 'Cleanup reach: dams, diversion, and pumping'}
-  - {shape: ring, color: --map-well, label: Stream gauge}
-  - {shape: dot, color: --map-city-line, label: Place of an observation}
+  - {shape: ring, color: --map-well, label: Stream gauge, layers: [gauges]}
+  - {shape: dot, color: --map-city-line, label: Place of an observation, layers: [events]}
   - {shape: line, color: --map-water, weight: 1.3, label: Blacktail Creek and the Little Muddy River}
   - {shape: line, color: --map-road, label: Highway}
   - {color: --map-city, label: Town}

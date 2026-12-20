@@ -6,8 +6,9 @@ The downloads folder holds what pull.py, fetch_dem.py and fetch_imagery.py saved
 Drive) the GeoPackage, every layer in UTM zone 13N with its citation in its description, the elevation at 10 m, and
 the dated pictures in Imagery/.
 
-The map is a timeline of cuts, numbered in CUTS below. Every dated feature carries the first and last cut it is
-drawn in. Three kinds of thing are kept apart:
+Every dated feature carries the first and last of the dated cuts in CUTS below that it belongs to; the map draws the
+reaches of the discovery cut, and works.py beside this file, run once this GeoPackage is in the project, adds the
+remediation works, the site boundary, and one point for each sampled place. Three kinds of thing are kept apart:
   a measurement   a sample or a record at a place and date, with its published value
   an estimate     chloride between two samples of one campaign, straight-line along the stream, where the creek ran
                   unbroken between them

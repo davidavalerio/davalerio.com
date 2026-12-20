@@ -365,7 +365,7 @@ def map_body(body, map_name, m, slug, strict, page=None):
 
 
 def map_head(map_name, maps):
-    data = json.dumps({k: maps[map_name][k] for k in ("start", "bounds", "exaggeration", "sources", "layers", "labels", "names", "views", "popup", "timeline", "pictures")
+    data = json.dumps({k: maps[map_name][k] for k in ("start", "bounds", "exaggeration", "sources", "layers", "labels", "names", "views", "popup", "timeline", "pictures", "moves", "picture")
                        if k in maps[map_name]}, separators=(",", ":"))
     return (SANS +
             '\n    <link rel="stylesheet" href="/maps/lib/maplibre-gl.css">\n    <link rel="stylesheet" href="{}">'
@@ -469,6 +469,13 @@ def map_page(name, m):
                     s["center"][0], s["center"][1], s["zoom"], ' data-fit="{}"'.format(s["fit"]) if s.get("fit") else "", esc(s["label"])) for s in m.get("scales", []))
                 if any((l.get("metadata") or {}).get("cuts") for l in m["layers"]):      # dated pictures lie under its cuts
                     buttons += '<button type="button" class="imagery" aria-pressed="true">Imagery</button>'
+            else:
+                # Pictures the reader chooses among (raster layers with `picture`, its button's label) take a row of their own.
+                chosen = [(l["id"], l["metadata"]["picture"]) for l in m["layers"] if (l.get("metadata") or {}).get("picture")]
+                if chosen:
+                    buttons += '<span class="break"></span><span class="label">Aerial Photograph</span>' + "".join(
+                        '<button type="button" class="picture" data-layer="{}" aria-pressed="{}">{}</button>'.format(
+                            i, "true" if i == m.get("picture") else "false", esc(label)) for i, label in chosen)
             bar = '        <div class="map-presets{}" role="group" aria-label="{}" data-map="{}">{}</div>\n'.format(
                 " timeline" if m.get("timeline") else "", "Timeline" if m.get("timeline") else "Views", name, buttons)
         under = bool(m.get("timeline") and m.get("legend"))      # a timeline's bar and its cuts' texts go beneath the map

@@ -80,8 +80,8 @@ export function makeMap(el, name, opts = {}) {
         const tidy = () => placeLabels(map, canvas, items, dotLayers);
         document.fonts.ready.then(() => ['move', 'resize', 'idle'].forEach(e => map.on(e, tidy))).then(tidy);
     }
-    const state = { map, def, labels, name, current: null };
-    if (def.layers.some(l => l.metadata?.cuts)) {
+    const state = { map, def, labels, name, current: null, chosen: def.picture || null };
+    if (def.layers.some(l => l.metadata?.cuts || l.metadata?.picture)) {
         state.note = document.createElement('div');
         state.note.className = 'map-picture-note';
         canvas.append(state.note);
@@ -335,6 +335,21 @@ function layers(state, v) {
         }
         state.picture = note;
         pictured(state);
+    } else if (def.layers.some(l => l.metadata?.picture)) {
+        // Pictures the reader chooses among (raster layers with `picture`, the label of its button): the chosen one
+        // lies under every view that shows it, and its note stands in the map's corner.
+        let note = '';
+        for (const l of def.layers) {
+            if (!l.metadata?.picture) continue;
+            const on = v.show.includes(l.id) && l.id === state.chosen;
+            map.setLayoutProperty(l.id, 'visibility', on ? 'visible' : 'none');
+            if (on) {
+                note = l.metadata.note || '';
+                state.pictureFrom = l.minzoom || 0;
+            }
+        }
+        state.picture = note;
+        pictured(state);
     }
     for (const [id, m] of Object.entries(labels)) m.getElement().classList.toggle('off', !v.show.includes(id));
     map.setTerrain(v.terrain ? { source: 'terrain', exaggeration: def.exaggeration || 1 } : null);
@@ -494,7 +509,8 @@ function full(el) {
     whenDrawn(state, el);
 }
 
-// A map page's preset buttons: each shows its view's layers and labels and leaves the camera where the reader has it.
+// A map page's preset buttons: each shows its view's layers and labels and leaves the camera where the reader has
+// it, unless the definition says `moves: true`, when it also goes to the view's camera.
 function presets(state, name) {
     const bar = document.querySelector('.map-presets[data-map="' + name + '"]');
     if (!bar) return;
@@ -508,6 +524,11 @@ function presets(state, name) {
         document.querySelectorAll('.maplibregl-popup-close-button').forEach(x => x.click());      // a popup of a layer about to be hidden
         state.current = b.dataset.view;
         layers(state, v);
+        if (state.def.moves && !state.def.timeline) {
+            const cam = camera(v, state.map.getContainer());
+            if (reduceMotion.matches) state.map.jumpTo(cam);
+            else state.map.flyTo({ ...cam, duration: 1600, essential: false });
+        }
         buttons.forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
         // a timeline's column shows what the cut says
         cuts?.querySelectorAll('section').forEach(c => c.classList.toggle('on', c.dataset.view === b.dataset.view));
@@ -546,6 +567,13 @@ function presets(state, name) {
         e.currentTarget.setAttribute('aria-pressed', state.plain ? 'false' : 'true');
         layers(state, state.def.views[state.current]);
     });
+    // A picture's button puts that picture under the views; pressed again, it takes the pictures away.
+    const pictures = [...bar.querySelectorAll('button.picture')];
+    pictures.forEach(b => b.addEventListener('click', () => {
+        state.chosen = state.chosen === b.dataset.layer ? null : b.dataset.layer;
+        pictures.forEach(o => o.setAttribute('aria-pressed', o.dataset.layer === state.chosen ? 'true' : 'false'));
+        layers(state, state.def.views[state.current]);
+    }));
     bar.querySelectorAll('button.scale').forEach(b => b.addEventListener('click', () => {
         const cam = camera({ center: b.dataset.center.split(',').map(Number), zoom: +b.dataset.zoom, fit: b.dataset.fit ? +b.dataset.fit : undefined }, state.map.getContainer());
         if (reduceMotion.matches) state.map.jumpTo(cam);
