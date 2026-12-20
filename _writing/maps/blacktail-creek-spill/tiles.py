@@ -47,7 +47,8 @@ import geopandas as gpd  # noqa: E402
 
 works = gpd.read_file(gpkg, layer="works", engine="pyogrio").to_crs(4326)
 works = works[works.kind.isin(["trench", "trench-removed", "extraction", "monitoring"])].sort_values(["kind", "title"])
-names = [[r.title.split(" Sumps ")[-1].split(" Sump ")[-1].split(" Well ")[-1], round(r.geometry.x, 6), round(r.geometry.y, 6), "city", 15.5]
+LAYER = {"trench": "trenches", "trench-removed": "trenches-removed", "extraction": "extraction", "monitoring": "monitoring"}   # each shows with its symbol's layer
+names = [[r.title.split(" Sumps ")[-1].split(" Sump ")[-1].split(" Well ")[-1], round(r.geometry.x, 6), round(r.geometry.y, 6), "city", 15.5, LAYER[r.kind]]
          for r in works.itertuples()]
 with open(os.path.join(OUT, "names.json"), "w") as f:
     json.dump(names, f, separators=(",", ":"))

@@ -13,7 +13,7 @@ four layers more, each in UTM zone 13N with its citation in its description:
                 the rupture with what the record says of its depth
   works_lines   the hydraulic wall, the produced water pipeline, and the outlines of excavation and visual impacts
   works_areas   the soil containment cells and the consent decree's remediation boundary
-  stations      one point for each sampled place, with every sample taken there and the highest of them
+  stations      one point for each sampled place, with the samples taken there (duplicates too) and the class of the highest
 
 Nothing is drawn by hand. The three maps share one frame, drawn over the 2014 NAIP photograph, so each is placed by
 matching its page against the project's copy of that photograph (about 1,500 matched points, a quarter of a pixel
@@ -292,9 +292,15 @@ areas.append(dict(kind='boundary', title='Remediation Site Boundary', source=DEC
 stations = []
 taken = old[old.kind.isin(['sample', 'seep'])].sort_values('first')
 for title, g in taken.groupby('title', sort=False):
-    rows = [(float(re.search(r'Chloride ([\d,.]+) mg/L', x.l1).group(1).replace(',', '')), x) for x in g.itertuples()]
+    rows, texts = [], []
+    for x in g.itertuples():
+        v = float(re.search(r'Chloride ([\d,.]+) mg/L', x.l1).group(1).replace(',', ''))
+        dup = next((m.group(1) for l in (x.l2, x.l3, x.l4) if l for m in [re.match(r'Duplicate sample: ([\d,.]+) mg/L', l)] if m), None)
+        rows.append((max(v, float(dup.replace(',', ''))) if dup else v, x))                  # a duplicate counts toward the highest
+        texts.append(re.sub(r', in water seeping from the bank$', '', x.l1) + (f'; duplicate sample {dup} mg/L' if dup else ''))
     top, last = max(rows, key=lambda v: v[0]), rows[-1]
-    texts = [re.sub(r', in water seeping from the bank$', '', x.l1) for _, x in rows]
+    if title.startswith('Little Muddy River Gauge'):                                           # the station's long record, as the points layer sums it up
+        texts += [last[1].l2, last[1].l3]
     radium = [(float(m.group(2).replace(',', '')), m.group(1), re.search(r'Chloride [\d,.]+ mg/L, (.*?)(, under ice|, in water.*)?$', x.l1).group(1))
               for _, x in rows for l in (x.l2, x.l3, x.l4, x.l5, x.l6) if l for m in [re.search(r'^(.*?) radium-226 ([\d,.]+) Bq/kg', l)] if m]
     if radium and max(g.ring) == 1:
@@ -303,7 +309,7 @@ for title, g in taken.groupby('title', sort=False):
     where = next((l for _, x in rows for l in (x.l3, x.l4, x.l5, x.l6, x.l7) if l and 'along the mapped stream' in l), None)
     texts.append(where or '')
     texts.append(last[1].l7 if title.startswith('Little Muddy') else next(l for l in (last[1].l7, last[1].l6, last[1].l5, last[1].l4, last[1].l3, last[1].l2) if l and l.startswith('Measured')))
-    stations.append(dict(kind=g.kind.iloc[0], cls=int(top[1].cls), ring=int(max(g.ring)), title=title,
+    stations.append(dict(kind=g.kind.iloc[0], cls=1 + sum(top[0] >= b for b in (25, 250, 1000, 10000)), ring=int(max(g.ring)), title=title,
                          **{f'l{i + 1}': t for i, t in enumerate([t for t in texts if t][:8])}, source=last[1].source, geometry=top[1].geometry))
 
 # ---- write: the project's GeoPackage with the four layers more
@@ -327,7 +333,7 @@ layers = {
     'works_lines': (frame(lines), 'Hydraulic wall, pipeline and outlines: the contractor\'s control measures maps of February to April 2015\n' + CITE_MAPS),
     'works_areas': (frame(areas), 'Remediation boundary and containment cells: the consent decree\'s Appendix C and the contractor\'s control measures maps\n'
                     + '\n'.join([CITE_DECREE, CITE_MAPS])),
-    'stations': (frame(stations), 'Sampled places: every sample of the points layer at each place, compiled by David A. Valerio\n' + cites['points'].split('\n', 1)[1]),
+    'stations': (frame(stations), 'Sampled places: the samples of the points layer at each place, compiled by David A. Valerio\n' + cites['points'].split('\n', 1)[1]),
 }
 for name, (g, cite) in layers.items():
     g.to_file(gpkg, layer=name, driver='GPKG', engine='pyogrio')

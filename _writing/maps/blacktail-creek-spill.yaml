@@ -10,7 +10,7 @@ moves: true
 picture: img-2015-10-12
 names: names.json
 note: >-
-  Between August 2014 and January 2015 a ruptured pipeline north of Williston, North Dakota, released about 700,000 barrels of oilfield produced water, a brine carrying oil, beside Blacktail Creek, which runs to the Little Muddy River and the Missouri. This map shows where the release went and what was built to recover it. The release area and the remediation works are drawn from the control measures maps the operator's contractor prepared in February, March, and April 2015, which the U.S. Environmental Protection Agency posted in its record of the response: interceptor trenches and sumps, groundwater extraction wells along a hydraulic wall, monitoring wells, containment dams, boom, skimmers, and cells for excavated soil. The remediation boundary is the one drawn in the consent decree of 2021. Downstream, each sampled place carries every sample taken there, colored by the highest, and the stream is marked as it stood when the spill was discovered. The aerial photographs are from three days before the rupture, the autumn of the cleanup, and 2025. What the public record does not hold is not drawn: the works built after April 2015, the depth of excavation beyond the one figure EPA recorded, groundwater levels, and outlines for the 60 acres of contaminated groundwater and the 2,700 acres the court papers count as affected.
+  Between August 2014 and January 2015 a ruptured pipeline north of Williston, North Dakota, released about 700,000 barrels of oilfield produced water, a brine carrying oil, beside Blacktail Creek, which runs to the Little Muddy River and the Missouri. This map shows where the release went and what was built to recover it. The release area and the remediation works are drawn from the control measures maps the operator's contractor prepared in February, March, and April 2015, which the U.S. Environmental Protection Agency posted in its record of the response: interceptor trenches and sumps, groundwater extraction wells along a hydraulic wall, monitoring wells, containment dams, boom, skimmers, and cells for excavated soil. The remediation boundary is the one drawn in the consent decree of 2021. Downstream, each sampled place is colored by the highest chloride measured there, with its samples listed, and the stream is marked as it stood when the spill was discovered. The aerial photographs are from three days before the rupture, the autumn of the cleanup, and 2025. What the public record does not hold is not drawn: the works built after April 2015, the depth of excavation beyond the one figure EPA recorded, groundwater levels, and outlines for the 60 acres of contaminated groundwater and the 2,700 acres the court papers count as affected.
 start: works
 credits: |-
   - **Remediation Works:** Stantec, for Meadowlark Midstream Company, Control Measures maps of [2015-02-16](https://response.epa.gov/sites/9716/files/2015.02.17_Operations%20Site%20Map.pdf), [2015-03-14](https://response.epa.gov/sites/9716/files/2015.03.15_Operations%20Site%20Map.pdf), and [2015-04-04](https://response.epa.gov/sites/9716/files/2015.04.06%20-%20Control%20Measures%20Map.PDF), in the U.S. Environmental Protection Agency's [response archive](https://response.epa.gov/site/doc_list.aspx?site_id=9716) for the spill, placed against the 2014 aerial photograph they were drawn on.
@@ -235,6 +235,7 @@ layers:
   source: vectors
   source-layer: stations
   filter: ['==', [get, kind], sample]
+  layout: {circle-sort-key: [get, cls]}
   paint: {circle-radius: 6.5, circle-color: [match, [get, cls], 2, --map-chloride-2, 3, --map-chloride-3, 4, --map-chloride-4, 5, --map-chloride-5, --map-chloride-1], circle-stroke-color: --map-well, circle-stroke-width: 1.3}
 - id: rupture
   type: circle
@@ -284,17 +285,13 @@ popup:
   title: '{title}'
   lines: ['{why}']
   link: '{source}'
-- layer: [samples, seeps]
+- layer: [samples, seeps, gauges]
   title: '{title}'
   lines: ['{l1}', '{l2}', '{l3}', '{l4}', '{l5}', '{l6}', '{l7}']
   link: '{source}'
 - layer: events
   title: '{title}'
   lines: ['{l1}', '{l2}', '{l3}', '{l4}']
-  link: '{source}'
-- layer: gauges
-  title: '{title}'
-  lines: ['{l1}', '{l2}', '{l3}']
   link: '{source}'
 - layer: [reach-estimated, reach-inferred]
   title: '{title}'
@@ -352,7 +349,7 @@ legend:
   - {shape: dot, color: --map-chloride-5, label: 'Over 10,000', layers: [samples]}
 - heading: How It Is Known
   items:
-  - {shape: ring, color: --map-well, fill: --map-chloride-3, label: 'Measured: every sample at this place, 2014 to 2023', layers: [samples]}
+  - {shape: ring, color: --map-well, fill: --map-chloride-3, label: 'Measured: the samples at this place, 2014 to 2023', layers: [samples]}
   - {shape: ring, color: --map-water, fill: --map-chloride-3, label: 'Measured in water seeping from the bank', layers: [seeps]}
   - {shape: line, dash: dashed, color: --map-chloride-5, weight: 2, label: 'Estimated from the samples of January 7, 2015', layers: [reach-estimated]}
   - {shape: line, dash: dashed, color: --map-inferred, weight: 2, label: 'Inferred: produced water passed, concentration unknown', layers: [reach-inferred]}

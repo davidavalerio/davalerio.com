@@ -166,7 +166,7 @@ function names(map, canvas, url, dotLayers) {
     box.className = 'map-names';
     canvas.append(box);
     return Promise.all([fetch(url).then(r => r.json()), document.fonts.ready]).then(([list]) => {
-        const items = list.map(([text, lon, lat, kind, zoom]) => ({ text, at: [lon, lat], kind, zoom }));
+        const items = list.map(([text, lon, lat, kind, zoom, layer]) => ({ text, at: [lon, lat], kind, zoom, layer }));
         const place = () => {
             const z = map.getZoom(), w = canvas.clientWidth, h = canvas.clientHeight, placed = [];
             const dots = dotsOf(map, dotLayers);
@@ -174,7 +174,8 @@ function names(map, canvas, url, dotLayers) {
                 && !placed.some(q => touch(r, q)) && !dots.some(d => covers(r, d));
             for (const it of items) {
                 let on = false;
-                if (z >= it.zoom) {
+                // a name that names a layer shows only while that layer does
+                if (z >= it.zoom && (!it.layer || map.getLayoutProperty(it.layer, 'visibility') !== 'none')) {
                     const p = map.project(it.at);
                     if (p.x >= 0 && p.x <= w && p.y >= 0 && p.y <= h) {          // a name shows while its point is in view
                         if (!it.el) {
