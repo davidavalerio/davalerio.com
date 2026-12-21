@@ -15,6 +15,9 @@ import rasterio
 from rasterio.merge import merge
 from rasterio.windows import from_bounds
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from drive import pulled  # noqa: E402
+
 OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 BASE = 'https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ND_3DEPProcessing_D22/TIFF/'
 TILES = ['x59y536', 'x59y537', 'x60y536', 'x60y537']
@@ -45,5 +48,5 @@ with rasterio.open(OUT / 'Elevation 1m.tif', 'w', **prof) as dst:
     dst.update_tags(TIFFTAG_IMAGEDESCRIPTION='Elevation: USGS 3DEP 1 m LiDAR, survey ND_3DEPProcessing_D22, published 2024-10-24\n'
                     'U.S. Geological Survey, 3D Elevation Program, 1 meter DEM, tiles x59y536, x59y537, x60y536 and x60y537 of project '
                     'ND_3DEPProcessing_D22, published 2024-10-24, from LiDAR flown 2016-11-14 to 2021-04-29. ' + BASE + ' . NAD 83, UTM zone 13N. '
-                    'Pulled 2026-12-20.')
+                    f'Pulled {pulled(*(p.name for p in parts))}.')
 print('Elevation 1m.tif', z.shape, f'{z.min():.1f} to {z.max():.1f} m')

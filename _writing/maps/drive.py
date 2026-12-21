@@ -7,6 +7,7 @@ interpreter runs it (the print engine's, Blender's).
 """
 import json
 import os
+from datetime import date
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -18,3 +19,8 @@ def gis(*parts):
         with open(os.path.expanduser('~/.local/share/workbench/config.json')) as f:
             root = json.load(f)['gis']
     return os.path.join(root, *parts)
+
+
+def pulled(*files):
+    """The day downloaded files were saved, read from the files themselves (the earliest, for several): a citation's pull date."""
+    return date.fromtimestamp(min(os.path.getmtime(f) for f in files)).isoformat()

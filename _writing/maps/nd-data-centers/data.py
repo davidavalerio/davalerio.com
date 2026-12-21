@@ -17,14 +17,14 @@ from shapely.geometry import Point
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from drive import gis  # noqa: E402
+from drive import gis, pulled  # noqa: E402
 HERE = Path(gis("North Dakota Data Centers"))
 OUT.mkdir(parents=True, exist_ok=True)
-PULLED, AS_OF, CRS = '2026-12-01', '2026-12-01', 'EPSG:32614'
+AS_OF, CRS = '2026-12-01', 'EPSG:32614'     # AS_OF: the day the research tables were compiled to
 MANDAN = '2026-12-16'   # the day Mandan's row of Moratoria.csv was brought up to its vote
 GENZ = 'https://www2.census.gov/geo/tiger/GENZ2025/shp/'
 cite_cb = lambda what, f, more='': (f'{what}: U.S. Census Bureau, 2025 Cartographic Boundary Files\n'
-                                    f'U.S. Census Bureau, 2025 Cartographic Boundary Files, {more}1:500,000, {f}.zip. {GENZ}{f}.zip . NAD 83. Pulled {PULLED}.')
+                                    f'U.S. Census Bureau, 2025 Cartographic Boundary Files, {more}1:500,000, {f}.zip. {GENZ}{f}.zip . NAD 83. Pulled {pulled(SRC / f"{f}.zip")}.')
 
 CITIES = ['Bismarck', 'Dickinson', 'Fargo', 'Grand Forks', 'Jamestown', 'Minot', 'Williston']   # the cities named on the map
 
@@ -131,10 +131,10 @@ layers = (
     ('towns', towns, 'Towns: U.S. Census Bureau, 2025 Cartographic Boundary Files and 2020 Census\n'
      f'A point inside each place of U.S. Census Bureau, 2025 Cartographic Boundary Files, Places, North Dakota, 1:500,000, cb_2025_38_place_500k.zip, {GENZ}cb_2025_38_place_500k.zip ; '
      'pop2020 is its total population (POP100) in the 2020 Census Redistricting Data (P.L. 94-171) Summary File, North Dakota, '
-     f'https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/North_Dakota/nd2020.pl.zip . The cities named on the map and every city with its own data center action. Pulled {PULLED}. Its moratorium field is the city\'s data center action from Moratoria.csv in the project, as publicly documented to {AS_OF}, updated on {MANDAN} for Mandan\'s ban of 2026-12-15.'),
+     f'https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/North_Dakota/nd2020.pl.zip . The cities named on the map and every city with its own data center action. Pulled {pulled(SRC / "cb_2025_38_place_500k.zip", SRC / "nd2020.pl.zip")}. Its moratorium field is the city\'s data center action from Moratoria.csv in the project, as publicly documented to {AS_OF}, updated on {MANDAN} for Mandan\'s ban of 2026-12-15.'),
     ('highways', roads, 'Highways: U.S. Census Bureau, TIGER/Line 2025\n'
      'U.S. Census Bureau, TIGER/Line Shapefiles 2025, Primary and Secondary Roads, North Dakota, tl_2025_38_prisecroads.zip, '
-     f'https://www2.census.gov/geo/tiger/TIGER2025/PRISECROADS/tl_2025_38_prisecroads.zip . Interstates and US highways, business routes and bypasses left out, cut to the state. Pulled {PULLED}.'),
+     f'https://www2.census.gov/geo/tiger/TIGER2025/PRISECROADS/tl_2025_38_prisecroads.zip . Interstates and US highways, business routes and bypasses left out, cut to the state. Pulled {pulled(SRC / "tl_2025_38_prisecroads.zip")}.'),
 )
 for name, g, cite in layers:
     g.to_file(gpkg, layer=name, driver='GPKG', engine='pyogrio', geometry_name='geom', layer_options={'DESCRIPTION': cite})

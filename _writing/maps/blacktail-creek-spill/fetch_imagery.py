@@ -14,6 +14,7 @@ square is read.
 Pictures already there are skipped.
 """
 import json, sys, time, urllib.request
+from datetime import date as day
 from pathlib import Path
 
 import numpy as np
@@ -24,7 +25,7 @@ from rasterio.transform import from_origin
 from rasterio.windows import from_bounds
 
 OUT = Path(sys.argv[1]) / 'imagery'; OUT.mkdir(parents=True, exist_ok=True)
-CRS, PULLED = 'EPSG:26913', '2026-12-13'
+CRS, PULLED = 'EPSG:26913', day.today().isoformat()          # a picture is cited as it is read
 BOX = (-103.69, 48.35, -103.555, 48.44)                      # west, south, east, north
 W, S, E, N = (round(v / 30) * 30 for v in transform_bounds('EPSG:4326', CRS, *BOX))
 STAC = 'https://planetarycomputer.microsoft.com/api/stac/v1/collections/{}/items/{}'

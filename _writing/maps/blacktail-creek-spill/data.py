@@ -28,8 +28,10 @@ from shapely.geometry import LineString, Point, box
 from shapely.ops import substring
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from drive import pulled  # noqa: E402
 OUT.mkdir(parents=True, exist_ok=True)
-CRS, PULLED = 'EPSG:32613', '2026-12-13'
+CRS = 'EPSG:32613'
 BOX = box(-104.02, 48.06, -103.18, 48.56)                         # the map's ground, lon/lat
 CUTS = ['before', 'rupture', 'october', 'december', 'discovery', 'february', 'response', 'june-2015', 'june-2016',
         'june-2017', 'court', 'present']
@@ -48,16 +50,16 @@ TEMP_GAUGE = 'https://waterdata.usgs.gov/monitoring-location/06330515/'
 CITE_NHD = ('{}: U.S. Geological Survey, National Hydrography Dataset, High Resolution\n'
             'U.S. Geological Survey, National Hydrography Dataset (NHD) High Resolution, staged GeoPackages of subbasins '
             '10110101 and 10110102, published 2023-12-17. https://prd-tnm.s3.amazonaws.com/StagedProducts/Hydrography/NHD/HU8/GPKG/ . '
-            f'NAD 83. Pulled {PULLED}.')
+            f'NAD 83. Pulled {pulled(*SRC.glob("NHD_H_1011010?_HU8_GPKG.zip"))}.')
 CITE_RELEASE = ('Jaeschke, J.B., Cozzarelli, I.M., Kent, D., Engle, M., Mumford, A., Benthem, A., Polite, B., and Baesman, S., 2020, '
                 'Geochemistry Data from Samples Collected in 2015-2017 to study an OG wastewater spill in Blacktail Creek, North Dakota: '
-                f'U.S. Geological Survey data release, https://doi.org/10.5066/P961J30G. Pulled {PULLED}.')
+                f'U.S. Geological Survey data release, https://doi.org/10.5066/P961J30G. Pulled {pulled(SRC / "Blacktail Creek CSV files.zip")}.')
 CITE_WQP = ('U.S. Geological Survey, National Water Information System, chloride results at stations 06331000 and 06330515, '
-            f'through the Water Quality Portal, https://www.waterqualitydata.us/ . Pulled {PULLED}.')
+            f'through the Water Quality Portal, https://www.waterqualitydata.us/ . Pulled {pulled(SRC / "gauge-chloride.csv")}.')
 CITE_COURT = ('United States v. Summit Midstream Partners, LLC, No. 1:21-cr-00152 (D.N.D.), Joint Factual Statement, filed 2021-08-05; '
               'United States and State of North Dakota v. Summit Midstream Partners, LLC, No. 1:21-cv-00161 (D.N.D.), Complaint, filed 2021-08-05.')
 CITE_INCIDENT = ('North Dakota Department of Health, Oil Field Environmental Incident Summary, Incident 20150107160242, '
-                 f'printed 2015-01-13, in EPA\'s response archive for the spill, {INCIDENT} . Pulled {PULLED}.')
+                 f'printed 2015-01-13, in EPA\'s response archive for the spill, {INCIDENT} . Pulled {pulled(SRC / "nd-incident-20150107160242.pdf")}.')
 
 # ---- hydrography: every flowline on the map's ground, and the route the release took to the Missouri
 def nhd(layer):
@@ -296,9 +298,9 @@ layers = {
                           gauge_km=round(GAUGE_AT / 1000, 2), geometry=route)]),
               CITE_NHD.format('The stream line from the point nearest the reported rupture to the Missouri, joined from the flowlines')),
     'roads': (roads, 'Highways: U.S. Census Bureau, TIGER/Line 2025, Primary and Secondary Roads\nU.S. Census Bureau, TIGER/Line Shapefiles 2025, '
-              f'tl_2025_38_prisecroads.zip. https://www2.census.gov/geo/tiger/TIGER2025/PRISECROADS/ . NAD 83. Pulled {PULLED}.'),
+              f'tl_2025_38_prisecroads.zip. https://www2.census.gov/geo/tiger/TIGER2025/PRISECROADS/ . NAD 83. Pulled {pulled(SRC / "tl_2025_38_prisecroads.zip")}.'),
     'towns': (towns, 'Towns: U.S. Census Bureau, 2025 Cartographic Boundary Files\nU.S. Census Bureau, 2025 Cartographic Boundary Files, places of North Dakota, '
-              f'1:500,000, cb_2025_38_place_500k.zip. https://www2.census.gov/geo/tiger/GENZ2025/shp/ . NAD 83. Pulled {PULLED}.'),
+              f'1:500,000, cb_2025_38_place_500k.zip. https://www2.census.gov/geo/tiger/GENZ2025/shp/ . NAD 83. Pulled {pulled(SRC / "cb_2025_38_place_500k.zip")}.'),
     'points': (frame(points), 'Measurements and events: USGS data release, USGS gauge records, the court record, and the state incident report\n'
                + '\n'.join([CITE_RELEASE, CITE_WQP, CITE_COURT, CITE_INCIDENT])),
     'reaches': (frame(reaches), 'Estimated and inferred reaches: compiled by David A. Valerio from the samples and records in the points layer, along the NHD stream line\n'
@@ -329,7 +331,7 @@ with rasterio.open(OUT / 'Elevation 10m.tif', 'w', driver='GTiff', width=w, heig
     dst.update_tags(TIFFTAG_IMAGEDESCRIPTION='Elevation: USGS 3DEP 1/3 arc-second DEM, tile n49w104, published 2026-07-29, at 10 m\n'
                     'U.S. Geological Survey, 3D Elevation Program, 1/3 arc-second seamless DEM, USGS_13_n49w104_20260722.tif, published 2026-07-29. '
                     'https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n49w104/USGS_13_n49w104_20260722.tif . '
-                    f'Resampled to 10 m in UTM zone 13N. Pulled {PULLED}.')
+                    f'Resampled to 10 m in UTM zone 13N. Pulled {pulled(SRC / "USGS_13_n49w104_20260722-window.tif")}.')
 print('Elevation 10m.tif', z.shape)
 
 # ---- the dated pictures fetch_imagery.py read, as they are
