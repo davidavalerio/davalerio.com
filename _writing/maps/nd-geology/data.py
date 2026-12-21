@@ -42,7 +42,7 @@ CITE_GEO = ('Geology: North Dakota Geological Survey, after Clayton (1980)\n'
             'North Dakota Geological Survey, {layer}, the digital version of Lee Clayton, 1980, Geologic Map of North Dakota, 1:500,000 '
             '(U.S. Geological Survey and North Dakota Geological Survey), served on the ND GIS Hub in the All_Geology map service, '
             'https://ndgishub.nd.gov/arcgis/rest/services/All_Geology/MapServer/{n} . The service states no release date. '
-            f'Pulled {pulled(SRC / "surface_geology.geojson", SRC / "linear_features.geojson")} for the whole state, reprojected to UTM zone 14N, WGS 84.')
+            'Pulled {day} for the whole state, reprojected to UTM zone 14N, WGS 84.')
 
 # ---- boundaries first: the state sets the grid
 shp = lambda f: gpd.read_file(f'zip://{SRC / f}.zip')
@@ -89,8 +89,8 @@ assert geology['OBJECTID'].is_unique and linear['OBJECTID'].is_unique
 gpkg = OUT / 'North Dakota Geology.gpkg'
 if gpkg.exists():
     gpkg.unlink()
-layers = (('surface_geology', geology, CITE_GEO.format(layer='Surface Geology', n=2)),
-          ('linear_features', linear, CITE_GEO.format(layer='Linear Geologic Surface Features', n=1)),
+layers = (('surface_geology', geology, CITE_GEO.format(layer='Surface Geology', n=2, day=pulled(SRC / 'surface_geology.geojson'))),
+          ('linear_features', linear, CITE_GEO.format(layer='Linear Geologic Surface Features', n=1, day=pulled(SRC / 'linear_features.geojson'))),
           ('study_area', study, cite_cb('Boundaries', 'cb_2025_us_state_500k', 'States, ') + ' North Dakota.'),
           ('counties', counties, cite_cb('Boundaries', 'cb_2025_us_county_500k', 'Counties, ') + ' North Dakota.'),
           ('towns', towns, 'Towns: U.S. Census Bureau, 2025 Cartographic Boundary Files and 2020 Census\n'
