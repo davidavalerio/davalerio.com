@@ -5,7 +5,7 @@
 
 The sources folder holds the documents as received, under the names in the project's Sources/ folder: the three
 control measures maps Stantec drew for Meadowlark Midstream (2015-02-16, 2015-03-14 and 2015-04-04) and Stantec's table
-of groundwater detections, all from EPA's response archive for the spill, and the consent decree. Reads the project's
+of groundwater detections and the removal assessment report, all from EPA's response archive for the spill, and the consent decree. Reads the project's
 GeoPackage in Drive without touching it and writes into the out folder (never into Drive) the same GeoPackage with
 four layers more, each in UTM zone 13N with its citation in its description:
 
@@ -37,12 +37,12 @@ from scipy.optimize import linear_sum_assignment
 from shapely.geometry import LineString, Point, Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from drive import gis  # noqa: E402
+from drive import gis, pulled  # noqa: E402
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 PROJECT = Path(gis('Blacktail Creek Spill'))
-CRS, PULLED = 'EPSG:32613', '2026-12-20'
+CRS = 'EPSG:32613'
 EPA = 'https://response.epa.gov/sites/9716/files/'
 MAPS = {'2015-02-16': ('Operations Site Map 2015-02-17.pdf', EPA + '2015.02.17_Operations%20Site%20Map.pdf'),
         '2015-03-14': ('Operations Site Map 2015-03-15.pdf', EPA + '2015.03.15_Operations%20Site%20Map.pdf'),
@@ -315,12 +315,12 @@ for title, g in taken.groupby('title', sort=False):
 # ---- write: the project's GeoPackage with the four layers more
 CITE_MAPS = ('Stantec Consulting Services Inc., for Meadowlark Midstream Company, LLC, Control Measures, Figure 5, maps of 2015-02-16, 2015-03-14 and '
              '2015-04-04 (1 inch = 500 feet, NAD 1983 StatePlane North Dakota North), in the U.S. Environmental Protection Agency\'s response archive '
-             f'for the Blacktail Creek spill, site 9716, https://response.epa.gov/site/doc_list.aspx?site_id=9716 . Pulled {PULLED}.')
+             f'for the Blacktail Creek spill, site 9716, https://response.epa.gov/site/doc_list.aspx?site_id=9716 . Pulled {pulled(*(SRC / f for f, _ in MAPS.values()))}.')
 CITE_REPORT = ('Weston Solutions, Inc., for U.S. EPA Region 8, Removal Assessment Report, Blacktail Creek Spill, Williams County, North Dakota, '
-               f'April 2015, {REPORT} . Pulled {PULLED}.')
-CITE_GW = f'Stantec, Final Groundwater Sampling Results, sampling period 2015-01-14 to 2015-02-11, in the same archive, {GW} . Pulled {PULLED}.'
+               f'April 2015, {REPORT} . Pulled {pulled(SRC / "Removal Assessment Report 2015-04.pdf")}.')
+CITE_GW = f'Stantec, Final Groundwater Sampling Results, sampling period 2015-01-14 to 2015-02-11, in the same archive, {GW} . Pulled {pulled(SRC / "Stantec Groundwater Detections.xlsx")}.'
 CITE_DECREE = ('United States and State of North Dakota v. Summit Midstream Partners, LLC, No. 1:21-cv-00161 (D.N.D.), Consent Decree, lodged '
-               f'2021-08-05, Appendix C, Blacktail Remediation Site Map, {DECREE} . Pulled {PULLED}.')
+               f'2021-08-05, Appendix C, Blacktail Remediation Site Map, {DECREE} . Pulled {pulled(SRC / "Consent Decree.pdf")}.')
 frame = lambda rows: gpd.GeoDataFrame(rows, geometry='geometry', crs=CRS)
 gpkg = OUT / 'Blacktail Creek Spill.gpkg'
 shutil.copyfile(PROJECT / 'Blacktail Creek Spill.gpkg', gpkg)
