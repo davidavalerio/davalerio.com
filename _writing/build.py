@@ -56,6 +56,9 @@ def asset(path):
         return "{}?v={}".format(path, hashlib.sha256(f.read()).hexdigest()[:10])
 
 
+# Every page opens on the homepage's letterhead (index.html), as does the signup service's page
+# (_subscribe/worker.js); keep the three in step. {subscribe} is the page's own signup form, or the homepage's
+# on a page without one.
 HEAD = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -78,9 +81,24 @@ HEAD = """<!DOCTYPE html>
     <link rel="stylesheet" href="{style}">{extra_head}
 </head>
 <body{body_class}>
-    <header class="site">
-        <a href="/" class="home">David A. Valerio</a>
-        <nav><a href="/maps/">Maps</a><a href="/writing/">Writing</a></nav>
+    <header class="letterhead">
+        <div>
+            <a href="/" class="head">
+                <img src="/mark.svg" alt="Horizon mark: a V standing on the curve of the Earth" class="mark" width="60" height="60">
+                <div>
+                    <p class="name">David A. Valerio</p>
+                    <p class="tagline">Catholic cartographer and writer in western North Dakota</p>
+                </div>
+            </a>
+            <nav>
+                <ul class="links">
+                    <li><a href="/maps/">Maps</a></li>
+                    <li><a href="/writing/">Writing</a></li>
+                    <li><a href="{subscribe}">Subscribe</a></li>
+                    <li><a href="mailto:david@davalerio.com">Email</a></li>
+                </ul>
+            </nav>
+        </div>
     </header>
 """.replace("__FONTS__", asset("/fonts/fonts.css"))
 
@@ -100,7 +118,7 @@ FOOT = """    <footer class="band"><a href="/" aria-label="Home"><img src="/mark
 # The homepage carries a hand-made copy below its lists (index.html); keep the two in step,
 # and the name in step with _subscribe/worker.js and send.py.
 SUBSCRIBE_NAME = "Posts by Email"
-SUBSCRIBE = """<form class="subscribe" action="https://subscribe.davalerio.com/" method="post">
+SUBSCRIBE = """<form class="subscribe" id="subscribe" action="https://subscribe.davalerio.com/" method="post">
             <label for="subscribe-email">{}</label>
             <div class="row"><input id="subscribe-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required><button type="submit">Subscribe</button></div>
             <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -215,7 +233,7 @@ def post_page(p, maps):
     url = "{}/writing/{}/".format(SITE, p["slug"])
     out = HEAD.format(title=esc(p["title"]) + " – David A. Valerio", og_title=esc(p["title"]),
                       description=esc(p["description"]), url=url, og_type="article",
-                      og_image=og_image(p["share_image"]), favicon=FAVICON,
+                      og_image=og_image(p["share_image"]), favicon=FAVICON, subscribe="/#subscribe" if p["kind"] == "conversation" else "#subscribe",
                       extra_head=map_head(p["map"], maps) if p["map"] else "", body_class="")
     out += '    <main>\n        <article>\n            <header class="post">\n'
     out += '                <p class="meta">{}, <time datetime="{}">{}</time></p>\n'.format(
@@ -238,7 +256,7 @@ def post_page(p, maps):
 
 def notice_page(slug, title, text):
     out = HEAD.format(title=esc(title) + " – David A. Valerio", og_title=esc(title), description=esc(text),
-                      url="{}/subscribe/{}/".format(SITE, slug), og_type="website", og_image=og_image(), favicon=FAVICON,
+                      url="{}/subscribe/{}/".format(SITE, slug), og_type="website", og_image=og_image(), favicon=FAVICON, subscribe="/#subscribe",
                       extra_head='\n    <meta name="robots" content="noindex">', body_class="")
     out += '    <main>\n        <header class="post">\n            <h1>{}</h1>\n        </header>\n'.format(esc(title))
     out += '        <div class="body">\n            <p>{}</p>\n        </div>\n'.format(esc(text))
@@ -249,7 +267,7 @@ def notice_page(slug, title, text):
 def missing_page():
     """404.html, which GitHub Pages shows for any address that holds nothing."""
     out = HEAD.format(title="Page Not Found – David A. Valerio", og_title="Page Not Found", description="There is no page at this address.",
-                      url=SITE + "/404.html", og_type="website", og_image=og_image(), favicon=FAVICON,
+                      url=SITE + "/404.html", og_type="website", og_image=og_image(), favicon=FAVICON, subscribe="/#subscribe",
                       extra_head='\n    <meta name="robots" content="noindex">', body_class="")
     out += '    <main>\n        <header class="post">\n            <h1>Page Not Found</h1>\n        </header>\n'
     out += ('        <div class="body">\n            <p>There is no page at this address. The <a href="/maps/">maps</a> and the '
@@ -467,7 +485,7 @@ def map_page(name, m):
         head += '\n    <script type="module" src="{}"></script>'.format(asset("/maps/model.js"))
     out = HEAD.format(title=esc(m["title"]) + " – David A. Valerio", og_title=esc(m["title"]),
                       description=esc(opening(md_plain(m.get("note")))), url=url, og_type="article", og_image=og_image(share),
-                      favicon=FAVICON, extra_head=map_head(name, {name: m}) if interactive else head, body_class=' class="wide"')
+                      favicon=FAVICON, subscribe="#subscribe", extra_head=map_head(name, {name: m}) if interactive else head, body_class=' class="wide"')
     out += '    <main>\n        <header class="post">\n'
     rev = ', Revised <time datetime="{0}">{0}</time>'.format(m["revised"].isoformat()) if m.get("revised") else ""
     out += '            <p class="meta">Map, <time datetime="{0}">{0}</time>{1}</p>\n'.format(m["date"].isoformat(), rev)
@@ -609,7 +627,7 @@ def homepage_sections(posts, maps):
 def maps_index(maps):
     """/maps/: every map as a tile."""
     out = HEAD.format(title="Maps – David A. Valerio", og_title="Maps", description="Maps by David A. Valerio.",
-                      url=SITE + "/maps/", og_type="website", og_image=og_image(), favicon=FAVICON, extra_head="", body_class=' class="index"')
+                      url=SITE + "/maps/", og_type="website", og_image=og_image(), favicon=FAVICON, subscribe="#subscribe", extra_head="", body_class=' class="index"')
     out += '    <main>\n        <header class="post">\n            <h1>Maps</h1>\n        </header>\n'
     out += map_tiles(maps, lead=True)[0]
     out += '        <footer class="post">\n        {}\n        </footer>\n    </main>\n'.format(SUBSCRIBE)
@@ -639,9 +657,10 @@ def writing_index(posts):
     podcasts = sorted([p for p in posts if p["kind"] == "conversation"] + appearances(), key=lambda p: p["date"], reverse=True)
     out = HEAD.format(title="Writing – David A. Valerio", og_title="Writing",
                       description="Essays, papers, and conversations by David A. Valerio.", url=SITE + "/writing/",
-                      og_type="website", og_image=og_image(), favicon=FAVICON, extra_head="", body_class=' class="index"')
+                      og_type="website", og_image=og_image(), favicon=FAVICON, subscribe="#subscribe", extra_head="", body_class=' class="index"')
     out += '    <main>\n        <header class="post">\n            <h1>Writing</h1>\n        </header>\n'
-    out += section("featured", "Featured", featured(posts))
+    # The featured pieces run straight on from the title, as under the homepage's Writing heading
+    out += '        <section class="index" id="featured" aria-label="Featured">\n{}        </section>\n'.format(featured(posts))
     out += section("essays", "Essays and Papers", listing([p for p in posts if p["kind"] != "conversation"]))
     out += section("podcasts", "Podcasts", listing(podcasts))
     out += '        <footer class="post">\n        {}\n        </footer>\n    </main>\n'.format(SUBSCRIBE)

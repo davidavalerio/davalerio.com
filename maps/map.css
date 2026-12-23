@@ -236,7 +236,7 @@
     .scrolly.live .map-stage {
         top: 0;
         height: 40svh;
-        margin: 0 -1.5rem;
+        margin: 0 calc(-1 * var(--gutter));
         border: 0;
         border-top: 1px solid var(--frame);
         border-bottom: 1px solid var(--frame);
@@ -254,12 +254,6 @@
 
     .scrolly.live .map-step {
         scroll-margin-top: calc(40svh + 1rem);
-    }
-}
-
-@media (max-width: 560px) {
-    .scrolly.live .map-stage {
-        margin: 0 -1.15rem;
     }
 }
 
@@ -292,7 +286,6 @@
 
 /* Map pages */
 
-body.wide header.site,
 body.wide main {
     max-width: 82rem;
 }

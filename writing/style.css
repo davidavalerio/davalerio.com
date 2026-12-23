@@ -66,33 +66,102 @@ a:focus-visible {
     outline-offset: 3px;
 }
 
-header.site,
 main {
     width: 100%;
     max-width: var(--measure);
     margin: 0 auto;
 }
 
-/* Masthead */
+/* The letterhead at the head of every page: the mark beside the name and tagline, the links at the right,
+   all bottoms aligned, closed by a 1pt plum rule. It keeps the homepage's column and sizes whatever the width
+   of the page beneath, so nothing in it moves from page to page; index.html carries a copy, kept in step */
 
-header.site {
+.letterhead {
+    width: 100%;
+    max-width: 68rem;
+    margin: 0 auto;
+    padding-top: 2.2rem;
+}
+
+.letterhead > div {
     display: flex;
+    align-items: flex-end;
     justify-content: space-between;
-    align-items: baseline;
-    padding: 2rem 0 1.1rem;
-    border-bottom: 1px solid var(--hair);
+    gap: 1rem 2rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1pt solid var(--accent);
 }
 
-header.site nav {
+.letterhead .head {
     display: flex;
-    gap: 1.4rem;
+    align-items: flex-end;
+    gap: 0.9rem;
+    color: var(--ink);
 }
 
-header.site .home {
-    color: var(--ink);
+.letterhead .mark {
+    flex: none;
+    display: block;
+    width: 60px;
+    height: 60px;
+    margin-bottom: -2px;
+}
+
+.letterhead .name {
+    font-size: 1.9rem;
     font-weight: 600;
-    letter-spacing: 0.004em;
-    font-size: 1.1rem;
+    line-height: 1.1;
+}
+
+.letterhead .tagline {
+    margin-top: 0.25rem;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    color: var(--stone);
+}
+
+.letterhead .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.6rem;
+    list-style: none;
+    font-size: 1.04rem;
+    line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+    body {
+        --gutter: 1rem;
+    }
+
+    .letterhead {
+        padding-top: 1.4rem;
+    }
+
+    /* The links drop beneath the name and spread across the rule */
+    .letterhead > div {
+        display: block;
+    }
+
+    .letterhead .mark {
+        width: 52px;
+        height: 52px;
+    }
+
+    .letterhead .name {
+        font-size: 1.7rem;
+    }
+
+    .letterhead .tagline {
+        font-size: clamp(0.78rem, 3.9vw, 0.95rem);
+    }
+
+    .letterhead .links {
+        justify-content: space-between;
+        gap: 0.4rem;
+        margin-top: 1rem;
+        font-size: 1rem;
+    }
 }
 
 /* Piece */
@@ -318,9 +387,26 @@ footer.post {
 /* The Maps page and the Writing page (maps_index and writing_index in _writing/build.py); the homepage
    carries a copy of the tiles' and the featured pieces' styles in index.html, kept in step */
 
-body.index header.site,
 body.index main {
     max-width: 68rem;
+}
+
+/* The page's title is set as the homepage's section headings are, in the same place under the letterhead */
+body.index header.post {
+    padding: 2.6rem 0 1.4rem;
+}
+
+body.index header.post:has(+ #featured) {
+    padding-bottom: 0;
+}
+
+body.index header.post h1 {
+    flex: 1;
+    font-size: 1.3rem;
+    line-height: 1.25;
+    letter-spacing: 0;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--hair);
 }
 
 .tiles,
@@ -466,6 +552,10 @@ section.index h2 {
 }
 
 @media (max-width: 640px) {
+    body.index header.post {
+        padding-top: 2rem;
+    }
+
     .tiles,
     .featured {
         grid-template-columns: minmax(0, 1fr);
@@ -605,22 +695,13 @@ footer.post .subscribe {
 }
 
 @media (max-width: 560px) {
-    body {
-        --gutter: 1.15rem;
-    }
-
-    header.site {
-        padding-top: 1.4rem;
-    }
-
     .body {
         font-size: 1.08rem;
     }
-
 }
 
 @media print {
-    header.site,
+    .letterhead,
     footer.post,
     footer.band,
     .body iframe {

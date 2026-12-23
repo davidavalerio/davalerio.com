@@ -267,7 +267,7 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-// A page in the site's own look: same masthead, stylesheet and plum band as the writing pages.
+// A page in the site's own look: same letterhead, stylesheet and plum band as the writing pages.
 function page(title, text, status, extra = "") {
   return new Response(`<!DOCTYPE html>
 <html lang="en">
@@ -284,9 +284,24 @@ function page(title, text, status, extra = "") {
     <link rel="stylesheet" href="${SITE}/writing/style.css">
 </head>
 <body>
-    <header class="site">
-        <a href="${SITE}/" class="home">David A. Valerio</a>
-        <a href="${SITE}/#writing">Writing</a>
+    <header class="letterhead">
+        <div>
+            <a href="${SITE}/" class="head">
+                <img src="${SITE}/mark.svg" alt="Horizon mark: a V standing on the curve of the Earth" class="mark" width="60" height="60">
+                <div>
+                    <p class="name">David A. Valerio</p>
+                    <p class="tagline">Catholic cartographer and writer in western North Dakota</p>
+                </div>
+            </a>
+            <nav>
+                <ul class="links">
+                    <li><a href="${SITE}/maps/">Maps</a></li>
+                    <li><a href="${SITE}/writing/">Writing</a></li>
+                    <li><a href="${SITE}/#subscribe">Subscribe</a></li>
+                    <li><a href="mailto:david@davalerio.com">Email</a></li>
+                </ul>
+            </nav>
+        </div>
     </header>
     <main>
         <header class="post">

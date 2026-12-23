@@ -115,7 +115,8 @@
         }
 
         /* The letterhead: the mark beside the name and tagline, the links at the right, all bottoms
-           aligned, closed by a 1pt plum rule */
+           aligned, closed by a 1pt plum rule. Every other page carries the same one (HEAD in _writing/build.py,
+           its styles in writing/style.css); keep them in step. */
         .letterhead {
             padding-top: 2.2rem;
         }
@@ -486,12 +487,14 @@
                     <p class="tagline">Catholic cartographer and writer in western North Dakota</p>
                 </div>
             </div>
-            <ul class="links">
-                <li><a href="/maps/">Maps</a></li>
-                <li><a href="/writing/">Writing</a></li>
-                <li><a href="#subscribe">Subscribe</a></li>
-                <li><a href="mailto:david@davalerio.com">Email</a></li>
-            </ul>
+            <nav>
+                <ul class="links">
+                    <li><a href="/maps/">Maps</a></li>
+                    <li><a href="/writing/">Writing</a></li>
+                    <li><a href="#subscribe">Subscribe</a></li>
+                    <li><a href="mailto:david@davalerio.com">Email</a></li>
+                </ul>
+            </nav>
         </div>
     </header>
     <div class="work">
