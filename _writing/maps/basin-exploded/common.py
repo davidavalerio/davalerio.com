@@ -2,7 +2,7 @@
 import glob, os, json, sys, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from drive import gis  # noqa: E402
-# The tunable settings (shape, light, colours, camera), declared with their ranges in settings.json and tuned in the workbench
+# The tunable settings (shape, light, colours, camera), declared with their ranges in settings.json
 SETTINGS = {s['key']: s['value'] for s in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'settings.json')))['settings']}
 GRIDS = gis('Williston Basin Subsurface', 'USGS Data Release', 'Stratigraphic horizon grids')
 FT_PER_MI = 5280.0

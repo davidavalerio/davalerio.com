@@ -205,8 +205,6 @@ for key, name, c_rim, c_bowl, c_line, interval in SHEETS:
         alpha = (np.clip(wpx / 2 + 0.5 - dist, 0, 1) * crowd)[..., None]
         img = img * (1 - alpha) + rgb(c_line) * alpha
         from PIL import Image
-        field = np.zeros((TEX, TEX, 3), np.uint8); field[..., 0] = (t[..., 0] * 255 + 0.5).astype(np.uint8); field[..., 1] = (alpha[..., 0] * 255 + 0.5).astype(np.uint8)
-        Image.fromarray(field).save(os.path.join(WORK, key + '_field.png'))   # red: rim to bowl, green: contour line
         Image.fromarray((img * 255 + 0.5).astype(np.uint8)).save(os.path.join(WORK, key + '.png'))
         info['contour_levels'] = [float(np.ceil(dmin / interval) * interval), float(np.floor(dmax / interval) * interval)]
     elif not NOTEX:

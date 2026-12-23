@@ -4,7 +4,7 @@
 map.py and settings.json, writes each page as HTML, prints it in the pinned Chromium, joins the pages and checks the
 PDF; with --png, or for a map whose map.py says PNG = True, it also draws a PNG from it. The data is read from the map's project in the Drive GIS folder (PROJECT in its map.py), or
 from --project. Everything is made in the out folder (default: a folder of this build's own under
-~/.local/share/workbench/print/<map>-<mark of the project folder>/); with --move, a build that passes every check is
+~/.local/share/maps/print/<map>-<mark of the project folder>/); with --move, a build that passes every check is
 then moved into the project folder as YYYY-MM-DD-Name-Map.pdf (with its PNG, when one was drawn). A map's relief is
 kept in its working folder from one build to the next and drawn again only when its elevation, extent or settings
 have changed.
@@ -21,7 +21,7 @@ from drive import gis  # noqa: E402
 
 def scratch(project, name):
     """A map's working folder, its own for each project folder: a copy of a project elsewhere does not share it."""
-    return Path.home() / '.local/share/workbench/print' / f'{name}-{hashlib.sha1(str(Path(project).resolve()).encode()).hexdigest()[:8]}'
+    return Path.home() / '.local/share/maps/print' / f'{name}-{hashlib.sha1(str(Path(project).resolve()).encode()).hexdigest()[:8]}'
 
 
 def folder(scripts):
@@ -73,10 +73,9 @@ def build(scripts, project=None, out=None, labels=True, move=False, quiet=False,
     scripts, project = folder(scripts), project_of(scripts, project)
     say = (lambda *a: None) if quiet else print
     t0 = time.time()
-    # One build of a project at a time, whoever starts it (the workbench after a save, or this command by hand):
-    # a second waits for the first, up to two minutes. The lock is taken before the settings and data are read, so
+    # One build of a project at a time, whichever session starts it: a second waits for the first, up to two minutes. The lock is taken before the settings and data are read, so
     # a build that waited builds what is saved when its turn comes. Each build works in a folder of its own.
-    root = Path.home() / '.local/share/workbench/print'
+    root = Path.home() / '.local/share/maps/print'
     root.mkdir(parents=True, exist_ok=True)
     lock = open(root / f'build-{hashlib.sha1(str(Path(project).resolve()).encode()).hexdigest()[:8]}.lock', 'w')
     waited = time.time()
@@ -136,6 +135,9 @@ def build(scripts, project=None, out=None, labels=True, move=False, quiet=False,
     placed = sum(len(f.label_result.placed) for p in m.pages for f in p.frames if f.label_result)
     say('\n'.join(reports))
     say(f'labels: {placed} placed, {len(unplaced)} left off' + ''.join(f'\n  left off: {fid} {u}' for fid, u in unplaced))
+    gone = [f'{p["layer"]}: {p["key"]}' for pg in m.pages for f in pg.frames if f.label_result for p in f.label_result.orphans]
+    if gone:
+        say('labels placed by hand whose feature has left the data: ' + '; '.join(gone))
     say(f'time: pages {t1 - t0:.2f}s, Chromium {t2 - t1:.2f}s, checks{" and PNG" if png else ""} {t3 - t2:.2f}s')
     result = {'ok': ok, 'pdf': pdf, 'png': image, 'pngs': images, 'pages': files, 'map': m}
     if ok and move:

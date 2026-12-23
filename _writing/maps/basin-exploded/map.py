@@ -2,7 +2,7 @@
 cd _writing/print && uv run build.py <this folder>
 The picture is the Blender render build.sh leaves in the project's Render/ folder (final.png, with final.json and
 scene.json, which say where the render sits and where each sheet, town and depth mark falls in it, and its citation). Every name and figure is a label on
-the picture, set where the render's own camera puts it and free to be dragged in the workbench. The settings here
+the picture, set where the render's own camera puts it. The settings here
 (text and label pins) share settings.json with the render's own. It is the print form of the web map basin-exploded
 (_writing/maps/basin-exploded.yaml), whose title and credits are its defaults, followed until print changes them."""
 import json, math, os

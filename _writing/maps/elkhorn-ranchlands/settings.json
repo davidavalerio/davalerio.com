@@ -1,5 +1,5 @@
 {
- "about": "Settings for Elkhorn Ranchlands, read by its build (map.py beside it, through the print engine in the davalerio.com repo, _writing/print) and tuned in the workbench. Each entry declares one setting: its kind, range and value.",
+ "about": "Settings for Elkhorn Ranchlands, read by its build (map.py beside it, through the print engine in the davalerio.com repo, _writing/print). Each entry declares one setting: its kind, range and value.",
  "settings": [
   {
    "key": "view",

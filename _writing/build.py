@@ -720,12 +720,8 @@ def sitemap(posts, maps):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--drafts", action="store_true", help="also build _writing/drafts/ into _preview/")
-    parser.add_argument("--maps-only", action="store_true", help="build only the map pages, the Maps page, their sitemap dates and the homepage's Maps tiles (used by stills.mjs and the workbench)")
-    parser.add_argument("--md", action="store_true", help="print a map note or credits read from stdin as HTML (used by the workbench)")
+    parser.add_argument("--maps-only", action="store_true", help="build only the map pages, the Maps page, their sitemap dates and the homepage's Maps tiles (used by stills.mjs)")
     args = parser.parse_args()
-    if args.md:
-        print(md(sys.stdin.read()))
-        return
     maps = load_maps()
     if args.maps_only:
         for name, m in maps.items():

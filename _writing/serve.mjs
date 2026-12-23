@@ -21,7 +21,7 @@ export function serve(port = 8642) {
     return new Promise(ok => server.listen(port, '127.0.0.1', () => ok(server)));
 }
 
-// Send one file (a folder sends its index.html), answering byte ranges. The workbench serves with it too.
+// Send one file (a folder sends its index.html), answering byte ranges. The essay editor serves with it too.
 export function sendFile(req, res, file) {
     let stat;
     try {

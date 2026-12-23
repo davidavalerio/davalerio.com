@@ -58,7 +58,6 @@ class Label:
         self.centre = None          # frame position of the text's middle
         self.line = self.along = self.along_i = self.offset = None
         self.spacing = 0.0
-        self.clusters = self.width = self.guide = None      # curved: its shaped text and the guide it rides
         self._area = None
 
     def area(self):
@@ -79,19 +78,15 @@ class Result:
     def __init__(self, frame):
         self.frame = frame
         self.placed, self.unplaced, self.dormant, self.orphans, self.overlapping_pins = [], [], [], [], []
-        self.ghosts = []            # labels left off, set where they would have gone, for the workbench to offer
         self.cut = {}               # layer id -> (geometries with gaps under the labels, which of them changed)
         self.guides = {}            # (rule, key, line) -> Guide
         self.ids = {}               # element id -> Label, as last written
 
-    def _text(self, l, eid, preview, ghost=False):
+    def _text(self, l, eid):
         f = self.frame
         attrs = (f'id="{eid}" class="r{f.rules.index(l.rule)}" data-layer="{esc(l.layer)}" data-key="{esc(l.key)}" data-kind="{l.kind}"'
-                 + (' data-pinned="1"' if l.pinned else '') + (' data-ghost="1"' if ghost else ''))
+                 + (' data-pinned="1"' if l.pinned else ''))
         if l.glyphs is not None:
-            if preview and l.guide is not None:
-                attrs += (f' data-guide="{self.guide_id(l.guide)}" data-x="{" ".join(fmt(c[1]) for c in l.clusters)}"'
-                          f' data-n="{" ".join(str(len(c[0])) for c in l.clusters)}" data-w="{fmt(l.width)}" data-off="{fmt(l.offset)}"')
             chars = ''.join(g[0] for g in l.glyphs)
             xs = ' '.join(fmt(g[1]) for g in l.glyphs for _ in g[0])
             ys = ' '.join(fmt(g[2]) for g in l.glyphs for _ in g[0])
@@ -103,7 +98,7 @@ class Result:
             return f'<text {attrs}{sp} x="{fmt(x)}" y="{fmt(y)}">{esc(t)}</text>'
         return f'<text {attrs}{sp}>' + ''.join(f'<tspan x="{fmt(x)}" y="{fmt(y)}">{esc(t)}</tspan>' for t, x, y in l.lines) + '</text>'
 
-    def svg(self, gid, preview=False):
+    def svg(self, gid):
         f = self.frame
         css = [f'#{f.id} .r{i}{{{T.css(r["style"])};font-size:{r["size"]}px;fill:{r["color"]}}}' for i, r in enumerate(f.rules)]
         out = []
@@ -111,13 +106,12 @@ class Result:
         for l in self.placed:
             eid = self._eid(gid, l)
             self.ids[eid] = l
-            out.append(self._text(l, eid, preview))
+            out.append(self._text(l, eid))
         return f'<g id="{gid}"><style>{"".join(css)}</style>\n' + '\n'.join(out) + '\n</g>'
 
     def _eid(self, gid, l):
         """A label's element id: its layer and key, and for a name on a line which line and where along it, so the
-        other labels keep theirs when one is moved. An edit made against a preview that has since changed then finds
-        no such label, and is refused, where a number would have meant another label."""
+        other labels keep theirs when one is moved."""
         eid = f'{gid}-{slug(l.layer)}-{slug(l.key)}'
         if l.glyphs is not None and l.line is not None:
             eid += f'-{l.line}-{round(l.along_i * STEP / self.frame.s)}'      # which line, and how many ground units along it
@@ -127,26 +121,6 @@ class Result:
         while eid in self.ids:                 # two keys that spell alike
             eid = f'{eid}-{n}'; n += 1
         return eid
-
-    def guide_id(self, gk):
-        return f'{self.frame.id}-guide-{gk[0]}-{slug(gk[1])}-{gk[2]}'
-
-    def guides_svg(self, gid):
-        """The guides labels may slide along, where they run through the frame: hidden paths for the workbench."""
-        out = []
-        for gk, g in self.guides.items():
-            d = ''.join('M' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in g.smooth[a:b:2]) for a, b in g.runs() if b - a > 4)
-            if d:
-                out.append(f'<path id="{self.guide_id(gk)}" d="{d}"/>')
-        return f'<g id="{gid}" class="guides">' + ''.join(out) + '</g>'
-
-    def ghosts_svg(self, gid):
-        out = []
-        for l in self.ghosts:
-            eid = self._eid(gid, l)
-            self.ids[eid] = l
-            out.append(self._text(l, eid, True, ghost=True))
-        return f'<g id="{gid}" class="ghosts">' + ''.join(out) + '</g>'
 
 
 def esc(s):
@@ -344,7 +318,6 @@ def set_along(label, guide, centre_i, width, clusters, offset=None, gap=None, ma
     label.anchor = tuple(float(v) for v in guide.raw[int(centre_i)])
     label.along_i = int(centre_i)
     label.offset = float(offset)
-    label.clusters, label.width = clusters, width
     return True
 
 
@@ -486,7 +459,6 @@ def place(frame):
                             clusters, width, spacing = line_metrics(rule, label.text.replace('\n', ' '), run)
                             label.spacing, label.line = spacing, n
                             off, gap = clearance(rule, label.text)
-                            label.guide = (frame.rules.index(rule), key, n)
                             ok = set_along(label, g, ci, width, clusters, p.get('offset', off), gap)
                 elif 'at' in p:
                     xy = frame.lonlat_to_frame(*p['at'])
@@ -604,10 +576,6 @@ def place(frame):
                     commit(label)
                 elif not quiet:
                     res.unplaced.append(f'{rule["layer"]}: {text}')
-                    ghost = Label(rule, key, text, kind)
-                    straight(ghost, options[0][1][0], options[0][1][1], align=options[0][2])
-                    ghost.anchor = (float(pt[0]), float(pt[1])) if kind == 'point' else options[0][1]
-                    res.ghosts.append(ghost)
             continue
 
         # line and contour labels
@@ -627,9 +595,8 @@ def place(frame):
                 for a, b in g.runs():
                     work.append((-(b - a), key, n, a, b, text))
         work.sort(key=lambda w: (w[0], w[1], w[2], w[3]))
-        fallback = {}
         # What a window costs and how the text sits in it do not depend on the other labels, so they are kept
-        # from one placement to the next (in the workbench, a dropped pin re-places everything)
+        # from one placement to the next
         from printmap import cached
         sig = repr(sorted((k, str(v)) for k, v in rule.items() if not callable(v))) + repr([t for t in rule.get('avoid', []) if t in by_id])
         memo = cached(('windows', str(frame.page.map.project), frame.at, frame.crs.to_wkt(), L['id'], L['where'], sig), dict)
@@ -689,14 +656,13 @@ def place(frame):
                         ck = ('window', key, n, c, below)
                         if ck not in memo:
                             label = Label(rule, key, text, kind)
-                            label.spacing, label.line, label.guide = spacing, n, (frame.rules.index(rule), key, n)
+                            label.spacing, label.line = spacing, n
                             ok = set_along(label, g, c, width, clusters, off, gap, max_turn, below) and fits_frame(label)
                             memo[ck] = (label, clutter(label)) if ok else None
                         if memo[ck] is None:
                             continue
                         label, mess = memo[ck]
                         label.rule = rule            # the rule as this build declares it
-                        fallback.setdefault(key, label)
                         if index.hits(np.array(label.boxes, dtype=object)):
                             continue
                         if mess > rule.get('max_clutter', math.inf):
@@ -712,10 +678,8 @@ def place(frame):
                 seen = any(g.inside.any() for (ri, k, n), g in guides.items() if frame.rules[ri] is rule and k == key)
                 if seen and not same(key) and not omitted(rule['layer'], key, (0, 0), -1):
                     res.unplaced.append(f'{rule["layer"]}: {text}')
-                    if key in fallback:
-                        res.ghosts.append(fallback[key])
 
-    for l in res.placed + res.ghosts:
+    for l in res.placed:
         if l.along_i is not None:
             l.along = l.along_i * STEP / frame.s
     res.dormant += [p for i, p in enumerate(pins) if i not in used_pins and p.get('pin') == 'place' and p not in res.dormant]
