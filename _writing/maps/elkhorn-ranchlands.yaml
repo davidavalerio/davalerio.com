@@ -13,7 +13,7 @@ credits: |-
   - **Elevation:** U.S. Geological Survey, [3DEP 1-meter DEM](https://www.usgs.gov/3d-elevation-program), published 2023-06-13.
   - **Water:** U.S. Geological Survey, [National Hydrography Dataset](https://www.usgs.gov/national-hydrography/national-hydrography-dataset), published 2023-12-17.
   - **Named Roads:** [North Dakota GIS Hub](https://www.gis.nd.gov/), NG911 centerlines, pulled 2026-11-20.
-  - **Gravel Proposal:** USDA Forest Service notice of 2014-04-29 for the [Elkhorn Gravel Pit](https://www.fs.usda.gov/r01/dpg/projects/37369).
+  - **Gravel Proposal:** USDA Forest Service notice of 2014-04-29 for the [Elkhorn Gravel Pit](https://web.archive.org/web/20260413050847/https://www.fs.usda.gov/r01/dpg/projects/archive/37369).
 bounds: [-103.82, 47.03, -103.28, 47.40]
 exaggeration: 1.5
 sources:
