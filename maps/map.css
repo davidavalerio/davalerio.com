@@ -292,7 +292,6 @@
 
 /* Map pages */
 
-body.wide header.site,
 body.wide main {
     max-width: 82rem;
 }

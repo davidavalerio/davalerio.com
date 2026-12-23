@@ -19,19 +19,31 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css?v=16a95d791c">
-    <link rel="stylesheet" href="/writing/style.css?v=324acb20f7">
+    <link rel="stylesheet" href="/writing/style.css?v=baddf75586">
 </head>
 <body class="index">
-    <header class="site">
-        <a href="/" class="home">David A. Valerio</a>
-        <nav><a href="/maps/">Maps</a><a href="/writing/">Writing</a></nav>
+    <header class="letterhead">
+        <div>
+            <a href="/" class="head">
+                <img src="/mark.svg" alt="Horizon mark: a V standing on the curve of the Earth" class="mark" width="60" height="60">
+                <div>
+                    <p class="name">David A. Valerio</p>
+                    <p class="tagline">Catholic cartographer and writer in western North Dakota</p>
+                </div>
+            </a>
+            <ul class="links">
+                <li><a href="/maps/">Maps</a></li>
+                <li><a href="/writing/">Writing</a></li>
+                <li><a href="#subscribe">Subscribe</a></li>
+                <li><a href="mailto:david@davalerio.com">Email</a></li>
+            </ul>
+        </div>
     </header>
     <main>
         <header class="post">
             <h1>Writing</h1>
         </header>
-        <section class="index" id="featured">
-        <h2>Featured</h2>
+        <section class="index" id="featured" aria-label="Featured">
         <ul class="featured">
             <li><a href="/writing/recapitulation-and-the-salvation-of-the-flesh/">Recapitulation and the Salvation of the Flesh</a><p>St. Irenaeus of Lyon Against Gnosticism, Ancient and Modern</p></li>
             <li><a href="/writing/first-to-draft/">First to Draft</a><p>On the contingency of text</p></li>
@@ -137,7 +149,7 @@
         </ul>
         </section>
         <footer class="post">
-        <form class="subscribe" action="https://subscribe.davalerio.com/" method="post">
+        <form class="subscribe" id="subscribe" action="https://subscribe.davalerio.com/" method="post">
             <label for="subscribe-email">Posts by Email</label>
             <div class="row"><input id="subscribe-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required><button type="submit">Subscribe</button></div>
             <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
