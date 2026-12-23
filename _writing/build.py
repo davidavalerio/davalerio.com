@@ -151,7 +151,7 @@ def md_plain(s):
 
 def opening(text, most=300):
     """The whole sentences a text opens with, as many as fit, for a page's description."""
-    ends = [m.end() for m in re.finditer(r"[.!?](?=\s|$)", text) if m.end() <= most]
+    ends = [m.end() for m in re.finditer(r"(?<![.\s][A-Z])[.!?](?=\s|$)", text) if m.end() <= most]
     return text if len(text) <= most else text[:ends[-1]] if ends else text[:most - 1].rsplit(" ", 1)[0] + "…"
 
 

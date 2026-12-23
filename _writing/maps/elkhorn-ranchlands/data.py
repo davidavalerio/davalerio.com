@@ -290,7 +290,7 @@ corner = {('N' if y > ctr[1] else 'S') + ('W' if x < ctr[0] else 'E'): np.array(
 nw = shapely.Polygon([corner['NW'], (corner['NW'] + corner['NE']) / 2, ctr, (corner['NW'] + corner['SW']) / 2]).intersection(s34)
 gravel = gpd.GeoDataFrame({'name': ['Gravel proposal, 2014'], 'legal': ['NW¼ Sec. 34, T144N R102W'], 'acres': [round(nw.area / ACRE, 1)],
                            'summary': ['24.6 acres within this quarter section: 19.4 to be mined, 5.2 of buffer'],
-                           'source': ['https://www.fs.usda.gov/r01/dpg/projects/37369']}, geometry=[nw], crs=CRS)
+                           'source': ['https://web.archive.org/web/20260413050847/https://www.fs.usda.gov/r01/dpg/projects/archive/37369']}, geometry=[nw], crs=CRS)
 layers['gravel_quarter'] = (gravel, 'Gravel Proposal: quarter section named in the USDA Forest Service notice of 2014-04-29, cut from the section grid\n'
                             'The NW¼ of Section 34, T144N, R102W, as named in the USDA Forest Service, Dakota Prairie Grasslands, Medora Ranger District legal notice '
                             '"Opportunity to Object", Elkhorn Gravel Pit, Bismarck Tribune, 2014-04-29; drawn as the north-west quarter of the section in the North Dakota '

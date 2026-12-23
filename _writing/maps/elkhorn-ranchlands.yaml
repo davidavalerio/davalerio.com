@@ -225,7 +225,7 @@ popup:
 - layer: gravel
   title: '{name}'
   lines: ['{legal}', '{summary}', 'Forest Service notice of 2014-04-29; the notice gives no outline']
-  link: '{source}'
+  link: 'https://web.archive.org/web/20260413050847/https://www.fs.usda.gov/r01/dpg/projects/archive/37369'
 - layer: rights-of-way
   title: '{name}'
   lines: ['{summary}', '{status}', 'Forest Service land status case {case_id}']
