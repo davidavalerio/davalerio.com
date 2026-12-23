@@ -437,12 +437,13 @@ function placeStill(el, viewName, map) {
 }
 const unplaceStill = el => el.querySelector('.still')?.classList.remove('placed');
 
-// The stills stay until the map has drawn once; a failed tile load brings them back.
+// The stills stay until the map has drawn once, and stay for good if part of its data fails before then. After that a
+// part that fails (a phone losing its signal as the map is dragged) leaves only a gap where it would be.
 function whenDrawn(state, el) {
     state.map.once('idle', () => el.classList.add('ready'));
     state.map.on('error', e => {
         console.warn('map:', e.error?.message || e);
-        if (e.sourceId || e.tile) {
+        if ((e.sourceId || e.tile) && !el.classList.contains('ready')) {
             el.classList.remove('ready', 'live');
             unplaceStill(el);
             state.map.remove();
