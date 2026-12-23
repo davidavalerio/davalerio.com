@@ -293,12 +293,14 @@ function page(title, text, status, extra = "") {
                     <p class="tagline">Catholic cartographer and writer in western North Dakota</p>
                 </div>
             </a>
-            <ul class="links">
-                <li><a href="${SITE}/maps/">Maps</a></li>
-                <li><a href="${SITE}/writing/">Writing</a></li>
-                <li><a href="${SITE}/#subscribe">Subscribe</a></li>
-                <li><a href="mailto:david@davalerio.com">Email</a></li>
-            </ul>
+            <nav>
+                <ul class="links">
+                    <li><a href="${SITE}/maps/">Maps</a></li>
+                    <li><a href="${SITE}/writing/">Writing</a></li>
+                    <li><a href="${SITE}/#subscribe">Subscribe</a></li>
+                    <li><a href="mailto:david@davalerio.com">Email</a></li>
+                </ul>
+            </nav>
         </div>
     </header>
     <main>
