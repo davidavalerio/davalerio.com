@@ -16,7 +16,7 @@ A piece with `map: <name>` in its frontmatter can turn passages into map steps
 (`::: {.map-step view=<view>}`) or set in a map (`::: {.map-embed view=<view>}`).
 
 It also writes the two subscription landing pages under ../subscribe/ (Posts by Email;
-_writing/send.py sends).
+_writing/send.py sends), and the Page Not Found page, ../404.html.
 
 `--drafts` also builds the pieces in _writing/drafts/ into ../_preview/<slug>/,
 which is never published, for reading on a local server (_writing/serve.mjs).
@@ -149,6 +149,12 @@ def md_plain(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", md(s)))).strip()
 
 
+def opening(text, most=300):
+    """The whole sentences a text opens with, as many as fit, for a page's description."""
+    ends = [m.end() for m in re.finditer(r"(?<![.\s][A-Z])[.!?](?=\s|$)", text) if m.end() <= most]
+    return text if len(text) <= most else text[:ends[-1]] if ends else text[:most - 1].rsplit(" ", 1)[0] + "…"
+
+
 def load(maps=None, folder=SRC, draft=False):
     maps = load_maps() if maps is None else maps
     posts = []
@@ -169,6 +175,8 @@ def load(maps=None, folder=SRC, draft=False):
             date = datetime.date.fromisoformat(str(date)[:10])
         kind = meta.get("kind", "essay")
         assert kind in KIND_LABEL, "{}: unknown kind {}".format(name, kind)
+        # A podcast player is named for screen readers by its piece
+        body = re.sub(r"<iframe(?![^>]*\stitle=)", lambda _: '<iframe title="{}"'.format(esc("Podcast Player: " + meta["title"])), body)
         text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", body))).strip()
         map_name = meta.get("map")
         if map_name:
@@ -194,9 +202,12 @@ def write(path, content):
         f.write(content)
 
 
-def og_image(path):
-    if not path:
-        return ""
+# The share card, for every page with no picture of its own; index.html names it too.
+CARD = "/og-image.jpg"
+
+
+def og_image(path=None):
+    path = path or CARD
     return '\n    <meta property="og:image" content="{}{}">\n    <meta name="twitter:card" content="summary_large_image">'.format(SITE, esc(path))
 
 
@@ -227,10 +238,22 @@ def post_page(p, maps):
 
 def notice_page(slug, title, text):
     out = HEAD.format(title=esc(title) + " – David A. Valerio", og_title=esc(title), description=esc(text),
-                      url="{}/subscribe/{}/".format(SITE, slug), og_type="website", og_image="", favicon=FAVICON,
+                      url="{}/subscribe/{}/".format(SITE, slug), og_type="website", og_image=og_image(), favicon=FAVICON,
                       extra_head='\n    <meta name="robots" content="noindex">', body_class="")
     out += '    <main>\n        <header class="post">\n            <h1>{}</h1>\n        </header>\n'.format(esc(title))
     out += '        <div class="body">\n            <p>{}</p>\n        </div>\n'.format(esc(text))
+    out += '        <footer class="post"><a href="/">← Home</a></footer>\n    </main>\n'
+    return out + FOOT
+
+
+def missing_page():
+    """404.html, which GitHub Pages shows for any address that holds nothing."""
+    out = HEAD.format(title="Page Not Found – David A. Valerio", og_title="Page Not Found", description="There is no page at this address.",
+                      url=SITE + "/404.html", og_type="website", og_image=og_image(), favicon=FAVICON,
+                      extra_head='\n    <meta name="robots" content="noindex">', body_class="")
+    out += '    <main>\n        <header class="post">\n            <h1>Page Not Found</h1>\n        </header>\n'
+    out += ('        <div class="body">\n            <p>There is no page at this address. The <a href="/maps/">maps</a> and the '
+            '<a href="/writing/">writing</a> are each listed in full.</p>\n        </div>\n')
     out += '        <footer class="post"><a href="/">← Home</a></footer>\n    </main>\n'
     return out + FOOT
 
@@ -443,7 +466,7 @@ def map_page(name, m):
     if m.get("model"):
         head += '\n    <script type="module" src="{}"></script>'.format(asset("/maps/model.js"))
     out = HEAD.format(title=esc(m["title"]) + " – David A. Valerio", og_title=esc(m["title"]),
-                      description=esc(md_plain(m.get("note"))), url=url, og_type="article", og_image=og_image(share),
+                      description=esc(opening(md_plain(m.get("note")))), url=url, og_type="article", og_image=og_image(share),
                       favicon=FAVICON, extra_head=map_head(name, {name: m}) if interactive else head, body_class=' class="wide"')
     out += '    <main>\n        <header class="post">\n'
     rev = ', Revised <time datetime="{0}">{0}</time>'.format(m["revised"].isoformat()) if m.get("revised") else ""
@@ -586,7 +609,7 @@ def homepage_sections(posts, maps):
 def maps_index(maps):
     """/maps/: every map as a tile."""
     out = HEAD.format(title="Maps – David A. Valerio", og_title="Maps", description="Maps by David A. Valerio.",
-                      url=SITE + "/maps/", og_type="website", og_image="", favicon=FAVICON, extra_head="", body_class=' class="index"')
+                      url=SITE + "/maps/", og_type="website", og_image=og_image(), favicon=FAVICON, extra_head="", body_class=' class="index"')
     out += '    <main>\n        <header class="post">\n            <h1>Maps</h1>\n        </header>\n'
     out += map_tiles(maps, lead=True)[0]
     out += '        <footer class="post">\n        {}\n        </footer>\n    </main>\n'.format(SUBSCRIBE)
@@ -616,7 +639,7 @@ def writing_index(posts):
     podcasts = sorted([p for p in posts if p["kind"] == "conversation"] + appearances(), key=lambda p: p["date"], reverse=True)
     out = HEAD.format(title="Writing – David A. Valerio", og_title="Writing",
                       description="Essays, papers, and conversations by David A. Valerio.", url=SITE + "/writing/",
-                      og_type="website", og_image="", favicon=FAVICON, extra_head="", body_class=' class="index"')
+                      og_type="website", og_image=og_image(), favicon=FAVICON, extra_head="", body_class=' class="index"')
     out += '    <main>\n        <header class="post">\n            <h1>Writing</h1>\n        </header>\n'
     out += section("featured", "Featured", featured(posts))
     out += section("essays", "Essays and Papers", listing([p for p in posts if p["kind"] != "conversation"]))
@@ -709,6 +732,7 @@ def main():
     write(os.path.join(OUT, "index.html"), writing_index(posts))
     for slug, (title, text) in NOTICES.items():
         write(os.path.join(ROOT, "subscribe", slug, "index.html"), notice_page(slug, title, text))
+    write(os.path.join(ROOT, "404.html"), missing_page())
     update_homepage(posts, maps)
     write(os.path.join(OUT, "feed.xml"), feed(posts))
     write(os.path.join(ROOT, "sitemap.xml"), sitemap(posts, maps))

@@ -7,3 +7,4 @@ exclude:
   - MAPS.md
   - SITE.md
   - README.md
+  - content.md
