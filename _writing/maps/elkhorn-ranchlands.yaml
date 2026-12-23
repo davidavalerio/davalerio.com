@@ -346,9 +346,9 @@ legend:
   - {shape: line, dash: dashed, color: --map-pasture, label: 'Pasture, numbered by allotment and pasture', layers: [pastures]}
 - heading: Roads and Rights of Way
   items:
-  - {shape: line, color: --map-shadow, weight: 1.3, label: Named county road, layers: [roads-county]}
-  - {shape: line, color: --map-shadow, label: Forest Service road, layers: [roads-forest]}
-  - {shape: line, dash: dashed, color: --map-shadow, label: Forest Service road to a well, layers: [roads-well]}
+  - {shape: line, color: --map-shadow, weight: 1.6, label: Named county road, layers: [roads-county]}
+  - {shape: line, color: --map-shadow, weight: 0.6, label: Forest Service road, layers: [roads-forest]}
+  - {shape: line, dash: dashed, color: --map-shadow, weight: 0.6, label: Forest Service road to a well, layers: [roads-well]}
   - {color: --map-right-of-way, label: Road right of way of record, layers: [rights-of-way]}
   - {color: --map-trail, label: Trail right of way of record, layers: [trail-right-of-way]}
 - heading: Minerals of Record

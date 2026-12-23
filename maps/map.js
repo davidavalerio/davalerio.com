@@ -12,6 +12,21 @@ import * as maplibregl from './lib/maplibre-gl.mjs';
 const protocol = new pmtiles.Protocol();
 maplibregl.addProtocol('pmtiles', protocol.tile);
 
+// GitHub Pages marks every file as changed at each deploy. A browser that kept part of a map's data from before one
+// asks for the next part, is sent the whole file, and the reader refuses it; so a request that fails is made
+// once more past the browser's kept copy, which a passing network fault gets over too.
+class Data extends pmtiles.FetchSource {
+    async getBytes(offset, length, signal, etag) {
+        try {
+            return await super.getBytes(offset, length, signal, etag);
+        } catch (e) {
+            if (signal?.aborted) throw e;
+            this.mustReload = true;
+            return super.getBytes(offset, length, signal, etag);
+        }
+    }
+}
+
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const params = new URLSearchParams(location.search);
 const stillView = params.get('still');
@@ -32,7 +47,9 @@ function style(name, def, css) {
     const base = location.origin + '/maps/' + name + '/';
     const sources = {};
     for (const [id, s] of Object.entries(def.sources)) {
-        sources[id] = { ...s, url: 'pmtiles://' + new URL(s.url, base).href };
+        const url = new URL(s.url, base).href;
+        if (!protocol.get(url)) protocol.add(new pmtiles.PMTiles(new Data(url)));
+        sources[id] = { ...s, url: 'pmtiles://' + url };
     }
     const layers = [{ id: 'paper', type: 'background', paint: { 'background-color': css.getPropertyValue('--paper').trim() } }];
     for (const l of def.layers) {
@@ -77,7 +94,12 @@ export function makeMap(el, name, opts = {}) {
     const dotLayers = def.layers.filter(l => l.type === 'circle').map(l => l.id);
     if (def.labels) {
         const items = Object.entries(def.labels).map(([id, l]) => ({ l, marker: labels[id], el: labels[id].getElement() }));
-        const tidy = () => placeLabels(map, canvas, items, dotLayers);
+        const tidy = () => {
+            // where a small screen opens much farther out than the view is framed, the smaller towns' names wait for the reader to come closer
+            const far = map.getZoom() < (def.views[state.current]?.zoom ?? 0) - 1.5;
+            for (const it of items) it.el.classList.toggle('far', far && it.l.kind === 'town');
+            placeLabels(map, canvas, items, dotLayers);
+        };
         document.fonts.ready.then(() => ['move', 'resize', 'idle'].forEach(e => map.on(e, tidy))).then(tidy);
     }
     const state = { map, def, labels, name, current: null, chosen: def.picture || null };
@@ -95,7 +117,7 @@ export function makeMap(el, name, opts = {}) {
 // Every dot now drawn (the features of the map's circle layers), as [x, y, radius] on the screen.
 function dotsOf(map, dotLayers) {
     try {
-        return map.queryRenderedFeatures({ layers: dotLayers }).map(f => {
+        return map.queryRenderedFeatures({ layers: dotLayers.filter(id => map.getLayer(id)) }).map(f => {
             const p = map.project(f.geometry.coordinates), paint = f.layer.paint || {};
             return [p.x, p.y, (+paint['circle-radius'] || 5) + (+paint['circle-stroke-width'] || 0)];
         });
@@ -117,12 +139,12 @@ const ANCHORED = { left: [1, 0, 5], right: [-1, 0, 5], top: [0, 1, 5], bottom: [
 // or any other that is not a town or place stays where it is set. A town or place stays where it is set (centred
 // on its point, or beside it on its `anchor` side) while that covers no dot but its own and no other label;
 // otherwise it moves to the nearest place around its point that covers neither, on the same side of the point when
-// it has an `anchor` and never off the map's edge, and if there is none it stays.
+// it has an `anchor` and never off the map's edge, and if there is none it stays. A name the map's edge would cut moves the same way.
 function placeLabels(map, canvas, items, dotLayers) {
     const z = map.getZoom(), W = canvas.clientWidth, H = canvas.clientHeight, dots = dotsOf(map, dotLayers), placed = [];
     const moves = it => it.l.kind === 'town' || it.l.kind === 'place';
     for (const it of [...items.filter(it => !moves(it)), ...items.filter(moves)]) {
-        if (it.el.classList.contains('off')) continue;
+        if (it.el.classList.contains('off') || it.el.classList.contains('far')) continue;
         if (!it.w) {
             it.w = it.el.offsetWidth;
             it.h = it.el.offsetHeight;
@@ -139,7 +161,7 @@ function placeLabels(map, canvas, items, dotLayers) {
             const side = SPOTS.filter(([ux, uy]) => !it.l.anchor || ux * set[0] + uy * set[1] > 0);
             pick = [...(it.spot && it.z === z && it.n === dots.length ? [it.spot] : []), set, ...side].find(spot => {
                 const r = room(spot), own = spot === set && it.l.anchor;         // set beside its own dot, a name may touch it
-                if (spot !== set && (r[0] < 0 || r[1] < 0 || r[2] > W || r[3] > H)) return false;      // nor off the map's edge
+                if (r[0] < 0 || r[1] < 0 || r[2] > W || r[3] > H) return false;      // nor off the map's edge
                 return !placed.some(q => touch(r, q)) && !dots.some(d => !(own && Math.hypot(d[0] - p.x, d[1] - p.y) < 2) && covers(r, d));
             }) || set;
         }
@@ -157,7 +179,7 @@ function placeLabels(map, canvas, items, dotLayers) {
 // those in view at the zoom are placed in the file's order. A city's name stands off from its point,
 // in the nearest place around it that covers none of the map's dots (`dotLayers`, its circle
 // layers) and no name already placed; any other name is centred on its point, and shows only where it covers neither.
-// A name with no room is left out.
+// A name with no room is left out, and so is one that a label set by hand is showing; names keep clear of those labels.
 const AROUND = [[1, 0], [1, -1], [1, 1], [-1, 0], [-1, -1], [-1, 1], [0, -1], [0, 1]].map(([x, y]) => [x / Math.hypot(x, y), y / Math.hypot(x, y)]);
 const SPOTS = [9, 15, 22].flatMap(gap => AROUND.map(([x, y]) => [x, y, gap]));
 
@@ -168,14 +190,16 @@ function names(map, canvas, url, dotLayers) {
     return Promise.all([fetch(url).then(r => r.json()), document.fonts.ready]).then(([list]) => {
         const items = list.map(([text, lon, lat, kind, zoom, layer]) => ({ text, at: [lon, lat], kind, zoom, layer }));
         const place = () => {
-            const z = map.getZoom(), w = canvas.clientWidth, h = canvas.clientHeight, placed = [];
-            const dots = dotsOf(map, dotLayers);
+            const z = map.getZoom(), w = canvas.clientWidth, h = canvas.clientHeight;
+            const dots = dotsOf(map, dotLayers), at = canvas.getBoundingClientRect();
+            const labels = [...canvas.querySelectorAll('.map-label:not(.off, .far)')], set = new Set(labels.map(l => l.textContent));
+            const placed = labels.map(l => l.getBoundingClientRect()).map(r => [r.left - at.left - 2, r.top - at.top - 1, r.right - at.left + 2, r.bottom - at.top + 1]);
             const clear = r => r[0] >= 0 && r[2] <= w
                 && !placed.some(q => touch(r, q)) && !dots.some(d => covers(r, d));
             for (const it of items) {
                 let on = false;
                 // a name that names a layer shows only while that layer does
-                if (z >= it.zoom && (!it.layer || map.getLayoutProperty(it.layer, 'visibility') !== 'none')) {
+                if (z >= it.zoom && !set.has(it.text) && (!it.layer || map.getLayoutProperty(it.layer, 'visibility') !== 'none')) {
                     const p = map.project(it.at);
                     if (p.x >= 0 && p.x <= w && p.y >= 0 && p.y <= h) {          // a name shows while its point is in view
                         if (!it.el) {

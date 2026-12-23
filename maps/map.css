@@ -84,7 +84,8 @@
     filter: brightness(0.75);
 }
 
-.map-label.off {
+.map-label.off,
+.map-label.far {
     visibility: hidden;
 }
 
@@ -312,6 +313,22 @@ body.wide header.post {
     border: 1px solid var(--frame);
 }
 
+/* On a phone a map is about square, so a whole state or country fills it */
+@media (max-width: 640px) {
+    .map-full.live {
+        height: min(80svh, 96vw);
+        min-height: 0;
+    }
+
+    .map-label.place {
+        font-size: 0.9rem;
+    }
+
+    .map-label {
+        font-size: 0.82rem;
+    }
+}
+
 .map-full.ready .still {
     display: none;
 }
@@ -428,9 +445,14 @@ body.wide header.post {
     display: none;
 }
 
-.pictured .map-label {
-    text-shadow: 0 0 2px var(--paper), 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper);
+.pictured .map-label,
+.pictured .map-name {
+    text-shadow: 0 0 1px var(--paper), 0 0 2px var(--paper), 0 0 2px var(--paper), 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper), 0 0 4px var(--paper);
     filter: none;
+}
+
+.pictured .map-name {
+    font-weight: 600;
 }
 
 .pictured .map-label.water {

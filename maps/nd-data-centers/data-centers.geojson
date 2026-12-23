@@ -3,13 +3,6 @@
  "features": [
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -98.67909,
-     47.02959
-    ]
-   },
    "properties": {
     "id": "1",
     "name": "Applied Digital Jamestown",
@@ -35,17 +28,17 @@
     "notes": "Hosting facility at full capacity; a small HPC building beside it.",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1144879/000114487926000057/apldq127earningsrelease.htm",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.67909,
+     47.02959
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -98.574269,
-     46.014383
-    ]
-   },
    "properties": {
     "id": "2",
     "name": "Polaris Forge 1, Ellendale",
@@ -71,17 +64,17 @@
     "notes": "Also a 180 MW crypto hosting facility on the campus, at full capacity; a third 150 MW AI building is under construction.",
     "source_url": "https://ir.applieddigital.com/news-events/press-releases/detail/166/applied-digital-achieves-initial-25-mw-ready-for-service-in",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.574269,
+     46.014383
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -96.87394,
-     46.97417
-    ]
-   },
    "properties": {
     "id": "3",
     "name": "Polaris Forge 2, Harwood",
@@ -107,17 +100,17 @@
     "notes": "First 25 MW hall ready for service on 2026-11-24; the rest of the first 150 MW building under construction. Minnkota's 1.7-mile Agassiz 345 kV line to the site was permitted in April 2026.",
     "source_url": "https://www.globenewswire.com/news-release/2026/11/24/3409209/0/en/applied-digital-achieves-initial-25-mw-ready-for-service-in-harwood-north-dakota-for-hyperscaler-completes-base-build-commissioning-of-first-75-mw.html",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.87394,
+     46.97417
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -101.39513,
-     47.10405
-    ]
-   },
    "properties": {
     "id": "4",
     "name": "Polaris Forge 3, Oliver County",
@@ -143,17 +136,17 @@
     "notes": "County building permit approved 2026-07-07; initial operation expected in 2027.",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.39513,
+     47.10405
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -103.77278,
-     48.14639
-    ]
-   },
    "properties": {
     "id": "5",
     "name": "Atlas Power",
@@ -179,17 +172,17 @@
     "notes": "The county ordered power to its second phase cut in 2023; neighbors' noise claims were settled in 2025 and 2026.",
     "source_url": "https://www.ndic.nd.gov/sites/www/files/documents/Transmission-Authority/Publications/Transmission%20Capacity%20Study/2025-Final-Report-Future-Proofing-NDs-Electrical-.pdf",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -103.77278,
+     48.14639
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -103.63409,
-     48.23224
-    ]
-   },
    "properties": {
     "id": "6",
     "name": "Project Fighting Pike",
@@ -215,17 +208,17 @@
     "notes": "Approved by the city in March 2025; the developer expects operation in late 2028 or early 2029 once title to the land clears.",
     "source_url": "https://www.willistonherald.com/business/critical-data-house-provides-update-on-project-fighting-pike-progress",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -103.63409,
+     48.23224
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -103.4511,
-     48.3786
-    ]
-   },
    "properties": {
     "id": "7",
     "name": "Williams County Data Campus",
@@ -251,17 +244,17 @@
     "notes": "County planning recommended approval 2026-11-19; the county commission vote on 2026-12-01 had no reported result.",
     "source_url": "https://keyzradio.com/williams-county-data-center-vote/",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -103.4511,
+     48.3786
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -102.90468,
-     48.27691
-    ]
-   },
    "properties": {
     "id": "8",
     "name": "Project Trinity",
@@ -287,17 +280,17 @@
     "notes": "The developer reports the 70 MW second phase permitted and the 30 MW first phase in final permitting; the Williston Herald reported in September 2026 that no complete application had been filed.",
     "source_url": "https://www.tetondigital.io/projects",
     "sources": ""
-   }
-  },
-  {
-   "type": "Feature",
+   },
    "geometry": {
     "type": "Point",
     "coordinates": [
      -102.90468,
-     48.2834
+     48.27691
     ]
-   },
+   }
+  },
+  {
+   "type": "Feature",
    "properties": {
     "id": "9",
     "name": "Enerfore Digital Valley",
@@ -323,17 +316,17 @@
     "notes": "County permit approved 2025-02-04; it expired on 2026-08-04 for inactivity.",
     "source_url": "https://www.willistonherald.com/news/north-dakota/tioga-community-center-to-host-data-center-open-house",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -102.90468,
+     48.2834
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -103.86848,
-     48.08936
-    ]
-   },
    "properties": {
     "id": "10",
     "name": "Crypto LLC Mine",
@@ -359,17 +352,17 @@
     "notes": "Placed at GoGo Technologies' permitted parcel; Crypto LLC disclosed only the state, so the match is inferred from shared principals, eight containers and 8 MW.",
     "source_url": "https://www.datacenterdynamics.com/en/news/crypto-llc-launches-8mw-bitcoin-mine-in-north-dakota/",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -103.86848,
+     48.08936
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -97.11069,
-     47.9111
-    ]
-   },
    "properties": {
     "id": "11",
     "name": "Core Scientific Grand Forks",
@@ -395,17 +388,17 @@
     "notes": "",
     "source_url": "https://corescientific.com/high-density-data-centers/grand-forks-nd/",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.11069,
+     47.9111
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -101.15344,
-     47.37954
-    ]
-   },
    "properties": {
     "id": "12",
     "name": "Coal Creek Station Campus",
@@ -431,17 +424,17 @@
     "notes": "225 MW of third-party mining and 4 MW of Rainbow's own, at the power station; 800 acres rezoned for expansion in 2025.",
     "source_url": "https://ndlegis.gov/sites/default/files/pdf/committees/69-2025/27.5070.02000presentation0910.pdf",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.15344,
+     47.37954
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -98.36315,
-     48.59112
-    ]
-   },
    "properties": {
     "id": "13",
     "name": "Nekoma Pyramid",
@@ -467,17 +460,17 @@
     "notes": "The former missile-defense radar (1975), bought in 2022; the owner's May 2026 filing calls its on-site data center nonoperational, with 2.5 MW available and unused.",
     "source_url": "https://ceo.ca/api/sedar-document/BITZU-2026-05-27-interim-mda-english-1d8d.pdf",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.36315,
+     48.59112
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -100.50175,
-     48.31548
-    ]
-   },
    "properties": {
     "id": "14",
     "name": "JDE Holdings Towner",
@@ -503,17 +496,17 @@
     "notes": "County permit approved 2024; reported under construction in October 2025, with nothing dated since.",
     "source_url": "https://www.mchenrycountynd.gov/image/cache/24sep3.pdf",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.50175,
+     48.31548
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -100.7339,
-     46.80002
-    ]
-   },
    "properties": {
     "id": "15",
     "name": "Aurum Proposal, Bismarck",
@@ -539,17 +532,17 @@
     "notes": "Asked in June 2025 to buy about 300 acres of county land here; no purchase, permit or withdrawal found since.",
     "source_url": "https://www.kfyrtv.com/2025/06/23/out-of-town-company-looks-into-buying-land-near-buckstop-junction-data-center/",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.7339,
+     46.80002
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -96.6221,
-     46.29695
-    ]
-   },
    "properties": {
     "id": "16",
     "name": "Outlaw Ventures, Wahpeton",
@@ -575,17 +568,17 @@
     "notes": "A letter of intent for 15.93 acres of city land went to the city council on 2026-12-07.",
     "source_url": "https://www.valleynewslive.com/2026/11/28/wahpeton-committee-recommends-negotiating-with-data-center-developer-over-city-land/",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.6221,
+     46.29695
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -96.84425,
-     46.8151
-    ]
-   },
    "properties": {
     "id": "17",
     "name": "DCN Great Plains, Fargo",
@@ -611,17 +604,17 @@
     "notes": "",
     "source_url": "https://dakotacarrier.com/services/all-services/",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.84425,
+     46.8151
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -100.7804,
-     46.85098
-    ]
-   },
    "properties": {
     "id": "18",
     "name": "DCN Coleman, Bismarck",
@@ -647,17 +640,17 @@
     "notes": "Becoming the state's disaster-recovery site by mid-2027.",
     "source_url": "https://dakotacarrier.com/services/all-services/",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.7804,
+     46.85098
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -100.767645,
-     46.82964
-    ]
-   },
    "properties": {
     "id": "19",
     "name": "Capitol Way Colocation, Bismarck",
@@ -683,17 +676,17 @@
     "notes": "Listed as existing colocation in a 2010 federal application; current status not found.",
     "source_url": "https://www2.ntia.gov/sites/default/files/grantees/dakotacarriernetwork_infrastructure_application_attachments_part1.pdf",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.767645,
+     46.82964
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -96.865917,
-     46.836551
-    ]
-   },
    "properties": {
     "id": "20",
     "name": "Midco Fargo",
@@ -719,17 +712,17 @@
     "notes": "",
     "source_url": "https://business.midco.com/services/data-centers/fargo-data-center",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.865917,
+     46.836551
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -97.07497,
-     47.8894
-    ]
-   },
    "properties": {
     "id": "21",
     "name": "Midco Grand Forks",
@@ -755,17 +748,17 @@
     "notes": "",
     "source_url": "https://www.lightwaveonline.com/broadband/article/55027206/midco-opens-combined-headend-data-center",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.07497,
+     47.8894
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -96.82122,
-     46.83059
-    ]
-   },
    "properties": {
     "id": "22",
     "name": "Cogent Fargo Edge",
@@ -789,19 +782,19 @@
     "precision": "parcel",
     "utility": "",
     "notes": "",
-    "source_url": "https://cogentco.it/files/docs/network/colocation/EDC_Brochures/Fargo_Edge_Data_Center_Brochure.pdf",
+    "source_url": "https://www.cogentco.com/files/docs/network/colocation/EDC_Brochures/Fargo_Edge_Data_Center_Brochure.pdf",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.82122,
+     46.83059
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -100.76939,
-     46.8038
-    ]
-   },
    "properties": {
     "id": "23",
     "name": "Cogent Bismarck Edge",
@@ -825,19 +818,19 @@
     "precision": "parcel",
     "utility": "",
     "notes": "",
-    "source_url": "https://cogentco.it/files/docs/network/colocation/EDC_Brochures/Bismarck_Edge_Data_Center_Brochure.pdf",
+    "source_url": "https://www.cogentco.com/files/docs/network/colocation/EDC_Brochures/Bismarck_Edge_Data_Center_Brochure.pdf",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.76939,
+     46.8038
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -96.832308,
-     46.864784
-    ]
-   },
    "properties": {
     "id": "24",
     "name": "702 Communications, Fargo",
@@ -863,17 +856,17 @@
     "notes": "",
     "source_url": "https://702com.net/it-services/",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.832308,
+     46.864784
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -96.85129,
-     46.83025
-    ]
-   },
    "properties": {
     "id": "25",
     "name": "Fidium Colocation, Fargo",
@@ -899,17 +892,17 @@
     "notes": "IdeaOne's colocation floor, documented to 2022; listed in directories, but current operation not confirmed by the operator.",
     "source_url": "https://www.sec.gov/Archives/edgar/data/766561/000076656113000015/form10k.htm",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.85129,
+     46.83025
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -97.08411,
-     47.92045
-    ]
-   },
    "properties": {
     "id": "26",
     "name": "North Dakota University System Data Center",
@@ -935,17 +928,17 @@
     "notes": "",
     "source_url": "https://campus.und.edu/facilities-management/_files/docs/und-master-plan-4-15-16-rs.pdf",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.08411,
+     47.92045
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -96.80654,
-     46.90225
-    ]
-   },
    "properties": {
     "id": "27",
     "name": "NDSU CCAST",
@@ -971,17 +964,17 @@
     "notes": "Adding the Bison AI supercomputer, funded by the National Science Foundation in 2025.",
     "source_url": "https://www.ndsu.edu/ccast",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.80654,
+     46.90225
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -101.3577,
-     48.4156
-    ]
-   },
    "properties": {
     "id": "28",
     "name": "Minot SAGE Direction Center",
@@ -1007,17 +1000,17 @@
     "notes": "Air-defense computing center with two IBM computers, closed with the Minot sector in 1963.",
     "source_url": "https://www.ndstudies.gov/gr8/content/unit-iv-modern-north-dakota-1921-present/lesson-1-changing-landscapes/topic-4-missile-defense-system/section-2-air-force-bases",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.3577,
+     48.4156
+    ]
    }
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -97.4011,
-     47.9547
-    ]
-   },
    "properties": {
     "id": "29",
     "name": "Grand Forks SAGE Direction Center",
@@ -1043,6 +1036,13 @@
     "notes": "Air-defense computing center, operational by the end of 1959 and closed with its sector in 1963.",
     "source_url": "https://www.northcom.mil/Portals/28/Documents/Supporting%20documents/%28U%29%201959%20NORAD%20CONAD%20History%20Jul-Dec.pdf",
     "sources": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.4011,
+     47.9547
+    ]
    }
   }
  ]

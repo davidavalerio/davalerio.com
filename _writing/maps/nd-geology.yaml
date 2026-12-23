@@ -6,12 +6,13 @@ page: true
 note: Surface geology of North Dakota, after Lee Clayton's 1:500,000 Geologic Map of North Dakota (1980), over shaded relief.
 start: state
 credits: |-
-  - **Geology:** North Dakota Geological Survey, Surface Geology after Clayton (1980), ND GIS Hub.
-  - **Elevation:** USGS 3D Elevation Program.
-  - **Boundaries and Towns:** U.S. Census Bureau TIGER.
+  - **Geology:** North Dakota Geological Survey, [Surface Geology](https://ndgishub.nd.gov/arcgis/rest/services/All_Geology/MapServer/2) and [Linear Geologic Surface Features](https://ndgishub.nd.gov/arcgis/rest/services/All_Geology/MapServer/1), after Clayton (1980), ND GIS Hub, pulled 2026-11-25.
+  - **Elevation:** U.S. Geological Survey, [3DEP 1/3 arc-second DEM](https://www.usgs.gov/3d-elevation-program), tiles dated 2023 to 2026.
+  - **Boundaries and Towns:** U.S. Census Bureau, [2025 Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html), 1:500,000, and 2020 Census, pulled 2026-11-25.
   - **Unit Colors and Legend:** condensed from the survey's descriptions.
-bounds: [-108.0, 42.0, -92.6, 53.0]
+bounds: [-106.4, 44.65, -94.2, 50.25]
 exaggeration: 2
+names: names.json
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
   terrain: {type: raster-dem, url: terrain.pmtiles, encoding: terrarium, tileSize: 256, maxzoom: 10}
@@ -458,6 +459,7 @@ views:
   state:
     center: [-100.3, 47.45]
     zoom: 6.6
+    fit: 2.1
     terrain: true
     show: [units, hillshade, counties, ice-known, ice-uncertain, erratics, eskers, towns, fargo, bismarck, grand-forks, minot, williston, dickinson,
       jamestown, lake-sakakawea, lake-oahe, missouri-river, red-river]

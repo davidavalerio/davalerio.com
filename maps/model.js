@@ -380,10 +380,16 @@ export async function turnable(view, opts = {}) {
     function drawMarks() {
         marks.setAttribute('viewBox', `0 0 ${W} ${H}`);
         const groundOn = sheets[0].group.visible;
+        // A town whose name would run into one already set stands on a taller pin, its name above the other
+        const set = [];
         for (const tw of towns) {
             [tw.halo, tw.line, tw.dot, tw.label].forEach(e => hide(e, !shown.towns || !groundOn));
             const [x, y] = screen(tw.xyz[0], tw.xyz[1], tw.xyz[2] * ve() + level(sheets[0]));
-            const hgt = PINS[tw.n];
+            let hgt = PINS[tw.n];
+            const half = tw.label.offsetWidth / 2 + 4, tall = tw.label.offsetHeight;
+            for (const o of [...set].sort((a, b) => b.y - a.y))
+                if (Math.abs(o.x - x) < o.half + half && y - hgt > o.y - tall && y - hgt - tall < o.y) hgt = y - o.y + tall;
+            set.push({ x, y: y - hgt, half });
             for (const line of [tw.halo, tw.line])
                 Object.entries({ x1: x, y1: y, x2: x, y2: y - hgt }).forEach(([k, val]) => line.setAttribute(k, val));
             tw.dot.setAttribute('cx', x);

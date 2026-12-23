@@ -144,6 +144,7 @@ views:
   state:
     center: [-100.45, 47.45]
     zoom: 6.75
+    fit: 2.1
     show: [moratorium, counties, reservations, highways, state, town-action, towns, sites, sites-core, fargo, bismarck,
       grand-forks, minot, williston, dickinson, jamestown, mandan, harwood, valley-city, stanley, rugby, watford-city]
     alt: Map of North Dakota with data centers as plum marks, clustered at Williston, around Bismarck and Mandan, at
