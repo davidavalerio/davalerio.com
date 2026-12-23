@@ -308,7 +308,9 @@ function popups(map, { layer, title, lines = [], link }) {
             }
             box.append(block);
         }
-        new maplibregl.Popup({ maxWidth: '18rem' }).setLngLat(e.lngLat).setDOMContent(box).addTo(map);
+        // two thirds of a small map at most, so it never runs past the map's side
+        const wide = 'min(18rem, ' + Math.floor(map.getContainer().clientWidth * 2 / 3) + 'px)';
+        new maplibregl.Popup({ maxWidth: wide }).setLngLat(e.lngLat).setDOMContent(box).addTo(map);
     }));
     ids.forEach(id => {
         map.on('mouseenter', id, () => (map.getCanvas().style.cursor = 'pointer'));
