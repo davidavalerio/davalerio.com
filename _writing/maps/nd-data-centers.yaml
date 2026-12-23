@@ -114,26 +114,31 @@ labels:
     text: Harwood
     at: [-96.8849, 46.979]
     kind: town
+    close: true
     anchor: right
   valley-city:
     text: Valley City
     at: [-97.9988, 46.9223]
     kind: town
+    close: true
     anchor: left
   stanley:
     text: Stanley
     at: [-102.3895, 48.3127]
     kind: town
+    close: true
     anchor: left
   rugby:
     text: Rugby
     at: [-99.993, 48.3641]
     kind: town
+    close: true
     anchor: left
   watford-city:
     text: Watford City
     at: [-103.2513, 47.7959]
     kind: town
+    close: true
     anchor: left
 popup:
 - layer: sites
@@ -144,6 +149,7 @@ views:
   state:
     center: [-100.45, 47.45]
     zoom: 6.75
+    fit: 2.1
     show: [moratorium, counties, reservations, highways, state, town-action, towns, sites, sites-core, fargo, bismarck,
       grand-forks, minot, williston, dickinson, jamestown, mandan, harwood, valley-city, stanley, rugby, watford-city]
     alt: Map of North Dakota with data centers as plum marks, clustered at Williston, around Bismarck and Mandan, at

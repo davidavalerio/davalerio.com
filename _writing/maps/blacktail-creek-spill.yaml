@@ -308,7 +308,7 @@ views:
     preset: Remediation Works
     center: [-103.6285, 48.4003]
     zoom: 14.3
-    fit: 1.2
+    fit: 1.4
     show: [towns, hillshade, hillshade-lidar, water, streams-unnamed, streams-named, roads, streams-main, img-2014-08-14, img-2015-10-12, img-2025-07-01, boundary-casing, boundary, cells, cells-line, pipeline-casing, pipeline, impact, wall-casing, wall, boom, skimmers, dams, trenches-removed, trenches, extraction, rupture, rupture-ring, name-rupture]
     alt: Blacktail Creek below the rupture over LiDAR relief, with the interceptor trenches, extraction wells, hydraulic wall, dams, and remediation boundary drawn on it.
     caption: The remediation works below the rupture, as of April 2015.

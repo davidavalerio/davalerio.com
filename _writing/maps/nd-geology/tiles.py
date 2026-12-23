@@ -6,7 +6,7 @@ Run on the mini from the repo root under the print engine's Python:
 
 Reads the North Dakota Geology project in Drive without touching it and
 writes vectors.pmtiles (the units, each with its legend wording, the glacial
-features, counties and towns) and terrain.pmtiles (its 100 m
+features, counties and towns), names.json (the towns' names, which the map sets as text) and terrain.pmtiles (its 100 m
 elevation, faded into a coarser download around it) into maps/nd-geology/. UNITS is the print map's legend, so
 the web map and the print say the same thing.
 """
@@ -51,6 +51,19 @@ maptiles.vectors({
     "counties": (gpkg, "SELECT geom FROM counties"),
     "towns": (gpkg, "SELECT name, pop2020, geom FROM towns"),
 }, os.path.join(OUT, "vectors.pmtiles"), scratch, minzoom=4, maxzoom=11)
+
+# The towns' names, in the order they claim their room, the largest first: [text, longitude, latitude, kind, least
+# zoom]. Closer than the whole state every town is named; the largest are labels of the definition's own.
+import json  # noqa: E402
+
+import geopandas as gpd  # noqa: E402
+
+towns = gpd.read_file(gpkg, sql="SELECT name, geom FROM towns ORDER BY pop2020 DESC, name", engine="pyogrio",
+                      IMMUTABLE="YES", NOLOCK="YES").to_crs("EPSG:4326")
+with open(os.path.join(OUT, "names.json"), "w", encoding="utf-8") as f:
+    json.dump([[r.name, round(r.geometry.x, 4), round(r.geometry.y, 4), "city", 7.1] for r in towns.itertuples(index=False)],
+              f, ensure_ascii=False, separators=(",", ":"))
+print("names.json written,", len(towns), "names")
 
 # 3DEP at about 600 m over the map's bounds, so the relief runs on past the project's own
 # elevation instead of ending at a cliff, and the project's 100 m faded into it.

@@ -13,6 +13,7 @@ data:
   files: [parishes.csv, parishes.geojson]
   note: drawn from [GCatholic.org](https://gcatholic.org/), eparchy directories and parish websites, each record with its source
 bounds: [-179, 12, -50, 73]
+minzoom: 2
 names: names.json
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
@@ -111,6 +112,7 @@ views:
   country:
     center: [-95.9865, 38.0624]
     zoom: 3.81
+    fit: 1.8
     show: [counties, states, missions, parishes]
     alt: Map of the United States with Byzantine Catholic parishes as colored points and the cities with the most of them named, the points thickest from Ohio
       and Pennsylvania to New York and New Jersey, and scattered across Florida, Texas, Arizona and California.
@@ -129,7 +131,7 @@ legend:
   - {shape: 'dot', color: '#1F6FA8', label: 'Ukrainian'}
   - {shape: 'dot', color: '#2C8878', label: 'Melkite'}
   - {shape: 'dot', color: '#6A4FA0', label: 'Romanian'}
-  - {shape: 'dot', color: '#56616F', label: 'Italo-Albanian, Russian, Belarusian'}
+  - {shape: 'dot', color: '#56616F', label: 'Italo-Albanian, Russian'}
 - heading: 'Status'
   items:
   - {shape: 'dot', color: '#6B7075', label: 'Parish'}
