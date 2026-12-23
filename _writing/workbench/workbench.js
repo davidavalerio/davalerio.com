@@ -91,7 +91,7 @@ async function terrainAdapter(piece) {
     paint();
     // A view is saved as it would be framed on a 1200 x 800 map: the zoom the site takes off for a smaller map is put back
     const cam = () => {
-        const m = state.map, c = m.getCenter(), fit = camera({ center: [0, 0], zoom: 0 }, el).zoom;
+        const m = state.map, c = m.getCenter(), fit = camera({ center: [0, 0], zoom: 0, fit: def.views[state.current]?.fit }, el).zoom;
         return { center: [+c.lng.toFixed(4), +c.lat.toFixed(4)], zoom: +(m.getZoom() - fit).toFixed(2), pitch: +m.getPitch().toFixed(1), bearing: +m.getBearing().toFixed(1) };
     };
     return {

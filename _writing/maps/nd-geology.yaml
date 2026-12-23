@@ -206,6 +206,7 @@ labels:
     text: Jamestown
     at: [-98.7053, 46.9105]
     kind: town
+    close: true
   wahpeton:
     text: Wahpeton
     at: [-96.6117, 46.2672]

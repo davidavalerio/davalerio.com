@@ -114,26 +114,31 @@ labels:
     text: Harwood
     at: [-96.8849, 46.979]
     kind: town
+    close: true
     anchor: right
   valley-city:
     text: Valley City
     at: [-97.9988, 46.9223]
     kind: town
+    close: true
     anchor: left
   stanley:
     text: Stanley
     at: [-102.3895, 48.3127]
     kind: town
+    close: true
     anchor: left
   rugby:
     text: Rugby
     at: [-99.993, 48.3641]
     kind: town
+    close: true
     anchor: left
   watford-city:
     text: Watford City
     at: [-103.2513, 47.7959]
     kind: town
+    close: true
     anchor: left
 popup:
 - layer: sites

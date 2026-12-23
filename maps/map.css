@@ -308,15 +308,13 @@ body.wide header.post {
 }
 
 .map-full.live {
-    height: min(80svh, 56rem);
+    height: min(80svh, 56rem, 96vw);      /* never taller than about square, so a whole state or country fills it */
     min-height: 24rem;
     border: 1px solid var(--frame);
 }
 
-/* On a phone a map is about square, so a whole state or country fills it */
 @media (max-width: 640px) {
     .map-full.live {
-        height: min(80svh, 96vw);
         min-height: 0;
     }
 
@@ -1037,7 +1035,7 @@ html.still-mode .map-full.live {
     border-radius: 0;
     box-shadow: none;
     padding: 0.6rem 1.7rem 0.6rem 0.8rem;
-    max-height: 60vh;
+    max-height: min(60vh, 45vw);      /* so it fits above or below its point on a phone */
     overflow-y: auto;
 }
 

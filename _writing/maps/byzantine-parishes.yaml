@@ -13,6 +13,7 @@ data:
   files: [parishes.csv, parishes.geojson]
   note: drawn from [GCatholic.org](https://gcatholic.org/), eparchy directories and parish websites, each record with its source
 bounds: [-179, 12, -50, 73]
+minzoom: 2
 names: names.json
 sources:
   vectors: {type: vector, url: vectors.pmtiles}

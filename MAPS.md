@@ -32,13 +32,13 @@ Each map's code is in its folder in `_writing/maps/` and its data in its Drive G
 
 ## Phones
 
-A view is framed for a 1200 by 800 map and zooms out on a smaller one by at most 0.8 levels, or by its own `fit`, so that a whole state or country is in view on a phone (`camera()` in `maps/map.js`). On a screen under 640 pixels a map page's map is about square (`maps/map.css`). `bounds` stay inside the ground the elevation tiles cover, so their edge is never in view, and a `fit` never takes the opening zoom under the vector tiles' least.
+A view is framed for a 1200 by 800 map and zooms out on a smaller one by at most 0.8 levels, or by its own `fit`, so that a whole state or country is in view on a phone (`camera()` in `maps/map.js`). A map page's map is never taller than about square (`maps/map.css`). `bounds` stay inside the ground the elevation tiles cover, so their edge is never in view, and a definition whose bounds would let a small screen zoom out past where its vector tiles begin says so with `minzoom`.
 
 ## Names
 
 A map with more names than can be placed by hand names a file in its definition (`names: names.json`, written by its `tiles.py` into `maps/<name>/`): a list of `[text, longitude, latitude, kind, least zoom]` in the order the names claim their room, with an optional sixth entry naming a layer, when the name shows only while that layer does. The page sets them as text like the labels, in every view: at each move those whose point is in view at the zoom are placed in the file's order. A `city` stands off from its point, with no line to it, in the nearest place around it (right first, then the other seven sides, at three distances) that covers none of the map's dots (the features of its circle layers) and no name already placed, and keeps that place while the map is dragged; any other kind is centred on its point, and shows only where it covers no dot and no name. A name with no room is left out. The parishes map names its parish cities this way (three parishes or more from the country view, two from zoom 5, the rest from 6.2) and, from zoom 7.2, the counties that hold a parish. The geology map names all its towns this way from zoom 7.1. A name already showing as one of the definition's own `labels` is left out, and names keep clear of those labels.
 
-The `labels` set by hand move aside from a dot, one another or the map's edge where their point has room for it, and where a small screen opens a view more than 1.5 zoom levels farther out than it is framed, its `town` labels wait until the reader comes closer. On the turnable model a town whose name would run into another's stands on a taller pin.
+The `labels` set by hand move aside from a dot, one another or the map's edge where their point has room for it, and where a small screen opens a view more than 1.5 zoom levels farther out than it is framed, the labels marked `close: true` wait until the reader comes closer. On the turnable model a town whose name would run into another's stands on a taller pin.
 
 ## Tiles
 

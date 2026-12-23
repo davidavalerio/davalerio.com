@@ -78,6 +78,7 @@ export function makeMap(el, name, opts = {}) {
         style: style(name, def, css),
         ...camera(first, el),
         maxBounds: def.bounds ? [[def.bounds[0], def.bounds[1]], [def.bounds[2], def.bounds[3]]] : undefined,
+        minZoom: def.minzoom,      // where the map's tiles begin, when its bounds would let a small screen go farther out
         maxPitch: 75,
         attributionControl: false,
         cooperativeGestures: !!opts.cooperative,
@@ -95,12 +96,15 @@ export function makeMap(el, name, opts = {}) {
     if (def.labels) {
         const items = Object.entries(def.labels).map(([id, l]) => ({ l, marker: labels[id], el: labels[id].getElement() }));
         const tidy = () => {
-            // where a small screen opens much farther out than the view is framed, the smaller towns' names wait for the reader to come closer
+            // where a small screen opens much farther out than the view is framed, the names marked `close` wait for the reader to come closer
             const far = map.getZoom() < (def.views[state.current]?.zoom ?? 0) - 1.5;
-            for (const it of items) it.el.classList.toggle('far', far && it.l.kind === 'town');
+            for (const it of items) it.el.classList.toggle('far', far && !!it.l.close);
             placeLabels(map, canvas, items, dotLayers);
         };
-        document.fonts.ready.then(() => ['move', 'resize', 'idle'].forEach(e => map.on(e, tidy))).then(tidy);
+        document.fonts.ready.then(() => {
+            map.on('resize', () => items.forEach(it => (it.w = 0)));      // a name's size can change with the screen's
+            ['move', 'resize', 'idle'].forEach(e => map.on(e, tidy));
+        }).then(tidy);
     }
     const state = { map, def, labels, name, current: null, chosen: def.picture || null };
     if (def.layers.some(l => l.metadata?.cuts || l.metadata?.picture)) {
@@ -443,7 +447,12 @@ function whenDrawn(state, el) {
     state.map.once('idle', () => el.classList.add('ready'));
     state.map.on('error', e => {
         console.warn('map:', e.error?.message || e);
-        if ((e.sourceId || e.tile) && !el.classList.contains('ready')) {
+        if (!e.sourceId && !e.tile) return;
+        if (el.classList.contains('ready')) {
+            // a chosen photograph that fails is put away, so its date never stands over ground it does not show
+            const failed = state.def.layers.find(l => l.id === state.chosen && l.source === e.sourceId);
+            if (failed) document.querySelector('button.picture[data-layer="' + failed.id + '"]')?.click();
+        } else {
             el.classList.remove('ready', 'live');
             unplaceStill(el);
             state.map.remove();
