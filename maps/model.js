@@ -3,16 +3,11 @@
 // the format is described in the build's web.py). Readers turn and zoom the stack, and a
 // slider moves the sheets between the print's even spacing and their true depths. Without
 // WebGL 2, or if anything fails, the page keeps its image.
-//
-// The workbench (_writing/workbench) uses the same viewer through `turnable`, with
-// `fields: true` to colour the sheets live from their -field.png files, and changes the
-// build's settings through the returned `set`, `show` and `view`.
 import * as THREE from './lib/three.module.min.js';
 import { OrbitControls } from './lib/OrbitControls.js';
 
 const TAN = '#B59F86';
 const PINS = { 'Williston': 54, 'Watford City': 38, 'Dickinson': 22 };
-const SHAPE = ['ve', 'gap', 'thick'];
 const rad = d => (d * Math.PI) / 180;
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -27,19 +22,14 @@ void main() {
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 // The print's lighting: each sheet's colour times ambient plus a key and a fill light, matte, no shadows.
-// mode 0: the sheet's coloured texture; 1: one colour; 2: a field (red rim to bowl, green contour line)
-// coloured here, mixed in sRGB as the build mixes it.
-const FRAG = `uniform sampler2D map; uniform int mode; uniform vec3 color; uniform vec3 rim; uniform vec3 bowl; uniform vec3 line;
+// mode 0: the sheet's coloured texture; 1: one colour.
+const FRAG = `uniform sampler2D map; uniform int mode; uniform vec3 color;
 uniform vec3 keyDir; uniform vec3 fillDir; uniform float ambient; uniform float keyStrength; uniform float fillStrength;
 varying vec2 vUv; varying vec3 vN;
-vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 void main() {
     vec3 n = normalize(vN);
     float l = ambient + keyStrength * max(dot(n, keyDir), 0.0) + fillStrength * max(dot(n, fillDir), 0.0);
-    vec3 base;
-    if (mode == 0) base = texture2D(map, vUv).rgb;
-    else if (mode == 1) base = color;
-    else { vec2 f = texture2D(map, vUv).rg; base = linear(mix(mix(rim, bowl, f.r), line, f.g)); }
+    vec3 base = mode == 0 ? texture2D(map, vUv).rgb : color;
     gl_FragColor = vec4(base * l, 1.0);
     #include <colorspace_fragment>
 }`;
@@ -52,7 +42,6 @@ function supported() {
     }
 }
 
-const srgb = hex => new THREE.Vector3(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255));
 function toward(az, el) {   // a unit vector pointing at a light, from compass azimuth and elevation
     const a = rad(az), e = rad(el);
     return new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e));
@@ -122,13 +111,12 @@ function sheet(s, buf, model, light) {
     }
     wall.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
 
-    const uniforms = (extra) => ({
+    const uniforms = () => ({
         map: { value: null }, mode: { value: 1 }, color: { value: new THREE.Color() },
-        rim: { value: new THREE.Vector3() }, bowl: { value: new THREE.Vector3() }, line: { value: new THREE.Vector3() },
-        ...light, ...extra,
+        ...light,
     });
-    const topMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: uniforms({}) });
-    const wallMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: uniforms({}) });
+    const topMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: uniforms() });
+    const wallMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: uniforms() });
     const group = new THREE.Group();
     group.add(new THREE.Mesh(top, topMat), new THREE.Mesh(wall, wallMat));
     return { s, group, rim, zmin, zmax, Q, N, topMat, wallMat };
@@ -149,18 +137,17 @@ function svg(tag, parent, attrs) {
     return e;
 }
 
-export async function turnable(view, opts = {}) {
-    const base = opts.base || view.dataset.model;
-    const model = await (await fetch(base + 'model.json', { cache: opts.fields ? 'no-store' : 'default' })).json();
-    const S = { ...model.settings, ...(opts.settings || {}) };   // the workbench passes the settings as saved
+async function turnable(view) {
+    const base = view.dataset.model;
+    const model = await (await fetch(base + 'model.json')).json();
+    const S = model.settings;
     const loader = new THREE.TextureLoader();
-    const fielded = s => opts.fields && s.key !== 'ground';
     const [bufs, texs] = await Promise.all([
-        Promise.all(model.sheets.map(s => fetch(base + s.key + '.bin', { cache: opts.fields ? 'no-store' : 'default' }).then(r => {
+        Promise.all(model.sheets.map(s => fetch(base + s.key + '.bin').then(r => {
             if (!r.ok) throw new Error(s.key + '.bin ' + r.status);
             return r.arrayBuffer();
         }))),
-        Promise.all(model.sheets.map(s => loader.loadAsync(base + s.key + (fielded(s) ? '-field.png' : '.jpg')))),
+        Promise.all(model.sheets.map(s => loader.loadAsync(base + s.key + '.jpg'))),
     ]);
 
     // The page around the canvas
@@ -187,11 +174,9 @@ export async function turnable(view, opts = {}) {
     const side = el('div', 'model-side', view);
     const key = el('ul', 'model-key', side);
     side.append(...view.parentElement.querySelectorAll(':scope > .map-credits, :scope > .map-downloads'));
-    const swatches = {};
     for (const s of model.sheets) {
         const li = el('li', null, key);
-        swatches[s.key] = el('span', 'swatch', li);
-        swatches[s.key].style.background = s.wall;
+        el('span', 'swatch', li).style.background = s.wall;
         const t = el('div', null, li);
         el('strong', null, t, s.name);
         for (const line of s.lines) el('span', null, t, line);
@@ -202,7 +187,7 @@ export async function turnable(view, opts = {}) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const scene = new THREE.Scene();
     const aniso = renderer.capabilities.getMaxAnisotropy();
-    // Shared by every sheet's materials, so a change to the shape or the light reaches all of them.
+    // Shared by every sheet's materials.
     const shared = {
         veScale: { value: 1 }, thick: { value: model.thick },
         keyDir: { value: new THREE.Vector3() }, fillDir: { value: new THREE.Vector3() },
@@ -211,10 +196,10 @@ export async function turnable(view, opts = {}) {
     const sheets = model.sheets.map((s, i) => sheet(s, bufs[i], model, shared));
     sheets.forEach((x, i) => {
         const t = texs[i];
-        t.colorSpace = fielded(x.s) ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+        t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = aniso;
         x.topMat.uniforms.map.value = t;
-        x.topMat.uniforms.mode.value = fielded(x.s) ? 2 : 0;
+        x.topMat.uniforms.mode.value = 0;
         x.wallMat.uniforms.color.value.setStyle(x.s.wall);
         scene.add(x.group);
     });
@@ -247,7 +232,6 @@ export async function turnable(view, opts = {}) {
     }
 
     let t = 1, ink = new THREE.Color(), dirty = true;
-    const shown = { towns: true, plumb: true, labels: true };
     const ve = () => S.ve / model.ve;   // the geometry is built at model.ve
     const exploded = x => -model.sheets.indexOf(x.s) * S.gap;
     const level = x => x.s.true * ve() + (exploded(x) - x.s.true * ve()) * t;
@@ -266,29 +250,8 @@ export async function turnable(view, opts = {}) {
         shared.fillStrength.value = S['light.fill.strength'];
         dirty = true;
     }
-    // In the workbench, sheets below the ground take their colours from the settings; their walls follow,
-    // a darker mix of rim and bowl, as the build makes them.
-    function paint() {
-        for (const x of sheets) {
-            if (!fielded(x.s)) continue;
-            const c = part => S['color.' + x.s.key + '.' + part];
-            if (!c('rim')) continue;
-            const u = x.topMat.uniforms;
-            u.rim.value.copy(srgb(c('rim')));
-            u.bowl.value.copy(srgb(c('bowl')));
-            u.line.value.copy(srgb(c('contour')));
-            const wall = u.rim.value.clone().add(u.bowl.value).multiplyScalar(0.5 * 0.72);
-            const hex = '#' + wall.toArray().map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
-            x.wallMat.uniforms.color.value.setStyle(hex);
-            swatches[x.s.key].style.background = hex;
-        }
-        dirty = true;
-    }
-
-    const visible = () => sheets.filter(x => x.group.visible);
     function stack() {
-        const v = visible().length ? visible() : sheets;
-        const top = level(v[0]) + v[0].zmax * ve(), bottom = level(v.at(-1)) + v.at(-1).zmin * ve() - S.thick;
+        const top = level(sheets[0]) + sheets[0].zmax * ve(), bottom = level(sheets.at(-1)) + sheets.at(-1).zmin * ve() - S.thick;
         return { top, bottom, mid: (top + bottom) / 2 };
     }
     function aim(azimuth, elevation) {   // point the camera from a compass azimuth and an angle above the horizon
@@ -316,7 +279,7 @@ export async function turnable(view, opts = {}) {
         up.setFromMatrixColumn(camera.matrixWorld, 1);
         let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
         const r = model.side / 2;
-        for (const x of visible().length ? visible() : sheets)
+        for (const x of sheets)
             for (const z of [level(x) + x.zmax * ve(), level(x) + x.zmin * ve() - S.thick])
                 for (let k = 0; k < 64; k++) {
                     const a = (k / 64) * 2 * Math.PI;
@@ -335,7 +298,7 @@ export async function turnable(view, opts = {}) {
         dirty = true;
     }
 
-    // Lay the sheets out for the slider's position and the shape settings, keeping the stack in frame
+    // Lay the sheets out for the slider's position, keeping the stack in frame
     function layout() {
         const before = controls.target.z;
         shared.veScale.value = ve();
@@ -344,8 +307,8 @@ export async function turnable(view, opts = {}) {
         const dz = stack().mid - before;
         controls.target.z += dz;
         camera.position.z += dz;
-        const on = visible().length ? visible() : sheets;   // the rod runs from the top shown sheet to the bottom one
-        const top = level(on[0]) + on[0].s.watford_z * ve(), bottom = level(on.at(-1)) + on.at(-1).s.watford_z * ve();
+        // the rod runs from the top sheet to the bottom one
+        const top = level(sheets[0]) + sheets[0].s.watford_z * ve(), bottom = level(sheets.at(-1)) + sheets.at(-1).s.watford_z * ve();
         rod.position.z = bottom;
         rod.scale.z = top - bottom;
         note.textContent = 'Relief exaggerated ' + S.ve + ' times. ' + (t < 0.002
@@ -375,15 +338,12 @@ export async function turnable(view, opts = {}) {
     nlabel.textContent = 'N';
     const scaleG = svg('g', marks, { class: 'scale' });
     const sbar = svg('path', scaleG, {}), slabel = svg('text', scaleG, {});
-    const hide = (e, off) => (e.style.display = off ? 'none' : '');
 
     function drawMarks() {
         marks.setAttribute('viewBox', `0 0 ${W} ${H}`);
-        const groundOn = sheets[0].group.visible;
         // A town whose name would run into one already set stands on a taller pin, its name above the other
         const set = [];
         for (const tw of towns) {
-            [tw.halo, tw.line, tw.dot, tw.label].forEach(e => hide(e, !shown.towns || !groundOn));
             const [x, y] = screen(tw.xyz[0], tw.xyz[1], tw.xyz[2] * ve() + level(sheets[0]));
             let hgt = PINS[tw.n];
             const half = tw.label.offsetWidth / 2 + 4, tall = tw.label.offsetHeight;
@@ -397,9 +357,7 @@ export async function turnable(view, opts = {}) {
             tw.label.style.transform = `translate(${x}px, ${y - hgt - 2}px) translate(-50%, -100%)`;
         }
         // Each name sits in a column right of the stack, level with its sheet's rightmost visible edge
-        const on = names.filter(nm => nm.x.group.visible && shown.labels);
-        names.forEach(nm => [nm.leader, nm.label].forEach(e => hide(e, !on.includes(nm))));
-        const anchors = on.map(nm => {
+        const anchors = names.map(nm => {
             let best = null;
             for (const r of nm.x.rim) {
                 const s = screen(r.x, r.y, r.z * ve() + level(nm.x));
@@ -409,7 +367,7 @@ export async function turnable(view, opts = {}) {
         });
         const col = Math.min(Math.max(...anchors.map(a => a[0])) + 18, W - column + 8);
         let last = -Infinity;
-        on.forEach((nm, i) => {
+        names.forEach((nm, i) => {
             const [ax, ay] = anchors[i], hgt = nm.label.offsetHeight;
             const ly = Math.max(ay, last + hgt / 2 + 6);
             last = ly + hgt / 2;
@@ -417,7 +375,6 @@ export async function turnable(view, opts = {}) {
             nm.label.style.transform = `translate(${col}px, ${ly}px) translate(0, -50%)`;
         });
         for (const rg of rings) {
-            hide(rg.ring, !shown.plumb || !rg.x.group.visible);
             const [x, y] = screen(model.watford[0], model.watford[1], level(rg.x) + rg.x.s.watford_z * ve());
             rg.ring.setAttribute('cx', x);
             rg.ring.setAttribute('cy', y);
@@ -446,7 +403,6 @@ export async function turnable(view, opts = {}) {
     // The rod's colour: tan where the Bakken sheet is what lies behind it on screen
     const look = new THREE.Vector3();
     function drawRod() {
-        rod.visible = shown.plumb;
         const mpp = (camera.right - camera.left) / camera.zoom / W;
         rod.scale.x = rod.scale.y = 0.65 * mpp;
         camera.getWorldDirection(look);
@@ -455,7 +411,7 @@ export async function turnable(view, opts = {}) {
         for (let k = 0; k < pos.count; k++) {
             const z = z0 + pos.getZ(k) * h;
             let behind = false;
-            if (bakken.group.visible && z > bz && look.z < 0) {
+            if (z > bz && look.z < 0) {
                 const s = (bz - z) / look.z;
                 const hx = model.watford[0] + look.x * s, hy = model.watford[1] + look.y * s;
                 const i = Math.floor(((hx + model.side / 2) / model.side) * bakken.N), j = Math.floor(((hy + model.side / 2) / model.side) * bakken.N);
@@ -479,15 +435,11 @@ export async function turnable(view, opts = {}) {
         fit();
     });
     view.classList.add('ready');   // the stage takes the image's place, so it has a size to fit to
-    const resize = new ResizeObserver(fit);
-    resize.observe(stage);
+    new ResizeObserver(fit).observe(stage);
     document.fonts.ready.then(fit);   // the names' widths settle once their face has loaded
     light();
-    paint();
     layout();
-    let running = true;
     (function frame() {
-        if (!running) return;
         requestAnimationFrame(frame);
         controls.update();
         if (!dirty) return;
@@ -497,44 +449,6 @@ export async function turnable(view, opts = {}) {
         drawMarks();
     })();
 
-    // For the workbench: change a setting, show or hide a part, read the camera angle, stop drawing
-    return {
-        model,
-        set(k, value) {
-            S[k] = value;
-            if (SHAPE.includes(k)) layout();
-            else if (k.startsWith('light.')) light();
-            else if (k.startsWith('color.')) paint();
-            else if (k === 'camera') {
-                aim(value.azimuth, value.elevation);
-                fit();
-            }
-        },
-        show(part, on) {
-            const x = sheets.find(x => x.s.key === part);
-            if (x) {
-                x.group.visible = on;
-                layout();
-            } else shown[part] = on;
-            dirty = true;
-        },
-        view() {
-            const d = new THREE.Vector3().subVectors(controls.target, camera.position).normalize();
-            return { azimuth: +((Math.atan2(d.x, d.y) * 180) / Math.PI + 360).toFixed(1) % 360, elevation: +((Math.asin(-d.z) * 180) / Math.PI).toFixed(1) };
-        },
-        stop() {
-            running = false;
-            resize.disconnect();
-            controls.dispose();
-            scene.traverse(o => {
-                o.geometry?.dispose();
-                o.material?.uniforms?.map?.value?.dispose();
-                o.material?.dispose();
-            });
-            renderer.dispose();
-        },
-        parts: () => [...sheets.map(x => ({ id: x.s.key, label: x.s.name })), { id: 'towns', label: 'Towns' }, { id: 'plumb', label: 'Plumb Line' }, { id: 'labels', label: 'Layer Names' }],
-    };
 }
 
 if (supported()) {

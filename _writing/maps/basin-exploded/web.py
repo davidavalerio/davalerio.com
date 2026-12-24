@@ -4,8 +4,7 @@
 # (prep.py <downloads> <web_work_dir> notex 290), and writes to <out_dir> model.json and, per sheet,
 # a .jpg of its colours and a .bin: its quad mask (N x N bytes, row 0 south, padded to a multiple of 4), then its top
 # vertices as float32 x, y, z in miles (z without the sheet's level), numbered as prep.py numbers them. The page
-# rebuilds the faces and the cut edge from the mask and lifts each sheet to its level. Sheets below the ground also get a
-# -field.png (red: rim to bowl, green: contour line) that the workbench colours live; the site leaves those out.
+# rebuilds the faces and the cut edge from the mask and lifts each sheet to its level.
 import sys, os, json, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
@@ -33,8 +32,6 @@ for s in scene['sheets']:
     open(os.path.join(OUT, k + '.bin'), 'wb').write(mask + top.tobytes())
     Image.open(os.path.join(WORK, k + '.png')).convert('RGB').resize((TEX, TEX), Image.LANCZOS) \
         .save(os.path.join(OUT, k + '.jpg'), quality=88, optimize=True)
-    if os.path.exists(os.path.join(WORK, k + '_field.png')):   # for the workbench only: recolouring without a rebuild
-        Image.open(os.path.join(WORK, k + '_field.png')).convert('RGB').resize((TEX, TEX), Image.LANCZOS).save(os.path.join(OUT, k + '-field.png'))
     name, sub = NAMES[k]
     model['sheets'].append({'key': k, 'name': name, 'lines': (sub.replace(',\n', '\n').split('\n') if sub else []) + [depth_line(s)[1]],
                             'n': int(Q.shape[0]), 'verts': ntop, 'exploded': s['level'],

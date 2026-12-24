@@ -57,15 +57,12 @@ def _elevation(path, empty):
     return _dems[key]
 
 
-def render(frame, dem, dpi, stops, low, high, empty=None, exaggeration=1.0, azimuth=292.5, altitude=45.0, strength=0.5, margin=0.0, hole='#ffffff'):
-    """The relief for a frame (and a margin of ground around it, a share of its width and height) as an RGB
-    array at the given dots per inch on the page."""
+def render(frame, dem, dpi, stops, low, high, empty=None, exaggeration=1.0, azimuth=292.5, altitude=45.0, strength=0.5, hole='#ffffff'):
+    """The relief for a frame as an RGB array at the given dots per inch on the page."""
     k = frame.page.k
     gx0, gy0, gx1, gy1 = frame.ground
-    mx, my = margin * (gx1 - gx0), margin * (gy1 - gy0)
-    gx0, gy0, gx1, gy1 = gx0 - mx, gy0 - my, gx1 + mx, gy1 + my
-    W = max(2, round(frame.w * (1 + 2 * margin) * k / 72 * dpi))
-    H = max(2, round(frame.h * (1 + 2 * margin) * k / 72 * dpi))
+    W = max(2, round(frame.w * k / 72 * dpi))
+    H = max(2, round(frame.h * k / 72 * dpi))
     cell = (gx1 - gx0) / W
     dst = np.full((H, W), np.nan, 'float32')
     z, src_transform, src_crs = _elevation(str(dem), empty)
@@ -84,7 +81,7 @@ def render(frame, dem, dpi, stops, low, high, empty=None, exaggeration=1.0, azim
     return np.clip(rgb + 0.5, 0, 255).astype('uint8')
 
 
-def tiles(frame, dem, out, name, dpi, margin=0.0, store=None, **opts):
+def tiles(frame, dem, out, name, dpi, store=None, **opts):
     """Write the relief as JPEG tiles into `out`; returns [(file, x, y, w, h)] in frame units. The file names
     carry a mark of the pixels, so a changed relief is a new file and an unchanged one is not rewritten.
     With `store`, a folder that outlasts the build, the tiles are kept there under a mark of everything the relief
@@ -95,7 +92,7 @@ def tiles(frame, dem, out, name, dpi, margin=0.0, store=None, **opts):
     if store:
         st = os.stat(dem)
         made_from = (str(dem), st.st_mtime_ns, st.st_size, frame.crs.to_wkt(), frame.ground, frame.w, frame.h, frame.page.k,
-                     dpi, margin, sorted(opts.items()), hashlib.sha1(Path(__file__).read_bytes()).hexdigest(),
+                     dpi, sorted(opts.items()), hashlib.sha1(Path(__file__).read_bytes()).hexdigest(),
                      hashlib.sha1(Path(__file__).with_name('uv.lock').read_bytes()).hexdigest())
         kept = Path(store) / name / (hashlib.sha1(repr(made_from).encode()).hexdigest()[:16] + '.json')
         try:
@@ -108,11 +105,10 @@ def tiles(frame, dem, out, name, dpi, margin=0.0, store=None, **opts):
                     if not (Path(out) / r[0]).exists():
                         shutil.copyfile(kept.parent / r[0], Path(out) / r[0])
                 return res
-    rgb = render(frame, dem, dpi, margin=margin, **opts)
+    rgb = render(frame, dem, dpi, **opts)
     H, W = rgb.shape[:2]
     mark = hashlib.sha1(rgb.tobytes()).hexdigest()[:10]
-    ux, uy = frame.w * (1 + 2 * margin) / W, frame.h * (1 + 2 * margin) / H
-    ox, oy = -margin * frame.w, -margin * frame.h
+    ux, uy = frame.w / W, frame.h / H
     res = []
     for ty in range(0, H, TILE):
         for tx in range(0, W, TILE):
@@ -120,7 +116,7 @@ def tiles(frame, dem, out, name, dpi, margin=0.0, store=None, **opts):
             f = f'{name}-{mark}-{ty // TILE}-{tx // TILE}.jpg'
             if not (Path(out) / f).exists():
                 Image.fromarray(part).save(Path(out) / f, quality=93, subsampling=0)
-            res.append((f, ox + tx * ux, oy + ty * uy, part.shape[1] * ux, part.shape[0] * uy))
+            res.append((f, tx * ux, ty * uy, part.shape[1] * ux, part.shape[0] * uy))
     if kept:
         shutil.rmtree(kept.parent, ignore_errors=True)        # the relief kept before, now replaced
         kept.parent.mkdir(parents=True)

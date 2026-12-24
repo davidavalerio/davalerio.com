@@ -1,5 +1,5 @@
 {
- "about": "Settings for The Basin, Exploded, read by every step of the build (common.py) and tuned in the workbench (davalerio.com repo, _writing/workbench). Each entry declares one setting: its kind (number, color or view), range and value.",
+ "about": "Settings for The Basin, Exploded, read by every step of the build (common.py). Each entry declares one setting: its kind (number, color or view), range and value.",
  "settings": [
   {
    "key": "ve",

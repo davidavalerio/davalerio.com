@@ -40,7 +40,7 @@ def text(key, label, group, value):
 
 
 def legend(key='legend', value=None):
-    """The legend, edited whole in the workbench."""
+    """The legend, one setting whole."""
     return _setting('legend', key, 'Legend', 'Text', value or [], 'structure')
 
 
@@ -219,7 +219,7 @@ def _baseline(style, size, top, lead):
 
 
 class Var:
-    """A paint setting used in a style: written as a CSS variable, so the workbench can change it in place."""
+    """A paint setting used in a style: written as a CSS variable, named for its key."""
     def __init__(self, key, value):
         self.key, self.value = key, value
 
@@ -279,24 +279,13 @@ def raster_citation(path):
 
 # ---------------------------------------------------------------- the map, its pages and frames
 
-CACHE = {}        # stages kept between builds in one process (the workbench session), each under what it read
-_USED = set()
-EXTENT_STAGES = {'frame', 'simple', 'relief', 'guide', 'windows', 'spots', 'avoid'}      # stages that depend on a frame's extent or scale
+CACHE = {}        # stages kept in one process, each under what it read, so pages that share one work it out once
 
 
 def cached(key, make):
-    _USED.add(key)
     if key not in CACHE:
         CACHE[key] = make()
     return CACHE[key]
-
-
-def trim():
-    """Forget every extent-dependent stage the last build did not use, so a session that is panned and zoomed
-    all day holds one extent's worth; the source data (layers read, lines joined, citations) is kept."""
-    for k in [k for k in CACHE if k[0] in EXTENT_STAGES and k not in _USED]:
-        del CACHE[k]
-    _USED.clear()
 
 
 class Layer(dict):
@@ -312,10 +301,7 @@ class Layer(dict):
 
 
 class Map:
-    """`preview` builds the page for the workbench: label guides and the labels left off are included (hidden),
-    labels carry what dragging needs, and a layer switched off by a paint toggle stays in the page, unseen."""
-    def __init__(self, project, declared, saved=None, today=None, dpi=350, margin=0.0, fonts=None, labels=True,
-                 preview=False, raster_base='', web=None):
+    def __init__(self, project, declared, saved=None, today=None, dpi=350, labels=True, web=None):
         self.project = Path(project)
         self.settings = [dict(s) for s in declared]
         self.web, self.refs, self.asked = (load_web(web) if web else None), {}, set()
@@ -329,8 +315,8 @@ class Map:
                 s['value'] = saved[s['key']]
         self.values = {s['key']: s['value'] for s in self.settings}
         self.today = today or date.today().isoformat()
-        self.dpi, self.margin, self.labels, self.preview, self.raster_base = dpi, margin, labels, preview, raster_base
-        self.fonts = fonts or (T.FONTS.as_uri() + '/')
+        self.dpi, self.labels = dpi, labels
+        self.fonts = T.FONTS.as_uri() + '/'
         self.pages = []
 
     def __getitem__(self, key):
@@ -743,8 +729,6 @@ body>div{{z-index:1}}
 svg text{{white-space:pre;text-rendering:geometricPrecision;font-variant-ligatures:none;font-kerning:normal}}
 svg .fill{{fill-rule:evenodd}}
 svg .line{{fill:none;stroke-linejoin:round;stroke-linecap:round}}
-svg .guides{{display:none}}
-svg .ghosts{{display:none;opacity:0.4}}
 </style></head>
 <body>
 '''
@@ -814,7 +798,7 @@ class Frame:
         gh = self.h / self.s
         self.gx0, self.gy1 = cx - gw / 2, cy + gh / 2
         self.ground = (self.gx0, self.gy1 - gh, self.gx0 + gw, self.gy1)
-        self.at = (round(self.gx0, 3), round(self.gy1, 3), round(self.s, 12), round(self.w, 4), round(self.h, 4), self.page.map.margin)   # what a cached stage depends on
+        self.at = (round(self.gx0, 3), round(self.gy1, 3), round(self.s, 12), round(self.w, 4), round(self.h, 4))   # what a cached stage depends on
 
     # ground <-> frame
     def to_frame(self, xy):
@@ -840,20 +824,20 @@ class Frame:
         return cached(('ground', str(self.page.map.path(source)), layer, where, self.crs.to_wkt()), make)
 
     def _to_frame_geoms(self, simple, clip_pad=2.0):
-        """Simplified ground geometries clipped to the frame (and the margin of ground kept for panning), in frame
+        """Simplified ground geometries clipped to the frame, in frame
         units."""
         m = self.page.map
         gx0, gy0, gx1, gy1 = self.ground
-        px, py = clip_pad / self.s + m.margin * (gx1 - gx0), clip_pad / self.s + m.margin * (gy1 - gy0)
-        clipped = shapely.clip_by_rect(simple, gx0 - px, gy0 - py, gx1 + px, gy1 + py)
+        pad = clip_pad / self.s
+        clipped = shapely.clip_by_rect(simple, gx0 - pad, gy0 - pad, gx1 + pad, gy1 + pad)
         clipped = clipped[~shapely.is_empty(clipped)]
         return shapely.transform(clipped, self.to_frame)
 
     # layers
     def _add(self, kind, id_, source, layer, where, show, style, cite=True, **more):
         m = self.page.map
-        if isinstance(show, Var):              # a paint toggle: in the workbench the layer stays in the page, shown or not
-            if not show.value and not m.preview:
+        if isinstance(show, Var):              # a paint toggle
+            if not show.value:
                 return None
             style = {**style, 'display': show}
         elif show is False:
@@ -864,8 +848,7 @@ class Frame:
         drawn = kind not in ('data', 'point')          # a layer drawn as paths keeps its path data; one only labelled does not
         src = (str(m.path(source)), layer, where, self.crs.to_wkt())
 
-        # Simplified once for the scale, to a tolerance too small to see, and before it is cut to the frame: what
-        # lies in the frame is then the same whatever ground is kept around it, so the preview's labels are the print's
+        # Simplified once for the scale, to a tolerance too small to see, and before it is cut to the frame
         def simplify():
             out = shapely.simplify(g.geometry.values, 0.04 / self.s, preserve_topology=False)
             out = out[~shapely.is_empty(out)]
@@ -878,7 +861,7 @@ class Frame:
         def make():
             geoms = self._to_frame_geoms(cached(('simple', *src, round(self.s, 12), invert and self.at), simplify))
             return geoms, ([self.path_one(x) for x in geoms] if drawn else [])
-        L.make = lambda: cached(('frame', *src, self.at, m.preview, invert, drawn), make)      # worked out once the frame is settled
+        L.make = lambda: cached(('frame', *src, self.at, invert, drawn), make)      # worked out once the frame is settled
         self.layers.append(L)
         if cite:
             self.citations.append((f'{Path(source).name}, layer {layer}', cached(('cite', str(m.path(source)), layer), lambda: layer_citation(m.path(source), layer))))
@@ -986,10 +969,10 @@ class Frame:
             if L['kind'] == 'relief':
                 import relief
                 key = ('relief', str(m.path(L['dem'])), self.crs.to_wkt(), self.at, k, m.dpi, repr(sorted(L['opts'].items())), str(raster_dir))
-                tiles = cached(key, lambda: relief.tiles(self, m.path(L['dem']), Path(raster_dir), gid, m.dpi, margin=m.margin,
+                tiles = cached(key, lambda: relief.tiles(self, m.path(L['dem']), Path(raster_dir), gid, m.dpi,
                                                          store=getattr(m, 'relief_store', None), **L['opts']))
                 out.append((gid, f'<g id="{gid}">' + ''.join(
-                    f'<image href="{m.raster_base}{f}" x="{fmt(x)}" y="{fmt(y)}" width="{w:.4f}" height="{h:.4f}" preserveAspectRatio="none"/>'
+                    f'<image href="{f}" x="{fmt(x)}" y="{fmt(y)}" width="{w:.4f}" height="{h:.4f}" preserveAspectRatio="none"/>'
                     for f, x, y, w, h in tiles) + '</g>'))
                 continue
             if L['kind'] == 'data':
@@ -1001,7 +984,7 @@ class Frame:
                 if not (Path(raster_dir) / name).exists():
                     shutil.copyfile(src, Path(raster_dir) / name)
                 px, py, pw, ph = self.picture
-                out.append((gid, f'<image id="{gid}" href="{m.raster_base}{name}" x="{px:.3f}" y="{py:.3f}" width="{pw:.3f}" height="{ph:.3f}" preserveAspectRatio="none"/>'))
+                out.append((gid, f'<image id="{gid}" href="{name}" x="{px:.3f}" y="{py:.3f}" width="{pw:.3f}" height="{ph:.3f}" preserveAspectRatio="none"/>'))
                 continue
             css.append(self._css(L))
             if L['kind'] == 'point':
@@ -1019,10 +1002,7 @@ class Frame:
                         d[j] = self.path_one(geoms[j])
             out.append((gid, f'<path id="{gid}" class="{L["kind"]}" d="{"".join(d)}"/>'))
         if res:
-            out.append((f'{self.id}-labels', res.svg(f'{self.id}-labels', m.preview)))
-            if m.preview:
-                out.append((f'{self.id}-guides', res.guides_svg(f'{self.id}-guides')))
-                out.append((f'{self.id}-ghosts', res.ghosts_svg(f'{self.id}-ghosts')))
+            out.append((f'{self.id}-labels', res.svg(f'{self.id}-labels')))
         w, h = f'{self.w:.3f}', f'{self.h:.3f}'
         opening = (f'<svg id="{self.id}" xmlns="http://www.w3.org/2000/svg"{"" if self.interactive else " data-fixed=1"} style="left:{self.x * k:.2f}pt;top:{self.y * k:.2f}pt;'
                    f'width:{self.w * k:.2f}pt;height:{self.h * k:.2f}pt;overflow:visible" viewBox="0 0 {w} {h}">\n'
@@ -1140,5 +1120,5 @@ def settings_file(name, settings):
     follows the web map is written only when print has changed it."""
     settings = [{k: v for k, v in s.items() if k != 'web'} for s in settings if not ('web' in s and same(s['value'], s['web']))]
     return json.dumps({'about': f'Settings for {name}, read by its build (map.py beside it, through the print engine in the davalerio.com '
-                                'repo, _writing/print) and tuned in the workbench. Each entry declares one setting: its kind, range and value.',
+                                'repo, _writing/print). Each entry declares one setting: its kind, range and value.',
                        'settings': settings}, indent=1, ensure_ascii=False) + '\n'

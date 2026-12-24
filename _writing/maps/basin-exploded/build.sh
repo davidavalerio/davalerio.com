@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Rebuild "The Basin, Exploded". Usage: build.sh <working_dir> <output_dir>
-# Shape, light, colours and camera come from settings.json beside this script, tuned in the workbench.
+# Shape, light, colours and camera come from settings.json beside this script.
 # Needs Blender on the mini and the print engine in the davalerio.com repo, whose Python runs every step but the renders:
 # it reads the grids (prep.py, with xarray and rioxarray) and builds the page from map.py here; it needs NOAA's NAD 27 to
 # NAD 83 shift grid, put on a machine once with `uv run pyproj sync --file us_noaa_conus.tif` in the engine's folder. The working directory gets downloads/, work/ and web/; the output directory

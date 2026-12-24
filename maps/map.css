@@ -871,7 +871,7 @@ div.map-credits li + li {
     display: block;
 }
 
-/* With room (the model's own column 58rem or wider, so the workbench's side panel counts) the frame closes around
+/* With room (the model's own column 58rem or wider) the frame closes around
    the stack and the key stands beside it as one column, in the stack's order, the data credit and the Code section
    beneath it, the two centred; with less room the key, credit and Code run beneath the full-width frame */
 :has(> .model-view) {

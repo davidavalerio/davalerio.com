@@ -5,7 +5,6 @@
 // Each element names its map (data-map); the page carries that map's
 // definition as JSON (script#map-def-<name>), built from _writing/maps/<name>.yaml.
 // Without WebGL 2, or if the map fails, the still images already in the page stay.
-// The workbench (_writing/workbench) imports makeMap, show and restyle to tune a map live.
 
 import * as maplibregl from './lib/maplibre-gl.mjs';
 
@@ -61,12 +60,12 @@ function style(name, def, css) {
 // Views are framed for a 1200 × 800 map; a narrower or shorter map zooms out to keep
 // the framed ground in view across both its width and height, by at most 0.8 zoom levels,
 // or by the view's own `fit` when it names one (a close view that must hold its ground on a phone).
-export function camera(v, el) {
+function camera(v, el) {
     const fit = el ? Math.log2(Math.min(el.clientWidth / 1200, el.clientHeight / 800)) : 0;
     return { center: v.center, zoom: v.zoom + Math.max(-(v.fit ?? 0.8), Math.min(0, fit)), pitch: v.pitch || 0, bearing: v.bearing || 0 };
 }
 
-export function makeMap(el, name, opts = {}) {
+function makeMap(el, name, opts = {}) {
     const def = definition(name);
     const css = getComputedStyle(document.documentElement);
     const canvas = document.createElement('div');
@@ -106,7 +105,7 @@ export function makeMap(el, name, opts = {}) {
             ['move', 'resize', 'idle'].forEach(e => map.on(e, tidy));
         }).then(tidy);
     }
-    const state = { map, def, labels, name, current: null, chosen: def.picture || null };
+    const state = { map, def, labels, current: null, chosen: def.picture || null };
     if (def.layers.some(l => l.metadata?.cuts || l.metadata?.picture)) {
         state.note = document.createElement('div');
         state.note.className = 'map-picture-note';
@@ -318,21 +317,6 @@ function popups(map, { layer, title, lines = [], link }) {
     });
 }
 
-// Read the palette again and repaint every layer with it.
-export function restyle(state) {
-    const css = getComputedStyle(document.documentElement);
-    state.map.setPaintProperty('paper', 'background-color', css.getPropertyValue('--paper').trim());
-    for (const l of state.def.layers) {
-        for (const [k, v] of Object.entries(l.paint || {})) state.map.setPaintProperty(l.id, k, resolve(v, css));
-    }
-    // With terrain on, MapLibre keeps the old colours draped over it, so the style is loaded again whole,
-    // with the same layers shown and the camera left where it is.
-    if (state.map.getTerrain()) {
-        state.map.setStyle(style(state.name, state.def, css), { diff: false });
-        state.map.once('styledata', () => layers(state, state.def.views[state.current]));
-    }
-}
-
 // A picture's note stands in the map's corner, and the map's names are set off from it, while the picture is in
 // view: under its cuts, from the zoom its layer begins at, and with some of the ground the definition's `pictures` box names on screen.
 function pictured(state) {
@@ -396,7 +380,7 @@ function key(state, v) {
     for (const group of legend.children) group.hidden = !group.querySelector('li:not([hidden])');
 }
 
-export function show(state, viewName, animate) {
+function show(state, viewName, animate) {
     const { map, def } = state;
     const v = def.views[viewName];
     if (!v) return;
