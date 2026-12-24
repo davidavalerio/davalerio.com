@@ -135,7 +135,7 @@ def build(scripts, project=None, out=None, labels=True, move=False, quiet=False,
     placed = sum(len(f.label_result.placed) for p in m.pages for f in p.frames if f.label_result)
     say('\n'.join(reports))
     say(f'labels: {placed} placed, {len(unplaced)} left off' + ''.join(f'\n  left off: {fid} {u}' for fid, u in unplaced))
-    gone = [f'{p["layer"]}: {p["key"]}' for pg in m.pages for f in pg.frames if f.label_result for p in f.label_result.orphans]
+    gone = [f'{p["layer"]}: {p["key"]}' for pg in m.pages for f in pg.frames if f.label_result for p in f.label_result.orphans if p.get('pin') == 'place']
     if gone:
         say('labels placed by hand whose feature has left the data: ' + '; '.join(gone))
     say(f'time: pages {t1 - t0:.2f}s, Chromium {t2 - t1:.2f}s, checks{" and PNG" if png else ""} {t3 - t2:.2f}s')
