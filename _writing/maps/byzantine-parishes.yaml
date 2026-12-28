@@ -1,12 +1,15 @@
 # Byzantine Catholic Parishes. Tiles are built by byzantine-parishes/tiles.py,
 # from the Byzantine Catholic Parishes project in Drive. Each church has one color, the four Ruthenian eparchies sharing theirs.
+# The eparchies of the Ruthenian and Ukrainian churches are a view each, over tints of their church's color: one
+# church's eparchies never overlap, and two churches' always do.
 title: 'Byzantine-Rite Catholic Parishes of the United States'
 date: '2026-11-14'
 page: true
-note: 'Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church, with the cities and counties they stand in.'
+note: 'Byzantine-Rite Catholic parishes, missions, and communities in the United States, colored by church, with the cities and counties they stand in and the eparchies of the Ruthenian and Ukrainian churches. The Melkite Eparchy of Newton and the Romanian Eparchy of St. George in Canton each cover the whole country.'
 start: country
 credits: |-
   - **Parish Records:** compiled from eparchy directories, [GCatholic.org](https://gcatholic.org/) and parish websites, checked 2026-11-14.
+  - **Eparchial Boundaries:** drawn from the founding decrees in the [Acta Apostolicae Sedis](https://www.vatican.va/archive/aas/index_it.htm), 1962 to 1984, and the [policies](https://stjosaphateparchy.com/policies/) of the Eparchy of St. Josaphat in Parma, read 2026-12-28.
   - **State and County Boundaries:** U.S. Census Bureau, [2025 Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html), States and Counties, 1:500,000.
 data:
 - label: parishes
@@ -18,6 +21,34 @@ names: names.json
 sources:
   vectors: {type: vector, url: vectors.pmtiles}
 layers:
+- id: eparchies-ruthenian
+  type: fill
+  source: vectors
+  source-layer: eparchies
+  filter: ['==', [get, church], Ruthenian]
+  paint:
+    fill-color:
+    - match
+    - [get, eparchy]
+    - 'Archeparchy of Pittsburgh'
+    - '#F0DAAA'
+    - 'Eparchy of Phoenix'
+    - '#F5E6C6'
+    - '#FAF1DD'
+- id: eparchies-ukrainian
+  type: fill
+  source: vectors
+  source-layer: eparchies
+  filter: ['==', [get, church], Ukrainian]
+  paint:
+    fill-color:
+    - match
+    - [get, eparchy]
+    - 'Archeparchy of Philadelphia'
+    - '#BDD5E8'
+    - 'Eparchy of St. Nicholas in Chicago'
+    - '#D3E3EF'
+    - '#E8F0F6'
 - id: counties
   type: line
   source: vectors
@@ -29,6 +60,20 @@ layers:
   source: vectors
   source-layer: states
   paint: {line-color: --map-contour, line-width: 0.7}
+- id: eparchy-lines-ruthenian
+  type: line
+  source: vectors
+  source-layer: eparchy_lines
+  filter: ['==', [get, church], Ruthenian]
+  layout: {line-join: round, line-cap: round}
+  paint: {line-color: '#B27C10', line-width: 2}
+- id: eparchy-lines-ukrainian
+  type: line
+  source: vectors
+  source-layer: eparchy_lines
+  filter: ['==', [get, church], Ukrainian]
+  layout: {line-join: round, line-cap: round}
+  paint: {line-color: '#1F6FA8', line-width: 2}
 - id: missions
   type: circle
   source: vectors
@@ -96,6 +141,15 @@ layers:
     - 6.5
     circle-stroke-color: --paper
     circle-stroke-width: 0.8
+labels:
+  phoenix: {text: "Eparchy of\nPhoenix", at: [-113.6, 43.6], kind: eparchy}
+  parma: {text: "Eparchy of\nParma", at: [-98.6, 43.6], kind: eparchy}
+  pittsburgh: {text: "Archeparchy of\nPittsburgh", at: [-90.9, 33.9], kind: eparchy}
+  passaic: {text: "Eparchy of\nPassaic", at: [-72.6, 36.2], kind: eparchy}
+  chicago: {text: "Eparchy of\nSt. Nicholas in Chicago", at: [-101.5, 43.4], kind: eparchy}
+  josaphat: {text: "Eparchy of\nSt. Josaphat in Parma", at: [-76.6, 31.4], kind: eparchy}
+  philadelphia: {text: "Archeparchy of\nPhiladelphia", at: [-72.8, 36.8], kind: eparchy}
+  stamford: {text: "Eparchy of\nStamford", at: [-75.6, 45.9], kind: eparchy}
 popup:
   layer: [parishes, missions]
   title: '{name}'
@@ -110,6 +164,7 @@ popup:
   - {text: 'Directory Listing', href: '{listing}'}
 views:
   country:
+    preset: Parishes
     center: [-95.9865, 38.0624]
     zoom: 3.81
     fit: 1.8
@@ -117,6 +172,25 @@ views:
     alt: Map of the United States with Byzantine Catholic parishes as colored points and the cities with the most of them named, the points thickest from Ohio
       and Pennsylvania to New York and New Jersey, and scattered across Florida, Texas, Arizona and California.
     caption: The Byzantine Catholic parishes of the United States.
+  ruthenian:
+    preset: Ruthenian Eparchies
+    center: [-95.9865, 38.0624]
+    zoom: 3.81
+    fit: 1.8
+    show: [eparchies-ruthenian, counties, states, eparchy-lines-ruthenian, missions, parishes, phoenix, parma, pittsburgh, passaic]
+    alt: Map of the United States divided among the four Ruthenian eparchies, Phoenix in the West with Alaska and Hawaii, Parma from the Dakotas and Kansas to Ohio,
+      Pittsburgh from western Pennsylvania and eastern Ohio down to Texas, and Passaic along the Atlantic coast, with the Byzantine Catholic parishes as colored points.
+    caption: The four Ruthenian eparchies of the United States.
+  ukrainian:
+    preset: Ukrainian Eparchies
+    center: [-95.9865, 38.0624]
+    zoom: 3.81
+    fit: 1.8
+    show: [eparchies-ukrainian, counties, states, eparchy-lines-ukrainian, missions, parishes, chicago, josaphat, philadelphia, stamford]
+    alt: Map of the United States divided among the four Ukrainian eparchies, St. Nicholas in Chicago from Michigan and Louisiana to the Pacific with Alaska and Hawaii,
+      St. Josaphat in Parma from Ohio and western Pennsylvania to Florida, Philadelphia from eastern Pennsylvania to Virginia, and Stamford in New York and New England,
+      with the Byzantine Catholic parishes as colored points.
+    caption: The four Ukrainian eparchies of the United States.
   northeast:
     center: [-77.6, 41.2]
     zoom: 5.7
@@ -136,3 +210,7 @@ legend:
   items:
   - {shape: 'dot', color: '#6B7075', label: 'Parish'}
   - {shape: 'ring', color: '#6B7075', label: 'Mission, Served from Elsewhere, or Status Unknown'}
+- heading: 'Eparchies'
+  items:
+  - {shape: 'line', color: '#B27C10', weight: 1, label: 'Boundary between Ruthenian Eparchies', layers: [eparchy-lines-ruthenian]}
+  - {shape: 'line', color: '#1F6FA8', weight: 1, label: 'Boundary between Ukrainian Eparchies', layers: [eparchy-lines-ukrainian]}
