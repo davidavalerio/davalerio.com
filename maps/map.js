@@ -172,7 +172,10 @@ function placeLabels(map, canvas, items, dotLayers) {
         it.spot = pick;
         it.z = z;
         it.n = dots.length;
-        const [x, y] = beside(p, it.w, it.h, pick), off = [Math.round(x + it.w / 2 - p.x), Math.round(y + it.h / 2 - p.y)];
+        let [x, y] = beside(p, it.w, it.h, pick);
+        // an eparchy's name stays where it is set, but slides in from the map's side while its point is in view
+        if (it.l.kind === 'eparchy' && p.x >= 0 && p.x <= W) x = Math.max(3, Math.min(x, W - it.w - 3));
+        const off = [Math.round(x + it.w / 2 - p.x), Math.round(y + it.h / 2 - p.y)];
         if (!it.off || it.off[0] !== off[0] || it.off[1] !== off[1]) it.marker.setOffset(it.off = off);
     }
 }

@@ -115,8 +115,8 @@ for church in ("Ruthenian", "Ukrainian"):
         sys.exit(f"no {church} eparchy holds {sorted(set(held.STUSPS[held.eparchy.isna()]))}")
     parts.append(held.dissolve(by="eparchy", as_index=False)[["eparchy", "tint", "geometry"]].assign(church=church))
 eparchies = gpd.GeoDataFrame(pd.concat(parts, ignore_index=True), crs=counties.crs)[["church", "eparchy", "tint", "geometry"]]
-eparchies["parishes"] = [int(((parishes.jurisdiction == e.church) & (parishes.eparchy.str.replace(" (Ukrainian)", "") == e.eparchy)).sum())
-                         for e in eparchies.itertuples()]
+named = parishes.eparchy.str.replace(" (Ukrainian)", "")          # as a record names it, whatever its church (Phoenix has a Russian community)
+eparchies["parishes"] = [int((named == e).sum()) for e in eparchies.eparchy]
 # The lines between them, without the coast and the national border, which the states already draw.
 between = gpd.GeoDataFrame([{"church": church, "geometry": shapely.line_merge(shapely.union_all(
     [shapely.intersection(a, b) for a, b in itertools.combinations(g.geometry.boundary, 2)]))}
@@ -125,7 +125,7 @@ between["geometry"] = [shapely.MultiLineString([x for x in shapely.get_parts(sha
 
 # A parish the records give to one eparchy that stands in another's territory is worth a look, so each is named.
 for church, g in eparchies.groupby("church"):
-    stand = gpd.sjoin_nearest(parishes[parishes.jurisdiction == church].to_crs("EPSG:5070"), g[["eparchy", "geometry"]].to_crs("EPSG:5070"), rsuffix="ground")
+    stand = gpd.sjoin_nearest(parishes[named.isin(g.eparchy)].to_crs("EPSG:5070"), g[["eparchy", "geometry"]].to_crs("EPSG:5070"), rsuffix="ground")
     for p in stand[stand.eparchy_left.str.replace(" (Ukrainian)", "") != stand.eparchy_ground].itertuples():
         print(f"outside its eparchy: {p.name}, {p.city}, {p.state}: {p.eparchy_left} on the ground of the {p.eparchy_ground}")
 
