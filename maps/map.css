@@ -84,6 +84,13 @@
     filter: brightness(0.75);
 }
 
+/* An eparchy's name over its territory, set on two lines */
+.map-label.eparchy {
+    font-weight: 600;
+    white-space: pre-line;
+    text-align: center;
+}
+
 .map-label.off,
 .map-label.far {
     visibility: hidden;
@@ -317,6 +324,10 @@ body.wide header.post {
 
     .map-label {
         font-size: 0.82rem;
+    }
+
+    .map-label.eparchy {
+        font-size: 0.72rem;
     }
 }
 

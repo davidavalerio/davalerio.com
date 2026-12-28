@@ -898,15 +898,18 @@ class Frame:
                            'priority': priority, 'key': key or text, **opts})
 
     def note(self, text, at, style='sans', size=7, color=STONE, rotate=0, spacing=0):
-        """Lettering set on the map by hand: text centred at a longitude and latitude, turned counter-clockwise by
-        the given degrees and letterspaced. It is drawn as given; labels do not move for it."""
+        """Lettering set on the map by hand: text centred at a longitude and latitude (on more than one line where it
+        holds a line break), turned counter-clockwise by the given degrees and letterspaced. It is drawn as given; labels do not move for it."""
         self.notes.append((text, at, style, size, color, rotate, spacing))
 
     def _note_svg(self, text, at, style, size, color, rotate, spacing):
         x, y = self.lonlat_to_frame(*at)
-        w = T.width(text, style, size, spacing)
-        return (f'<text x="{fmt(x - w / 2)}" y="{fmt(y + size * 0.33)}" transform="rotate({-rotate} {fmt(x)} {fmt(y)})" '
-                f'style="{T.css(style)};font-size:{size}px;fill:{color};letter-spacing:{spacing}px">{esc(text)}</text>')
+        lines = text.split('\n')
+        return ''.join(
+            f'<text x="{fmt(x - T.width(line, style, size, spacing) / 2)}" y="{fmt(y + size * (0.33 + 1.2 * (n - (len(lines) - 1) / 2)))}" '
+            f'transform="rotate({-rotate} {fmt(x)} {fmt(y)})" '
+            f'style="{T.css(style)};font-size:{size}px;fill:{color};letter-spacing:{spacing}px">{esc(line)}</text>'
+            for n, line in enumerate(lines))
 
     def place_labels(self):
         self.page.finalize()

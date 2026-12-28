@@ -7,7 +7,8 @@ Run on the mini from the repo root under the print engine's Python:
 Reads the Byzantine Catholic Parishes project in Drive without touching it and
 writes into maps/byzantine-parishes/: vectors.pmtiles, holding the parishes with
 what a reader sees on clicking one, the state boundaries and the county boundaries
-(the Census Bureau's 2025 cartographic boundary files, 1:500,000); names.json, the
+(the Census Bureau's 2025 cartographic boundary files, 1:500,000), and the Ruthenian and
+Ukrainian eparchies with the lines between them; names.json, the
 names the map sets as text (the parish cities, those with the most parishes first,
 then the counties that hold a parish, each with the least zoom it shows at); and
 the parish records for download (parishes.csv and parishes.geojson).
@@ -34,6 +35,8 @@ maptiles.vectors({
                           CASE WHEN coalesce(website, '') = '' THEN source_url END AS listing, geom FROM parishes"""),
     "states": (gpkg, "SELECT geom FROM states"),
     "counties": (gpkg, "SELECT geom FROM counties"),
+    "eparchies": (gpkg, "SELECT church, eparchy, geom FROM eparchies"),
+    "eparchy_lines": (gpkg, "SELECT church, geom FROM eparchy_lines"),
 }, os.path.join(OUT, "vectors.pmtiles"), scratch, minzoom=2, maxzoom=10)
 print("vectors.pmtiles", round(os.path.getsize(os.path.join(OUT, "vectors.pmtiles")) / 1e6, 1), "MB")
 
