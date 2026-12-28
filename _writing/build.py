@@ -7,7 +7,7 @@ bodies are used as they are, .md bodies go through Pandoc. The filename is
 the slug. Run with no arguments; output lands in ../writing/, ../maps/ and
 ../sitemap.xml, and the homepage's Maps tiles and featured Writing (each between
 its own markers in ../index.html) are refreshed. /maps/ lists every map and /writing/
-every piece, the featured ones (_writing/featured.yaml) first and the podcasts last.
+every piece, the featured ones (the six newest essays and papers) first and the podcasts last.
 
 Maps are defined in _writing/maps/<name>.yaml; each gets a page at
 /maps/<name>/ when its definition says `page: true`, and a tile on the Maps page and,
@@ -599,14 +599,9 @@ def map_tiles(maps, shown=None, lead=False):
 
 
 def featured(posts):
-    """The featured pieces (_writing/featured.yaml), newest first, each its title over its subtitle."""
-    by_slug = {p["slug"]: p for p in posts}
-    slugs = yaml.safe_load(open(os.path.join(HERE, "featured.yaml"), encoding="utf-8")) or []
-    unknown = [s for s in slugs if s not in by_slug]
-    if unknown:
-        sys.exit("_writing/featured.yaml names no piece: " + ", ".join(unknown))
+    """The featured pieces: the six newest essays and papers, newest first, each its title over its subtitle."""
     out = '        <ul class="featured">\n'
-    for p in sorted((by_slug[s] for s in slugs), key=lambda p: (p["date"], p["slug"]), reverse=True):
+    for p in [p for p in posts if p["kind"] != "conversation"][:6]:
         sub = '<p>{}</p>'.format(esc(p["subtitle"])) if p["subtitle"] else ""
         out += '            <li><a href="/writing/{}/">{}</a>{}</li>\n'.format(p["slug"], esc(p["title"]), sub)
     return out + '        </ul>\n'
