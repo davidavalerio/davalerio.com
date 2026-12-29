@@ -35,6 +35,8 @@ UNITS = [  # heading, [(code, colour, wording)]: the codes drawn, in the order o
 ]
 CODES = [c for _, items in UNITS for c, _, _ in items] + ['water', 'SP']
 
+ON = ('C', 'N', 'S', 'E', 'W', 'NE', 'SE', 'NW', 'SW')          # a town's name stands on its place, or beside it where that is taken
+
 SETTINGS = [
     choice('page', 'Page', 'Page', 'Display 36 × 24', ['Display 36 × 24', 'Tabloid Landscape']),
     view('view', 'Extent', 'Page', [-100.3413, 47.5166], 604.0),
@@ -54,8 +56,6 @@ SETTINGS = [
     number('ice.weight', 'Ice Margin Weight', 'Lines', 1.0, 0, 3, 0.05),
     color('erratics.color', 'Limit of Erratics', 'Lines', web.paint('erratics')),
     color('esker.color', 'Esker', 'Lines', web.paint('eskers')),
-    color('town.fill', 'Towns', 'Towns', web.paint('towns')),
-    color('town.edge', 'Town Edge', 'Towns', web.paint('towns', prop='circle-stroke-color')),
     toggle('codes.show', 'Unit Codes on the Map', 'Labels', True),
     number('label.city', 'City Name Size', 'Labels', 10, 6, 20, 0.5, 'structure'),
     number('label.town', 'Town Name Size', 'Labels', 7, 4, 14, 0.25, 'structure'),
@@ -91,13 +91,12 @@ def pages(m):
     f.line('erratics', GPKG, 'linear_features', where='FEATURE1 == "Erratic Margin"', show=m.layer('erratics'), stroke=v('erratics.color'), weight=0.9, dash=[0.1, 2.2])
     f.line('ice-uncertain', GPKG, 'linear_features', where='FEATURE1 == "Ice Margin" and FEATURE2 == "Uncertain"', show=m.layer('ice-uncertain'), stroke=v('ice.color'), weight=v('ice.weight'), dash=[3.2, 1.8])
     f.line('ice', GPKG, 'linear_features', where='FEATURE1 == "Ice Margin" and FEATURE2 != "Uncertain"', show=m.layer('ice-known'), stroke=v('ice.color'), weight=v('ice.weight'))
-    towns = m.layer('towns')
-    f.point('towns', GPKG, 'towns', where='pop2020 <= 20000', show=towns, radius=1.9, fill=v('town.fill'), stroke=v('town.edge'), weight=0.8)
-    f.point('cities', GPKG, 'towns', where='pop2020 > 20000', show=towns, radius=2.3, fill=v('town.fill'), stroke=v('town.edge'), weight=0.9)
+    f.data('towns', GPKG, 'towns', where='pop2020 <= 20000')          # named where they stand, with no dot
+    f.data('cities', GPKG, 'towns', where='pop2020 > 20000')
 
     lines = ['counties', 'ice', 'ice-uncertain', 'erratics', 'eskers', 'study']
-    f.label('cities', 'name', 'point', style='sans-semibold', size=m['label.city'], priority=1, avoid=lines, clear=lines, within='study')
-    f.label('towns', 'name', 'point', style='sans', size=m['label.town'], priority=2, avoid=lines, clear=lines, within='study')
+    f.label('cities', 'name', 'point', style='sans-semibold', size=m['label.city'], priority=1, positions=ON, avoid=lines, clear=lines, within='study')
+    f.label('towns', 'name', 'point', style='sans', size=m['label.town'], priority=2, positions=ON, avoid=lines, clear=lines, within='study')
     if m['codes.show'] and units:
         for code in [c for c in CODES if c != 'water']:
             f.label(f'unit-{code}', 'Abbreviation', 'area', size=m['label.code'], color='#5A6066', priority=6, per_feature=True, inside=True, quiet=True)

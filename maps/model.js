@@ -1,7 +1,7 @@
 // Turnable models on map pages: a stack of sheets drawn with three.js from the files a
 // Drive build writes into maps/<name>/<model>/ (model.json, and per sheet a .bin and a .jpg;
 // the format is described in the build's web.py). Readers turn and zoom the stack, and a
-// slider moves the sheets between the print's even spacing and their true depths. Without
+// slider moves the sheets from their true depths, where the model opens, to the print's even spacing. Without
 // WebGL 2, or if anything fails, the page keeps its image.
 import * as THREE from './lib/three.module.min.js';
 import { OrbitControls } from './lib/OrbitControls.js';
@@ -165,7 +165,7 @@ async function turnable(view) {
     const spacing = el('label', 'model-spacing', bar);
     el('span', null, spacing, 'True Depth');
     const slider = el('input', null, spacing);
-    Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.001, value: 1 });
+    Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.001, value: 0 });
     slider.setAttribute('aria-label', 'Spacing between surfaces, from true depth to expanded');
     el('span', null, spacing, 'Expanded');
     const note = el('p', 'model-note', bar);
@@ -231,7 +231,7 @@ async function turnable(view) {
         canvas.style.touchAction = 'pan-y';
     }
 
-    let t = 1, ink = new THREE.Color(), dirty = true;
+    let t = 0, ink = new THREE.Color(), dirty = true;
     const ve = () => S.ve / model.ve;   // the geometry is built at model.ve
     const exploded = x => -model.sheets.indexOf(x.s) * S.gap;
     const level = x => x.s.true * ve() + (exploded(x) - x.s.true * ve()) * t;
@@ -378,6 +378,7 @@ async function turnable(view) {
             const [x, y] = screen(model.watford[0], model.watford[1], level(rg.x) + rg.x.s.watford_z * ve());
             rg.ring.setAttribute('cx', x);
             rg.ring.setAttribute('cy', y);
+            rg.ring.style.display = hidden(rg.x) ? 'none' : '';
         }
         // North: true north lying on the ground as the camera sees it
         const o = screen(0, 0, 0), n = screen(0, 1, 0);
@@ -398,6 +399,18 @@ async function turnable(view) {
         sbar.setAttribute('d', `M${bx},${by - 4} V${by} H${bx + bw} V${by - 4}`);
         slabel.setAttribute('x', bx + bw / 2); slabel.setAttribute('y', by - 7);
         slabel.textContent = miles + ' Miles';
+    }
+
+    // Whether the point where the rod meets a sheet is covered, as the camera sees it, by a sheet above
+    function hidden(x) {
+        const z = level(x) + x.s.watford_z * ve();
+        camera.getWorldDirection(look);
+        return look.z < 0 && sheets.slice(0, sheets.indexOf(x)).some(o => {
+            const s = (level(o) + o.s.watford_z * ve() - z) / look.z;
+            const i = Math.floor(((model.watford[0] + look.x * s + model.side / 2) / model.side) * o.N);
+            const j = Math.floor(((model.watford[1] + look.y * s + model.side / 2) / model.side) * o.N);
+            return i >= 0 && j >= 0 && i < o.N && j < o.N && o.Q[j * o.N + i] === 1;
+        });
     }
 
     // The rod's colour: tan where the Bakken sheet is what lies behind it on screen

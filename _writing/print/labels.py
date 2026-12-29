@@ -517,6 +517,7 @@ def place(frame):
                         spots = {'NE': (pt[0] + d, pt[1] - d - bottom), 'SE': (pt[0] + d, pt[1] + d + top),
                                  'NW': (pt[0] - d - w, pt[1] - d - bottom), 'SW': (pt[0] - d - w, pt[1] + d + top),
                                  'E': (pt[0] + r + gap, pt[1] + xh / 2), 'W': (pt[0] - r - gap - w, pt[1] + xh / 2),
+                                 'C': (pt[0] - w / 2, pt[1] + xh / 2),          # on the place itself, for one drawn with no symbol
                                  'N': (pt[0] - w / 2, pt[1] - r - gap - bottom), 'S': (pt[0] - w / 2, pt[1] + r + gap + top)}
                         options += [(j * 10 + i * 1.0, spots[name], 'left') for i, name in enumerate(rule.get('positions', POINT_ORDER))]
                     return (float(pt[0]), float(pt[1])), options

@@ -61,7 +61,7 @@ import geopandas as gpd  # noqa: E402
 towns = gpd.read_file(gpkg, sql="SELECT name, geom FROM towns ORDER BY pop2020 DESC, name", engine="pyogrio",
                       IMMUTABLE="YES", NOLOCK="YES").to_crs("EPSG:4326")
 with open(os.path.join(OUT, "names.json"), "w", encoding="utf-8") as f:
-    json.dump([[r.name, round(r.geometry.x, 4), round(r.geometry.y, 4), "city", 7.1] for r in towns.itertuples(index=False)],
+    json.dump([[r.name, round(r.geometry.x, 4), round(r.geometry.y, 4), "town", 7.1] for r in towns.itertuples(index=False)],
               f, ensure_ascii=False, separators=(",", ":"))
 print("names.json written,", len(towns), "names")
 

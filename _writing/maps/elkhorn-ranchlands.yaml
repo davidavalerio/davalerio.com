@@ -178,12 +178,6 @@ layers:
     circle-color: [match, [get, state], active, --map-well, other, --map-contour, --paper]
     circle-stroke-color: --map-well
     circle-stroke-width: 1
-- id: pads
-  type: circle
-  source: vectors
-  source-layer: pads
-  filter: ['==', [get, state], active]
-  paint: {circle-radius: 3.2, circle-color: --map-pad, circle-stroke-color: --paper, circle-stroke-width: 1}
 labels:
   name-ranchlands:
     text: Elkhorn Ranchlands
@@ -218,10 +212,6 @@ popup:
   title: 'Well file {file_no}'
   lines: ['{kind}, {status}', '{field} field', 'Spud {spud}', '{legal}', 'North Dakota Oil and Gas Division well file']
   link: '{source}'
-- layer: pads
-  title: Well pad
-  lines: ['{summary}', 'Wells within 90 m of one another, from the state well file']
-  link: 'https://gis.dmr.nd.gov/gisdownload.asp'
 - layer: gravel
   title: '{name}'
   lines: ['{legal}', '{summary}', 'Forest Service notice of 2014-04-29; the notice gives no outline']
@@ -308,7 +298,7 @@ views:
     center: [-103.5473, 47.2143]
     zoom: 10.6
     show: [owner-forest, owner-park, owner-state, owner-private, owner-water, hillshade, river, ponds, streams, sections, allotments, pastures, roads-county,
-      roads-forest, roads-well, tracts, ranchlands, pads, name-ranchlands, name-park, name-river, park-line]
+      roads-forest, roads-well, tracts, ranchlands, name-ranchlands, name-park, name-river, park-line]
     alt: The Elkhorn Ranchlands outlined in red over shaded Badlands relief, tinted by who owns the surface, with pasture lines, roads, and
       the Little Missouri along the west side.
     caption: Surface ownership, pastures, and roads.
@@ -359,7 +349,6 @@ legend:
   - {color: --map-mineral-none, label: No mineral record in the layer, layers: [minerals-none]}
 - heading: Oil and Gas
   items:
-  - {shape: dot, color: --map-pad, label: Active well pad, layers: [pads]}
   - {shape: dot, color: --map-well, label: Active well, layers: [wells]}
   - {shape: ring, color: --map-well, fill: --map-contour, label: 'Other well: inactive, abandoned and not plugged, or confidential', layers: [wells]}
   - {shape: ring, color: --map-well, label: Plugged or dry well, layers: [wells]}
