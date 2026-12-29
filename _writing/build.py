@@ -583,7 +583,7 @@ def map_tiles(maps, shown=None, lead=False):
     # A map joins the tiles once its opening still is captured.
     missing = [n for n, m in items if not os.path.exists(os.path.join(ROOT, opening_picture(n, m)[0].lstrip("/")))]
     if missing:
-        print("left out of the Maps tiles, no opening still yet (run _writing/stills.mjs <name>): " + ", ".join(missing), file=sys.stderr)
+        print("left out of the Maps tiles, no picture of its opening yet (_writing/stills.mjs captures it, unless the map is a print image): " + ", ".join(missing), file=sys.stderr)
     items = [x for x in items if x[0] not in missing]
     total = len(items)
     if shown:
