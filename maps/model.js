@@ -289,7 +289,7 @@ async function turnable(view) {
                 }
         const pad = 14, top = 64;   // room above for the town names
         const w = W - column - 2 * pad, h = H - pad - top;
-        const scale = Math.max((x1 - x0) / w, (y1 - y0) / h);
+        const scale = Math.max((x1 - x0) / w, (y1 - y0) / h, model.side / h);   // the last keeps the round sheets whole when seen from above
         camera.left = x0 - pad * scale - (w * scale - (x1 - x0)) / 2;
         camera.right = camera.left + W * scale;
         camera.bottom = y0 - pad * scale - (h * scale - (y1 - y0)) / 2;
