@@ -2,7 +2,6 @@
 
 ## Files
 
-- `home/` — the homepage's images: two thumbnails for the map tiles: The Williston Basin, Exposed's (`map-basin.jpg`) and the Geologic Map of North Dakota's (`map-geology.jpg`, its top-down `state` still cropped close to the state); the other maps use their own stills
 - `mark-paper.svg` — the same mark in paper (`#FDFCFA`), for the plum band at the foot of every page
 - `headshot.jpg` — professional headshot, kept as the person image in the homepage's structured data
 - `favicon.png`, `apple-touch-icon.png` — Horizon favicon fallbacks

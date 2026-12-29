@@ -9,5 +9,6 @@ note: 'Five geologic units of the Williston Basin, from surface to basement. Cut
 image: basin-exploded.png
 alt: Five round, floating sheets stacked one above another, showing the ground surface, the Pierre Shale, the Bakken Formation, the Red River Formation and the Precambrian basement beneath western North Dakota, each sagging into the basin's low under McKenzie County, with a vertical line from Watford City dropping through all five.
 model: model
+model_alt: The Williston Basin as a round block cut from western North Dakota, its five surfaces at their true depths, from the shaded ground with Williston, Watford City and Dickinson marked on it down through the Pierre Shale, the Bakken Formation and the Red River Formation to the Precambrian basement.
 build: Basin Exploded
 credits: "**Data:** Gelman and Johnson, 2023, data release for the USGS three-dimensional petroleum systems model of the Williston Basin (doi:10.5066/P9N7O1OT)."
