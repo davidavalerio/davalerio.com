@@ -166,11 +166,6 @@ layers:
   - [get, kind]
   - Esker
   paint: {line-color: '#2F6E8F', line-width: 1.2}
-- id: towns
-  type: circle
-  source: vectors
-  source-layer: towns
-  paint: {circle-radius: 2.6, circle-color: --ink, circle-stroke-color: --paper, circle-stroke-width: 1}
 labels:
   fargo:
     text: Fargo
@@ -462,7 +457,7 @@ views:
     zoom: 6.6
     fit: 2.1
     terrain: true
-    show: [units, hillshade, counties, ice-known, ice-uncertain, erratics, eskers, towns, fargo, bismarck, grand-forks, minot, williston, dickinson,
+    show: [units, hillshade, counties, ice-known, ice-uncertain, erratics, eskers, fargo, bismarck, grand-forks, minot, williston, dickinson,
       jamestown, lake-sakakawea, lake-oahe, missouri-river, red-river]
     alt: 'North Dakota colored by surface geology: greens and blues of glacial sediment across the north and east, the old lake floor of the
       Red River Valley along the eastern edge, tans and oranges of Paleocene bedrock in the southwest, with the ice margin and the limit of
@@ -473,7 +468,7 @@ views:
     zoom: 8.1
     pitch: 50
     terrain: true
-    show: [units, hillshade, counties, ice-known, ice-uncertain, erratics, eskers, towns, bismarck, minot, williston, dickinson, mandan, watford-city,
+    show: [units, hillshade, counties, ice-known, ice-uncertain, erratics, eskers, bismarck, minot, williston, dickinson, mandan, watford-city,
       beulah, new-town, stanley, hazen, tioga, bowman, garrison, washburn, hettinger, crosby, beach, kenmare, killdeer, glen-ullin, mohall, mott,
       center, elgin, stanton, bowbells, carson, halliday, fort-yates, medora, amidon, lake-sakakawea, missouri-river, little-missouri-river, yellowstone-river]
     alt: Tilted view of Lake Sakakawea and the badlands along the Little Missouri, the bedrock units in their colors over the relief, exaggerated

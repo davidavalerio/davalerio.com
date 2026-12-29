@@ -235,7 +235,7 @@ function names(map, canvas, url, dotLayers) {
                             x = p.x - it.w / 2;
                             y = p.y - it.h / 2;
                             const r = [x - 3, y - 1, x + it.w + 3, y + it.h + 1];
-                            if (x >= 0 && x + it.w <= w && clear([Math.max(r[0], 0), r[1], Math.min(r[2], w), r[3]])) {
+                            if (x >= 0 && x + it.w <= w && y >= 0 && y + it.h <= h && clear([Math.max(r[0], 0), r[1], Math.min(r[2], w), r[3]])) {
                                 placed.push(r);
                                 on = true;
                             }
