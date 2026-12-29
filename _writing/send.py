@@ -28,7 +28,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build import KIND_LABEL, SITE, SUBSCRIBE_NAME, esc, load, load_maps, map_page, md, offline, post_page, still_url  # noqa: E402
+from build import KIND_LABEL, SITE, SUBSCRIBE_NAME, esc, load, load_maps, map_page, md, offline, opening_picture, post_page  # noqa: E402
 
 FROM = "David A. Valerio <writing@davalerio.com>"
 REPLY_TO = "david@davalerio.com"
@@ -135,8 +135,7 @@ def piece(name, test, note=None):
     if name in pages:
         m = pages[name]
         url = "{}/maps/{}/".format(SITE, name)
-        image = still_url(name, m["start"]) if "views" in m else "/maps/{}/{}".format(name, m["image"])
-        alt = m["views"][m["start"]].get("alt") if "views" in m else m.get("alt")
+        image, alt = opening_picture(name, m)
         body = '<figure style="margin: 0 0 1.4em;"><a href="{}"><img src="{}" alt="{}" style="display: block; width: 100%; max-width: 100%; height: auto;"></a></figure>\n'.format(
             url, image, esc(alt))
         if m.get("note"):

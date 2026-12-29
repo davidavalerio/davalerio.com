@@ -22,7 +22,7 @@ Static HTML. Source Serif 4 and Source Sans 3, served from the site (`fonts/`). 
 - `LICENSE`, `README.md` — the code is MIT-licensed; the README, for readers of the code on GitHub, explains the map folders and the licenses (code MIT, the datasets compiled for the maps CC BY 4.0, writing and images all rights reserved) and names the AI models that wrote and reviewed the code. The README stays off the published site (`_config.yml`)
 - `fonts/` — the site's two faces, Source Serif 4 and Source Sans 3, served from the site itself (variable woff2, Latin and Latin Extended, from Google Fonts under the OFL, licenses beside them), declared in `fonts/fonts.css` with text waiting for its face rather than showing a stand-in; every page preloads the serif and a map page the sans. The serif is variable in optical size too, and every page leaves `font-optical-sizing` at auto, so names and titles take its display cut (finer hairlines, tighter spacing) at large sizes; nothing may set `font-variation-settings` over it. Emails still load the faces from Google Fonts
 
-`SITE.md`, **Files**, tours the rest of the repo's files and folders (the homepage images, the posts and their front matter, the build and send scripts, drafts and the local server, the editor, the print engine, the published map side, and the stylesheet); read it before working in one of them.
+`SITE.md`, **Files**, tours the rest of the repo's files and folders (the posts and their front matter, the build and send scripts, drafts and the local server, the editor, the print engine, the published map side, and the stylesheet); read it before working in one of them.
 
 ## Publishing a Piece
 
