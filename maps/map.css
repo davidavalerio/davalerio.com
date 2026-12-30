@@ -292,6 +292,7 @@
 
 /* Map pages */
 
+body.wide .letterhead,
 body.wide main {
     max-width: 82rem;
 }
@@ -300,6 +301,10 @@ body.wide main {
 
 body.wide header.post {
     padding-bottom: 1.1rem;
+}
+
+body.wide header.post .meta {
+    font-weight: 400;
 }
 
 .map-full {
