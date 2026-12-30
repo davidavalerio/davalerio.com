@@ -77,6 +77,18 @@
     font-size: 1rem;
 }
 
+/* Keep place names secondary to the sites and local-action rings. */
+[data-map="nd-data-centers"] .map-label.place,
+[data-map="nd-data-centers"] .map-label.town {
+    color: var(--stone);
+    font-weight: 400;
+    font-size: 0.875rem;
+}
+
+[data-map="nd-data-centers"] .map-label.town {
+    font-size: 0.8125rem;
+}
+
 .map-label.water {
     font-style: italic;
     color: var(--map-water);
@@ -340,6 +352,14 @@ body.wide header.post .meta {
 
     .map-label {
         font-size: 0.82rem;
+    }
+
+    [data-map="nd-data-centers"] .map-label.place {
+        font-size: 0.8125rem;
+    }
+
+    [data-map="nd-data-centers"] .map-label.town {
+        font-size: 0.75rem;
     }
 
     .map-label.eparchy {

@@ -43,7 +43,7 @@ SETTINGS = [
     color('county', 'County Lines', 'Context', web.token('--map-city-line')),
     number('county.opacity', 'County Line Opacity', 'Context', 0.4, 0, 1, 0.05),
     number('label.site', 'Site Name Size', 'Labels', 6.4, 4, 14, 0.2, 'structure'),
-    number('label.city', 'City Name Size', 'Labels', 8, 5, 16, 0.5, 'structure'),
+    number('label.city', 'City Name Size', 'Labels', 7, 5, 16, 0.5, 'structure'),
     number('label.town', 'Town Name Size', 'Labels', 5.6, 4, 12, 0.2, 'structure'),
     number('label.county', 'County Name Size', 'Labels', 5.2, 3, 10, 0.2, 'structure'),
     labels(),
@@ -85,7 +85,7 @@ def draw(m, f, inset=False, boxes=()):
         f.label(f'site-{status}', 'label', 'point', key='name', style='sans-semibold', size=m['label.site'] * (1.1 if inset else 1),
                 color=INK if status not in ('closed', 'cancelled') else STONE, priority=1, avoid=lines)
     for layer, big in (('cities', True), ('towns', False), ('ring-cities' if action else 'action-cities', True), ('ring-towns' if action else 'action-towns', False)):
-        f.label(layer, 'name', 'point', style='sans-semibold' if big else 'sans', size=m['label.city' if big else 'label.town'], color=INK if big else STONE,
+        f.label(layer, 'name', 'point', style='sans', size=m['label.city' if big else 'label.town'], color=STONE,
                 priority=0.5 if big else 3, gap=5 if big else 1.4, avoid=lines, clear=lines, **({} if big else {'within': 'study'}))
     if not inset:
         f.label('counties', 'name', 'area', size=m['label.county'], color='#9A9EA3', priority=7, inside=True, quiet=True)
