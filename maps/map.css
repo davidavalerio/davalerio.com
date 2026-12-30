@@ -306,13 +306,17 @@ body.wide header.post {
     position: relative;
 }
 
+/* The head reserves the final frame until the module takes over. Only a fallback shows the still. */
+.map-loading .map-full,
 .map-full.live {
+    background: var(--paper);
     height: min(80svh, 56rem, 96vw);      /* never taller than about square, so a whole state or country fills it */
     min-height: 24rem;
     border: 1px solid var(--frame);
 }
 
 @media (max-width: 640px) {
+    .map-loading .map-full,
     .map-full.live {
         min-height: 0;
     }
@@ -330,8 +334,14 @@ body.wide header.post {
     }
 }
 
-.map-full.ready .still {
+.map-loading .map-full .still,
+.map-full.live .still {
     display: none;
+}
+
+/* Keep the canvas measurable but the map and its controls out of sight and out of the tab order. */
+.map-full.live:not(.ready) .map-canvas {
+    visibility: hidden;
 }
 
 /* Preset buttons above a map page's map: each shows one view's layers */
@@ -617,7 +627,7 @@ body.wide header.post {
     }
 }
 
-/* While the map loads, its still stands in its box at the scale and centre the map opens at (maps/map.js) */
+/* An essay embed keeps its still at the live map's scale and centre while loading. */
 @media screen {
     .still.placed {
         position: absolute;
@@ -642,8 +652,6 @@ body.wide header.post {
     }
 }
 
-/* Until the map has drawn, its still shows through. */
-.map-full.live:not(.ready) .map-canvas,
 .map-embed.live:not(.ready) .map-canvas {
     opacity: 0;
 }
@@ -1018,6 +1026,7 @@ html.still-mode .map-full.live {
         margin-top: 1.35em;
     }
 
+    .map-loading .map-full,
     .map-full.live,
     .map-embed.live {
         height: auto;

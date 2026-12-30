@@ -394,7 +394,7 @@ function show(state, viewName, animate) {
     else map.jumpTo(cam);
 }
 
-// While the map loads, its still stands in the map's box at the scale and centre the map opens at, so the
+// While an essay embed loads, its still stands in the map's box at the scale and centre the map opens at, so the
 // hand-over adds ground at the edges at most, never a jump in scale. The still is the view as a 1200 × 800 map
 // shows it, held inside the map's bounds as MapLibre holds it (worked out here for a flat view); the live
 // map's own opening camera, also held inside its bounds, places it. On screen only: print keeps the still whole.
@@ -430,10 +430,19 @@ function placeStill(el, viewName, map) {
 }
 const unplaceStill = el => el.querySelector('.still')?.classList.remove('placed');
 
-// The stills stay until the map has drawn once, and stay for good if part of its data fails before then. After that a
-// part that fails (a phone losing its signal as the map is dragged) leaves only a gap where it would be.
+// A failure before the first drawing restores the still. Later a failed tile leaves only a gap.
 function whenDrawn(state, el) {
-    state.map.once('idle', () => el.classList.add('ready'));
+    state.map.once('idle', async () => {
+        if (el.classList.contains('map-full')) {
+            // The data for names and the fonts can arrive after the last tile. Reveal the controls
+            // and the drawing together, unless an error has already restored the still.
+            await Promise.all([document.fonts.ready, state.named]);
+            if (!el.classList.contains('live')) return;
+            if (stillView) document.documentElement.dataset.still = 'ready';
+            else presets(state, el.dataset.map);
+        }
+        el.classList.add('ready');
+    });
     state.map.on('error', e => {
         console.warn('map:', e.error?.message || e);
         if (!e.sourceId && !e.tile) return;
@@ -522,14 +531,8 @@ function full(el) {
     el.classList.add('live');
     // On a touch screen the page must still scroll past the map, so moving it takes two fingers.
     const state = makeMap(el, el.dataset.map, { view, interactive: !stillView, cooperative: matchMedia('(pointer: coarse)').matches, popups: !stillView });
-    key(state, state.def.views[view]);      // before the map has drawn, so the key does not change under the reader
-    if (!stillView) placeStill(el, view, state.map);
     if (!stillView) state.map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
-    state.map.once('load', () => {
-        show(state, view, false);
-        if (stillView) state.map.once('idle', () => Promise.resolve(state.named).then(() => (document.documentElement.dataset.still = 'ready')));
-        presets(state, el.dataset.map);
-    });
+    state.map.once('load', () => show(state, view, false));
     whenDrawn(state, el);
 }
 
