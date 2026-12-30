@@ -80,6 +80,8 @@
 /* Keep place names secondary to the sites and local-action rings. */
 [data-map="nd-data-centers"] .map-label.place,
 [data-map="nd-data-centers"] .map-label.town {
+    /* The label placement test measures this padding, keeping text clear of nearby markers. */
+    padding: 3px 5px;
     color: var(--stone);
     font-weight: 400;
     font-size: 0.875rem;

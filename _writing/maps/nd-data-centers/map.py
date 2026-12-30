@@ -86,7 +86,7 @@ def draw(m, f, inset=False, boxes=()):
                 color=INK if status not in ('closed', 'cancelled') else STONE, priority=1, avoid=lines)
     for layer, big in (('cities', True), ('towns', False), ('ring-cities' if action else 'action-cities', True), ('ring-towns' if action else 'action-towns', False)):
         f.label(layer, 'name', 'point', style='sans', size=m['label.city' if big else 'label.town'], color=STONE,
-                priority=0.5 if big else 3, gap=5 if big else 1.4, avoid=lines, clear=lines, **({} if big else {'within': 'study'}))
+                priority=0.5 if big else 3, gap=6.5 if big else 3, avoid=lines, clear=lines, **({} if big else {'within': 'study'}))
     if not inset:
         f.label('counties', 'name', 'area', size=m['label.county'], color='#9A9EA3', priority=7, inside=True, quiet=True)
 
