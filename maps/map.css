@@ -306,6 +306,13 @@ body.wide header.post {
     position: relative;
 }
 
+/* Do not lay out the title, controls, or key against temporary font metrics. */
+@media screen {
+    .map-typesetting body.wide {
+        display: none;
+    }
+}
+
 /* The head reserves the final frame until the module takes over. Only a fallback shows the still. */
 .map-loading .map-full,
 .map-full.live {
@@ -708,24 +715,23 @@ div.map-credits li + li {
     display: none;
 }
 
-.model-view.ready .showpiece {
-    display: none;
-}
-
-/* With scripts on, the image never shows while the model loads: the model's space waits empty, and the image
-   appears only if the model cannot draw (model.js marks the view as a fallback) */
-@media screen and (scripting: enabled) {
-    .model-view:not(.ready):not(.fallback) {
+/* As on a map page, the head reserves the space first and the module keeps it.
+   Without either, or if the model cannot draw, the print image stays. */
+@media screen {
+    .map-loading .model-view,
+    .model-view.live:not(.ready):not(.fallback) {
         min-height: clamp(26rem, 86svh, 60rem);
     }
 
-    .model-view:not(.ready):not(.fallback) .showpiece {
+    .map-loading .model-view .showpiece,
+    .model-view.live:not(.fallback) .showpiece {
         display: none;
     }
 }
 
-@media screen and (scripting: enabled) and (max-width: 560px) {
-    .model-view:not(.ready):not(.fallback) {
+@media screen and (max-width: 560px) {
+    .map-loading .model-view,
+    .model-view.live:not(.ready):not(.fallback) {
         min-height: max(22rem, 66svh);
     }
 }

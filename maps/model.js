@@ -138,6 +138,7 @@ function svg(tag, parent, attrs) {
 }
 
 async function turnable(view) {
+    view.classList.add('live');   // keep the frame reserved while the sheets load
     const base = view.dataset.model;
     const model = await (await fetch(base + 'model.json')).json();
     const S = model.settings;
@@ -151,7 +152,6 @@ async function turnable(view) {
     ]);
 
     // The page around the canvas
-    view.classList.add('live');
     const stage = el('div', 'model-stage', null);
     view.insertBefore(stage, view.firstChild);
     const canvas = el('canvas', 'model-canvas', stage);
@@ -449,7 +449,6 @@ async function turnable(view) {
     });
     view.classList.add('ready');   // the stage takes the image's place, so it has a size to fit to
     new ResizeObserver(fit).observe(stage);
-    document.fonts.ready.then(fit);   // the names' widths settle once their face has loaded
     light();
     layout();
     (function frame() {
@@ -464,6 +463,7 @@ async function turnable(view) {
 
 }
 
+await window.mapFonts;
 if (supported()) {
     document.querySelectorAll('.model-view[data-model]').forEach(view =>
         turnable(view).catch(e => {

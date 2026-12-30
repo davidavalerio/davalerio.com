@@ -159,10 +159,14 @@ function placeLabels(map, canvas, items, dotLayers) {
         };
         let pick = set;
         if (moves(it)) {
-            // while the zoom and the dots shown hold, the place it held last is tried first, so a name stays put as the
-            // map is dragged; a name set on one side of its point (a border town's, kept inside its state) never crosses to the other
+            // While the zoom and dots hold, try the previous position first. A name pinned to one
+            // side of its point (a border town's, kept inside its state) never crosses to the other.
             const side = SPOTS.filter(([ux, uy]) => !it.l.anchor || ux * set[0] + uy * set[1] > 0);
-            pick = [...(it.spot && it.z === z && it.n === dots.length ? [it.spot] : []), set, ...side].find(spot => {
+            // If the named side falls outside a narrow frame, try directly above or below
+            // the point before accepting a clipped label. Keep the preferred side otherwise.
+            const edge = room(set);
+            const vertical = set[0] && (edge[0] < 0 || edge[2] > W) ? SPOTS.filter(([ux]) => !ux) : [];
+            pick = [...(it.spot && it.z === z && it.n === dots.length ? [it.spot] : []), set, ...side, ...vertical].find(spot => {
                 const r = room(spot), own = spot === set && it.l.anchor;         // set beside its own dot, a name may touch it
                 if (r[0] < 0 || r[1] < 0 || r[2] > W || r[3] > H) return false;      // nor off the map's edge
                 return !placed.some(q => touch(r, q)) && !dots.some(d => !(own && Math.hypot(d[0] - p.x, d[1] - p.y) < 2) && covers(r, d));
@@ -622,6 +626,8 @@ function start(fn) {
     };
 }
 
+// A standalone page needs its real dimensions before the opening camera is calculated.
+if (window.mapFonts) await window.mapFonts;
 if (supported()) {
     document.querySelectorAll('.scrolly[data-map]').forEach(start(scrolly));
     document.querySelectorAll('.map-embed[data-map]').forEach(start(embed));

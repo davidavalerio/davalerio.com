@@ -493,18 +493,26 @@ def about(m):
 def map_page(name, m):
     url = "{}/maps/{}/".format(SITE, name)
     interactive = "views" in m
-    head = (SANS +
-            '\n    <link rel="stylesheet" href="{}">'.format(asset("/maps/map.css")))
-    if interactive:
-        # Reserve the frame before the first paint. If the module never starts, the still returns
-        # when parsing and deferred scripts finish. With scripting off the still was never hidden.
-        head = map_head(name, {name: m}) + """
-    <script>
-        document.documentElement.classList.add('map-loading');
-        document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('map-loading'));
-    </script>"""
-    elif m.get("model"):
+    head = map_head(name, {name: m}) if interactive else SANS + '\n    <link rel="stylesheet" href="{}">'.format(asset("/maps/map.css"))
+    if m.get("model"):
         head += '\n    <script type="module" src="{}"></script>'.format(asset("/maps/model.js"))
+    if interactive or m.get("model"):
+        # A preload can finish before the browser can measure the face. Keep the body out of
+        # layout until both variable fonts are usable or have failed, independently of map data.
+        head += """
+    <script>
+        const root = document.documentElement;
+        root.classList.add('map-loading');
+        document.addEventListener('DOMContentLoaded', async () => {
+            await window.mapFonts;
+            root.classList.remove('map-loading');
+        });
+        window.mapFonts = Promise.allSettled([
+            document.fonts.load('600 16px "Source Serif 4"', 'A'),
+            document.fonts.load('400 16px "Source Sans 3"', 'A')
+        ]).then(() => root.classList.remove('map-typesetting'));
+        root.classList.add('map-typesetting');
+    </script>"""
     out = HEAD.format(title=esc(m["title"]) + " – David A. Valerio", og_title=esc(m["title"]),
                       description=esc(opening(md_plain(m.get("note")))), url=url, og_type="article", og_image=og_image(opening_picture(name, m)[0]),
                       favicon=FAVICON, subscribe="#subscribe", extra_head=head, body_class=' class="wide"')
