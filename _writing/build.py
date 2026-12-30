@@ -345,7 +345,7 @@ def first_view(body):
     return m.group(1) if m else None
 
 
-def still(map_name, m, view, strict, link=None, caption=None):
+def still(map_name, m, view, strict, link=None, caption=None, fallback=False):
     """The image of one view, which is all a reader sees without the live map:
     in email, in the feed, in print, and with JavaScript off. Its inline styles
     are the ones an email client needs."""
@@ -357,6 +357,8 @@ def still(map_name, m, view, strict, link=None, caption=None):
     v = m["views"][view]
     img = '<img src="{}" alt="{}" width="{}" height="{}" style="display: block; width: 100%; max-width: 100%; height: auto;">'.format(
         still_url(map_name, view), esc(v.get("alt")), STILL_SIZE[0], STILL_SIZE[1])
+    if fallback:
+        img = img.replace('<img ', '<img loading="lazy" ', 1)
     if link:
         img = '<a href="{}">{}</a>'.format(link, img)
     caption = caption if caption is not None else esc(v.get("caption", ""))
@@ -419,6 +421,7 @@ def map_head(map_name, maps):
     data = json.dumps({k: maps[map_name][k] for k in ("start", "bounds", "minzoom", "exaggeration", "sources", "layers", "labels", "names", "views", "popup", "timeline", "pictures", "moves", "picture")
                        if k in maps[map_name]}, separators=(",", ":"))
     return (SANS +
+            '\n    <link rel="modulepreload" href="/maps/lib/maplibre-gl.mjs">'
             '\n    <link rel="stylesheet" href="/maps/lib/maplibre-gl.css">\n    <link rel="stylesheet" href="{}">'
             '\n    <script src="/maps/lib/pmtiles.js" defer></script>\n    <script type="module" src="{}"></script>'
             '\n    <script type="application/json" id="map-def-{}">{}</script>').format(
@@ -495,16 +498,21 @@ def map_page(name, m):
     interactive = "views" in m
     head = map_head(name, {name: m}) if interactive else SANS + '\n    <link rel="stylesheet" href="{}">'.format(asset("/maps/map.css"))
     if m.get("model"):
-        head += '\n    <script type="module" src="{}"></script>'.format(asset("/maps/model.js"))
+        head += ('\n    <link rel="modulepreload" href="/maps/lib/three.module.min.js">'
+                 '\n    <link rel="modulepreload" href="/maps/lib/OrbitControls.js">'
+                 '\n    <script type="module" src="{}"></script>').format(asset("/maps/model.js"))
+    early = m["model"] + "/model.json" if m.get("model") else m.get("names")
+    if early:
+        head += '\n    <link rel="preload" as="fetch" crossorigin href="/maps/{}/{}">'.format(name, esc(early))
     if interactive or m.get("model"):
-        # A preload can finish before the browser can measure the face. Keep the body out of
-        # layout until both variable fonts are usable or have failed, independently of map data.
+        # The map can draw behind the scenes, but the page only appears with settled fonts.
+        # Keep the fallback out of sight through a dynamic import, including a failed import.
         head += """
     <script>
         const root = document.documentElement;
         root.classList.add('map-loading');
         document.addEventListener('DOMContentLoaded', async () => {
-            await window.mapFonts;
+            await Promise.allSettled([window.mapFonts, window.mapEngine]);
             root.classList.remove('map-loading');
         });
         window.mapFonts = Promise.allSettled([
@@ -555,7 +563,7 @@ def map_page(name, m):
         keyed = bool(m.get("legend"))
         out += '        <div class="map-keyed">\n' if keyed else ''
         out += '        <div class="map-full" data-map="{}" data-view="{}">{}</div>\n'.format(
-            name, m["start"], still(name, m, m["start"], strict=False).replace(' style="margin: 1.6em 0;"', ""))
+            name, m["start"], still(name, m, m["start"], strict=False, fallback=True).replace(' style="margin: 1.6em 0;"', ""))
         if under:
             # Beneath the map its bar, then what each cut says: the live map shows the current cut's text, and
             # without it (print, no JavaScript) the texts stand in order as the whole account.
@@ -575,8 +583,8 @@ def map_page(name, m):
             out += downloads(name, m) + '        </div>\n        </div>\n'
     else:
         # A model (a turnable stack drawn by maps/model.js) takes the image's place once it draws.
-        figure = '<figure class="showpiece"><a href="{0}"><img src="{0}" alt="{1}"></a></figure>'.format(
-            "/maps/{}/{}".format(name, m["image"]), esc(m.get("alt")))
+        figure = '<figure class="showpiece"><a href="{0}"><img src="{0}" alt="{1}"{2}></a></figure>'.format(
+            "/maps/{}/{}".format(name, m["image"]), esc(m.get("alt")), ' loading="lazy"' if m.get("model") else '')
         if m.get("model"):
             figure = '<div class="model-view" data-model="/maps/{}/{}/">{}</div>'.format(name, m["model"], figure)
         out += '        {}\n'.format(figure) + about(m)

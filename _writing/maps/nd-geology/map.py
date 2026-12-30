@@ -56,7 +56,6 @@ SETTINGS = [
     color('esker.color', 'Esker', 'Lines', web.paint('eskers')),
     toggle('codes.show', 'Unit Codes on the Map', 'Labels', True),
     number('label.code', 'Unit Code Size', 'Labels', 4.5, 3, 9, 0.25, 'structure'),
-    number('label.water', 'Water Name Size', 'Labels', 8, 5, 16, 0.5, 'structure'),
     labels(),
 ]
 
@@ -92,9 +91,6 @@ def pages(m):
         for code in [c for c in CODES if c != 'water']:
             f.label(f'unit-{code}', 'Abbreviation', 'area', size=m['label.code'], color='#5A6066', priority=6, per_feature=True, inside=True, quiet=True)
 
-    water = dict(style='sans-italic', size=m['label.water'], color='#2f5f8a')
-    f.note('Lake Sakakawea', [-102.05, 47.62], rotate=-26, **water)
-    f.note('Lake Oahe', [-100.58, 46.3], rotate=78, **water)
     far = dict(size=7, color='#8A8F94', spacing=1.6)
     f.note('Saskatchewan', [-102.6, 49.075], **far)
     f.note('Manitoba', [-98.4, 49.075], **far)

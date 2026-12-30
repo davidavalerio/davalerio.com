@@ -165,15 +165,6 @@ layers:
   - [get, kind]
   - Esker
   paint: {line-color: '#2F6E8F', line-width: 1.2}
-labels:
-  lake-sakakawea:
-    text: Lake Sakakawea
-    at: [-102.05, 47.62]
-    kind: water
-  lake-oahe:
-    text: Lake Oahe
-    at: [-100.58, 46.3]
-    kind: water
 popup:
   layer: units
   title: '{label}'
@@ -184,7 +175,7 @@ views:
     zoom: 6.6
     fit: 2.1
     terrain: true
-    show: [units, hillshade, counties, ice-known, ice-uncertain, erratics, eskers, lake-sakakawea, lake-oahe]
+    show: [units, hillshade, counties, ice-known, ice-uncertain, erratics, eskers]
     alt: 'North Dakota colored by surface geology: greens and blues of glacial sediment across the north and east, the old lake floor of the
       Red River Valley along the eastern edge, tans and oranges of Paleocene bedrock in the southwest, with the ice margin and the limit of
       glacial erratics drawn across the state.'
@@ -194,10 +185,9 @@ views:
     zoom: 8.1
     pitch: 50
     terrain: true
-    show: [units, hillshade, counties, ice-known, ice-uncertain, erratics, eskers, lake-sakakawea]
-    alt: Tilted view of Lake Sakakawea and the badlands along the Little Missouri, the bedrock units in their colors over the relief, exaggerated
-      twice.
-    caption: Lake Sakakawea and the Little Missouri badlands, relief exaggerated twice.
+    show: [units, hillshade, counties, ice-known, ice-uncertain, erratics, eskers]
+    alt: Tilted view of the reservoir and badlands in western North Dakota, the bedrock units in their colors over the relief, exaggerated twice.
+    caption: Western North Dakota, relief exaggerated twice.
 legend:
 - heading: 'Oahe Formation, Holocene'
   items:

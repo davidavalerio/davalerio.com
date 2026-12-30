@@ -306,10 +306,11 @@ body.wide header.post {
     position: relative;
 }
 
-/* Do not lay out the title, controls, or key against temporary font metrics. */
+/* Let the renderer measure the frame while fonts load. Its dimensions depend on the
+   viewport, not on the text. Never show the title or key with temporary metrics. */
 @media screen {
     .map-typesetting body.wide {
-        display: none;
+        visibility: hidden;
     }
 }
 
