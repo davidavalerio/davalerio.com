@@ -21,13 +21,16 @@
     <link rel="stylesheet" href="/fonts/fonts.css?v=16a95d791c">
     <link rel="stylesheet" href="/writing/style.css?v=baddf75586">
     <link rel="preload" href="/fonts/source-sans-3-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/maps/map.css?v=260d58c1db">
-    <script type="module" src="/maps/model.js?v=05e3ed2879"></script>
+    <link rel="stylesheet" href="/maps/map.css?v=d11839fbe1">
+    <link rel="modulepreload" href="/maps/lib/three.module.min.js">
+    <link rel="modulepreload" href="/maps/lib/OrbitControls.js">
+    <script type="module" src="/maps/model.js?v=e40b6bef57"></script>
+    <link rel="preload" as="fetch" crossorigin href="/maps/basin-exploded/model/model.json">
     <script>
         const root = document.documentElement;
         root.classList.add('map-loading');
         document.addEventListener('DOMContentLoaded', async () => {
-            await window.mapFonts;
+            await Promise.allSettled([window.mapFonts, window.mapEngine]);
             root.classList.remove('map-loading');
         });
         window.mapFonts = Promise.allSettled([
@@ -62,7 +65,7 @@
             <p class="meta">Map, <time datetime="2026-11-22">2026-11-22</time>, Revised <time datetime="2026-12-29">2026-12-29</time></p>
             <h1>The Williston Basin, Exposed</h1>
         </header>
-        <div class="model-view" data-model="/maps/basin-exploded/model/"><figure class="showpiece"><a href="/maps/basin-exploded/basin-exploded.png"><img src="/maps/basin-exploded/basin-exploded.png" alt="Five round, floating sheets stacked one above another, showing the ground surface, the Pierre Shale, the Bakken Formation, the Red River Formation and the Precambrian basement beneath western North Dakota, each sagging into the basin&#x27;s low under McKenzie County, with a vertical line from Watford City dropping through all five."></a></figure></div>
+        <div class="model-view" data-model="/maps/basin-exploded/model/"><figure class="showpiece"><a href="/maps/basin-exploded/basin-exploded.png"><img src="/maps/basin-exploded/basin-exploded.png" alt="Five round, floating sheets stacked one above another, showing the ground surface, the Pierre Shale, the Bakken Formation, the Red River Formation and the Precambrian basement beneath western North Dakota, each sagging into the basin&#x27;s low under McKenzie County, with a vertical line from Watford City dropping through all five." loading="lazy"></a></figure></div>
         <div class="body map-about">
 <p>Five geologic units of the Williston Basin, from surface to basement. Cut as a core 196 miles across and lifted apart, with relief exaggerated 20 times. A well bore from Watford City marks the depths.</p>
         </div>

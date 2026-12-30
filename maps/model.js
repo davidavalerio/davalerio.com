@@ -149,6 +149,7 @@ async function turnable(view) {
             return r.arrayBuffer();
         }))),
         Promise.all(model.sheets.map(s => loader.loadAsync(base + s.key + '.jpg'))),
+        window.mapFonts,   // load the model in parallel, then measure the finished type
     ]);
 
     // The page around the canvas
@@ -463,7 +464,6 @@ async function turnable(view) {
 
 }
 
-await window.mapFonts;
 if (supported()) {
     document.querySelectorAll('.model-view[data-model]').forEach(view =>
         turnable(view).catch(e => {

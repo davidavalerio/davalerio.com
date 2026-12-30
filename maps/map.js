@@ -6,16 +6,54 @@
 // definition as JSON (script#map-def-<name>), built from _writing/maps/<name>.yaml.
 // Without WebGL 2, or if the map fails, the still images already in the page stay.
 
-import * as maplibregl from './lib/maplibre-gl.mjs';
-
+// The archive indexes need only PMTiles. Fetch them while the larger renderer loads.
 const protocol = new pmtiles.Protocol();
-maplibregl.addProtocol('pmtiles', protocol.tile);
+const pages = document.querySelectorAll('.map-full[data-map]');
+let opening = pages.length > 0;
 
 // GitHub Pages marks every file as changed at each deploy. A browser that kept part of a map's data from before one
 // asks for the next part, is sent the whole file, and the reader refuses it; so a request that fails is made
 // once more past the browser's kept copy, which a passing network fault gets over too.
 class Data extends pmtiles.FetchSource {
-    async getBytes(offset, length, signal, etag) {
+    // The opening view asks for many neighbouring tiles at once. Read touching ranges of
+    // the same archive and version together, never the gaps between them. Once the map
+    // is interactive, each pan or zoom can cancel individual requests as usual.
+    pending = [];
+
+    getBytes(offset, length, signal, etag) {
+        if (!opening || offset === 0) return this.read(offset, length, signal, etag);
+        return new Promise((resolve, reject) => {
+            if (!this.pending.length) setTimeout(() => this.flush(), 0);
+            this.pending.push({ offset, end: offset + length, signal, etag, resolve, reject });
+        });
+    }
+
+    flush() {
+        const reads = this.pending.splice(0).filter(r => {
+            if (!r.signal?.aborted) return true;
+            r.reject(r.signal.reason);
+            return false;
+        }).sort((a, b) => a.offset - b.offset);
+        for (let i = 0; i < reads.length;) {
+            const first = reads[i], { offset, etag } = first;
+            let end = first.end, j = i + 1;
+            while (j < reads.length && reads[j].etag === etag && reads[j].offset <= end) {
+                end = Math.max(end, reads[j++].end);
+            }
+            const shared = j > i + 1;
+            const result = this.read(offset, end - offset, shared ? undefined : first.signal, etag);
+            for (; i < j; i++) {
+                const r = reads[i];
+                result.then(bytes => {
+                    // A worker takes ownership of its buffer. No two tiles may share one.
+                    if (r.signal?.aborted) r.reject(r.signal.reason);
+                    else r.resolve(shared ? { ...bytes, data: bytes.data.slice(r.offset - offset, r.end - offset) } : bytes);
+                }, r.reject);
+            }
+        }
+    }
+
+    async read(offset, length, signal, etag) {
         try {
             return await super.getBytes(offset, length, signal, etag);
         } catch (e) {
@@ -42,13 +80,16 @@ function resolve(value, css) {
     return value;
 }
 
+function archive(name, source) {
+    const url = new URL(source.url, location.origin + '/maps/' + name + '/').href;
+    if (!protocol.get(url)) protocol.add(new pmtiles.PMTiles(new Data(url)));
+    return protocol.get(url);
+}
+
 function style(name, def, css) {
-    const base = location.origin + '/maps/' + name + '/';
     const sources = {};
     for (const [id, s] of Object.entries(def.sources)) {
-        const url = new URL(s.url, base).href;
-        if (!protocol.get(url)) protocol.add(new pmtiles.PMTiles(new Data(url)));
-        sources[id] = { ...s, url: 'pmtiles://' + url };
+        sources[id] = { ...s, url: 'pmtiles://' + archive(name, s).source.getKey() };
     }
     const layers = [{ id: 'paper', type: 'background', paint: { 'background-color': css.getPropertyValue('--paper').trim() } }];
     for (const l of def.layers) {
@@ -438,9 +479,10 @@ const unplaceStill = el => el.querySelector('.still')?.classList.remove('placed'
 function whenDrawn(state, el) {
     state.map.once('idle', async () => {
         if (el.classList.contains('map-full')) {
+            opening = false;
             // The data for names and the fonts can arrive after the last tile. Reveal the controls
             // and the drawing together, unless an error has already restored the still.
-            await Promise.all([document.fonts.ready, state.named]);
+            await Promise.all([window.mapFonts, document.fonts.ready, state.named]);
             if (!el.classList.contains('live')) return;
             if (stillView) document.documentElement.dataset.still = 'ready';
             else presets(state, el.dataset.map);
@@ -536,7 +578,9 @@ function full(el) {
     // On a touch screen the page must still scroll past the map, so moving it takes two fingers.
     const state = makeMap(el, el.dataset.map, { view, interactive: !stillView, cooperative: matchMedia('(pointer: coarse)').matches, popups: !stillView });
     if (!stillView) state.map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
-    state.map.once('load', () => show(state, view, false));
+    // Turn on the opening layers as soon as the style accepts changes, not after
+    // the renderer finishes loading an empty first frame.
+    state.map.once('style.load', () => show(state, view, false));
     whenDrawn(state, el);
 }
 
@@ -626,10 +670,26 @@ function start(fn) {
     };
 }
 
-// A standalone page needs its real dimensions before the opening camera is calculated.
-if (window.mapFonts) await window.mapFonts;
-if (supported()) {
+const supportedHere = supported();
+if (supportedHere) {
+    for (const el of pages) {
+        const name = el.dataset.map;
+        const def = definition(name);
+        const view = def.views[stillView || el.dataset.view];
+        if (!view) continue;
+        const used = new Set(def.layers.filter(l => view.show.includes(l.id) && !l.metadata?.picture).map(l => l.source));
+        if (view.terrain) used.add('terrain');
+        for (const id of used) {
+            // The archive shares the pending read with the renderer, which handles errors normally.
+            if (def.sources[id]) archive(name, def.sources[id]).getHeader().catch(() => {});
+        }
+    }
+}
+
+const maplibregl = await (window.mapEngine = import('./lib/maplibre-gl.mjs'));
+if (supportedHere) {
+    maplibregl.addProtocol('pmtiles', protocol.tile);
     document.querySelectorAll('.scrolly[data-map]').forEach(start(scrolly));
     document.querySelectorAll('.map-embed[data-map]').forEach(start(embed));
-    document.querySelectorAll('.map-full[data-map]').forEach(start(full));
+    pages.forEach(start(full));
 }
