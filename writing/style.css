@@ -185,7 +185,6 @@ header.post > * {
 header.post .meta {
     order: 1;
     font-size: 0.9rem;
-    font-weight: 600;
     letter-spacing: 0.01em;
     color: var(--ink);
 }
@@ -548,7 +547,6 @@ section.index h2 {
 .list time {
     flex: none;
     margin-top: 0;
-    font-weight: 600;
 }
 
 @media (max-width: 640px) {
