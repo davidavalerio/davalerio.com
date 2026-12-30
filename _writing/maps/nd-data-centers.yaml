@@ -97,6 +97,12 @@ labels:
     text: Williston
     at: [-103.6276, 48.2065]
     kind: place
+  # Reserve the west side of Mandan before placing Dickinson on narrow screens.
+  mandan:
+    text: Mandan
+    at: [-100.8861, 46.8285]
+    kind: place
+    anchor: right
   dickinson:
     text: Dickinson
     at: [-102.7851, 46.888]
@@ -105,11 +111,6 @@ labels:
     text: Jamestown
     at: [-98.7053, 46.9105]
     kind: place
-  mandan:
-    text: Mandan
-    at: [-100.8861, 46.8285]
-    kind: place
-    anchor: right
   harwood:
     text: Harwood
     at: [-96.8849, 46.979]
