@@ -21,8 +21,21 @@
     <link rel="stylesheet" href="/fonts/fonts.css?v=16a95d791c">
     <link rel="stylesheet" href="/writing/style.css?v=baddf75586">
     <link rel="preload" href="/fonts/source-sans-3-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/maps/map.css?v=a3044add68">
-    <script type="module" src="/maps/model.js?v=fff8f6f493"></script>
+    <link rel="stylesheet" href="/maps/map.css?v=260d58c1db">
+    <script type="module" src="/maps/model.js?v=05e3ed2879"></script>
+    <script>
+        const root = document.documentElement;
+        root.classList.add('map-loading');
+        document.addEventListener('DOMContentLoaded', async () => {
+            await window.mapFonts;
+            root.classList.remove('map-loading');
+        });
+        window.mapFonts = Promise.allSettled([
+            document.fonts.load('600 16px "Source Serif 4"', 'A'),
+            document.fonts.load('400 16px "Source Sans 3"', 'A')
+        ]).then(() => root.classList.remove('map-typesetting'));
+        root.classList.add('map-typesetting');
+    </script>
 </head>
 <body class="wide">
     <header class="letterhead">

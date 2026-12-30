@@ -425,15 +425,18 @@ def map_head(map_name, maps):
                 asset("/maps/map.css"), asset("/maps/map.js"), map_name, data.replace("</", "<\\/"))
 
 
-def legend(groups):
+def legend(groups, shown=None):
     """The key beneath a map page's map: groups of swatches, each a fill, a dot or a line
     (`shape`, with `dash` dashed or dotted), a ring (with an optional `fill`) or a target (a ring round a dot),
     coloured with a hex value or a --map token. An item that names `layers` is in the key only while the view on
-    screen shows one of them (map.js); the page as written holds every item."""
+    screen shows one of them. Start with the opening view; map.js updates the same items for later views."""
+    def visible(item):
+        return shown is None or not item.get("layers") or not shown.isdisjoint(item["layers"])
+
     css = lambda c: "var({})".format(c) if c.startswith("--") else c
     out = '        <div class="map-legend">\n'
     for g in groups:
-        out += '            <div>\n'
+        out += '            <div{}>\n'.format("" if any(map(visible, g["items"])) else " hidden")
         if g.get("heading"):
             out += '                <h3>{}</h3>\n'.format(esc(g["heading"]))
         out += '                <ul>\n'
@@ -451,9 +454,11 @@ def legend(groups):
             else:
                 style = "background: {}".format(color)
             code = '<span class="code">{}</span>'.format(esc(item["code"])) if item.get("code") else ""
-            shown = ' data-layers="{}"'.format(esc(" ".join(item["layers"]))) if item.get("layers") else ""
+            attrs = ' data-layers="{}"'.format(esc(" ".join(item["layers"]))) if item.get("layers") else ""
+            if not visible(item):
+                attrs += " hidden"
             out += '                    <li{}><span class="{}" style="{}"></span>{}<span>{}</span></li>\n'.format(
-                shown, cls, style, code, esc(item["label"]))
+                attrs, cls, style, code, esc(item["label"]))
         out += '                </ul>\n            </div>\n'
     return out + '        </div>\n'
 
@@ -488,13 +493,29 @@ def about(m):
 def map_page(name, m):
     url = "{}/maps/{}/".format(SITE, name)
     interactive = "views" in m
-    head = (SANS +
-            '\n    <link rel="stylesheet" href="{}">'.format(asset("/maps/map.css")))
+    head = map_head(name, {name: m}) if interactive else SANS + '\n    <link rel="stylesheet" href="{}">'.format(asset("/maps/map.css"))
     if m.get("model"):
         head += '\n    <script type="module" src="{}"></script>'.format(asset("/maps/model.js"))
+    if interactive or m.get("model"):
+        # A preload can finish before the browser can measure the face. Keep the body out of
+        # layout until both variable fonts are usable or have failed, independently of map data.
+        head += """
+    <script>
+        const root = document.documentElement;
+        root.classList.add('map-loading');
+        document.addEventListener('DOMContentLoaded', async () => {
+            await window.mapFonts;
+            root.classList.remove('map-loading');
+        });
+        window.mapFonts = Promise.allSettled([
+            document.fonts.load('600 16px "Source Serif 4"', 'A'),
+            document.fonts.load('400 16px "Source Sans 3"', 'A')
+        ]).then(() => root.classList.remove('map-typesetting'));
+        root.classList.add('map-typesetting');
+    </script>"""
     out = HEAD.format(title=esc(m["title"]) + " – David A. Valerio", og_title=esc(m["title"]),
                       description=esc(opening(md_plain(m.get("note")))), url=url, og_type="article", og_image=og_image(opening_picture(name, m)[0]),
-                      favicon=FAVICON, subscribe="#subscribe", extra_head=map_head(name, {name: m}) if interactive else head, body_class=' class="wide"')
+                      favicon=FAVICON, subscribe="#subscribe", extra_head=head, body_class=' class="wide"')
     out += '    <main>\n        <header class="post">\n'
     rev = ', Revised <time datetime="{0}">{0}</time>'.format(m["revised"].isoformat()) if m.get("revised") else ""
     out += '            <p class="meta">Map, <time datetime="{0}">{0}</time>{1}</p>\n'.format(m["date"].isoformat(), rev)
@@ -547,7 +568,8 @@ def map_page(name, m):
         if keyed:
             # The key, and beneath it in the same column and the same type the sources and the downloads; the column
             # can scroll beside the map, so it takes a tab stop.
-            out += '        <div class="map-side" role="region" tabindex="0" aria-label="Key and Sources">\n' + legend(m["legend"])
+            out += '        <div class="map-side" role="region" tabindex="0" aria-label="Key and Sources">\n'
+            out += legend(m["legend"], set(m["views"][m["start"]]["show"]))
             if m.get("credits"):
                 out += '            <div class="map-credits">\n                <h3>Sources</h3>\n{}</div>\n'.format(md(m["credits"]))
             out += downloads(name, m) + '        </div>\n        </div>\n'

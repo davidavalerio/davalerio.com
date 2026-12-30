@@ -15,4 +15,4 @@ Each map on the site is built from the code in [`_writing/maps/`](_writing/maps/
 
 ## How It Was Made
 
-The code was written at David's direction by Anthropic's Claude models (Opus and Fable) in Claude Code, and reviewed before each deploy by OpenAI's GPT models (Astra) through Codex.
+The code was written at David's direction by Anthropic's Claude models (Opus and Fable) in Claude Code and OpenAI's GPT-6.3 Astra in Pi. OpenAI's GPT models (Astra) have also reviewed code through Codex.

@@ -306,13 +306,24 @@ body.wide header.post {
     position: relative;
 }
 
+/* Do not lay out the title, controls, or key against temporary font metrics. */
+@media screen {
+    .map-typesetting body.wide {
+        display: none;
+    }
+}
+
+/* The head reserves the final frame until the module takes over. Only a fallback shows the still. */
+.map-loading .map-full,
 .map-full.live {
+    background: var(--paper);
     height: min(80svh, 56rem, 96vw);      /* never taller than about square, so a whole state or country fills it */
     min-height: 24rem;
     border: 1px solid var(--frame);
 }
 
 @media (max-width: 640px) {
+    .map-loading .map-full,
     .map-full.live {
         min-height: 0;
     }
@@ -330,8 +341,14 @@ body.wide header.post {
     }
 }
 
-.map-full.ready .still {
+.map-loading .map-full .still,
+.map-full.live .still {
     display: none;
+}
+
+/* Keep the canvas measurable but the map and its controls out of sight and out of the tab order. */
+.map-full.live:not(.ready) .map-canvas {
+    visibility: hidden;
 }
 
 /* Preset buttons above a map page's map: each shows one view's layers */
@@ -617,7 +634,7 @@ body.wide header.post {
     }
 }
 
-/* While the map loads, its still stands in its box at the scale and centre the map opens at (maps/map.js) */
+/* An essay embed keeps its still at the live map's scale and centre while loading. */
 @media screen {
     .still.placed {
         position: absolute;
@@ -642,8 +659,6 @@ body.wide header.post {
     }
 }
 
-/* Until the map has drawn, its still shows through. */
-.map-full.live:not(.ready) .map-canvas,
 .map-embed.live:not(.ready) .map-canvas {
     opacity: 0;
 }
@@ -700,24 +715,23 @@ div.map-credits li + li {
     display: none;
 }
 
-.model-view.ready .showpiece {
-    display: none;
-}
-
-/* With scripts on, the image never shows while the model loads: the model's space waits empty, and the image
-   appears only if the model cannot draw (model.js marks the view as a fallback) */
-@media screen and (scripting: enabled) {
-    .model-view:not(.ready):not(.fallback) {
+/* As on a map page, the head reserves the space first and the module keeps it.
+   Without either, or if the model cannot draw, the print image stays. */
+@media screen {
+    .map-loading .model-view,
+    .model-view.live:not(.ready):not(.fallback) {
         min-height: clamp(26rem, 86svh, 60rem);
     }
 
-    .model-view:not(.ready):not(.fallback) .showpiece {
+    .map-loading .model-view .showpiece,
+    .model-view.live:not(.fallback) .showpiece {
         display: none;
     }
 }
 
-@media screen and (scripting: enabled) and (max-width: 560px) {
-    .model-view:not(.ready):not(.fallback) {
+@media screen and (max-width: 560px) {
+    .map-loading .model-view,
+    .model-view.live:not(.ready):not(.fallback) {
         min-height: max(22rem, 66svh);
     }
 }
@@ -1018,6 +1032,7 @@ html.still-mode .map-full.live {
         margin-top: 1.35em;
     }
 
+    .map-loading .map-full,
     .map-full.live,
     .map-embed.live {
         height: auto;
