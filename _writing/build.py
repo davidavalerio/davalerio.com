@@ -634,6 +634,16 @@ def map_tiles(maps, shown=None, lead=False):
     return '        <ul class="tiles">\n' + "".join(tile(i, n, m) for i, (n, m) in enumerate(items)) + '        </ul>\n', total
 
 
+def featured_picture(p):
+    """Prefer a tile-specific cover, then the post's image or first local illustration."""
+    cover = f'/writing/covers/{p["slug"]}.webp'
+    src = cover if os.path.isfile(os.path.join(ROOT, cover.lstrip("/"))) else p["image"]
+    if not src:
+        match = re.search(r'<img\b[^>]*?\ssrc="(/writing/files/[^"]+)"', p["body"])
+        src = html.unescape(match[1]) if match else None
+    return f'<img src="{esc(src)}" alt="">' if src else ""
+
+
 def featured(posts):
     """David's selections, newest first, as dated tiles on the homepage and Writing page."""
     by_slug = {p["slug"]: p for p in posts}
@@ -647,8 +657,9 @@ def featured(posts):
         href, title = "/writing/{}/".format(p["slug"]), esc(p["title"])
         subtitle = esc(p["subtitle"]) if p["subtitle"] else ""
         sub = '<span class="subtitle">{}</span>'.format(subtitle) if subtitle else ""
-        out += ('            <li><a href="{0}"><span class="thumb">{1}</span>{2}'
-                '<time datetime="{3}">{3}</time></a></li>\n').format(href, title, sub, p["date"].isoformat())
+        cover = f'<span class="thumb">{featured_picture(p)}<span class="cover-title">{title}</span></span>'
+        out += ('            <li><a href="{0}">{1}{2}'
+                '<time datetime="{3}">{3}</time></a></li>\n').format(href, cover, sub, p["date"].isoformat())
     return out + '        </ul>\n'
 
 
