@@ -10,7 +10,8 @@ Each map on the site is built from the code in [`_writing/maps/`](_writing/maps/
 
 - **Code:** MIT, in [LICENSE](LICENSE).
 - **Datasets compiled for the maps** (the files a map page offers to download, such as `maps/nd-data-centers/data-centers.csv`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited to David A. Valerio, davalerio.com.
-- **Writing, map images and everything else:** © David A. Valerio, all rights reserved.
+- **Third-party illustrations and photographs:** The original creators retain their rights where applicable. Individual image credits link to sources and licenses. Images used by permission are not licensed for further use.
+- **David’s writing, map images, and other original work:** © David A. Valerio, all rights reserved.
 - **Vendored libraries and fonts** keep their own licenses, filed beside them.
 
 ## How It Was Made

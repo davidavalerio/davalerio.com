@@ -4,7 +4,7 @@ date: '2020-12-13'
 kind: essay
 subtitle: Love for the antipodal
 ---
-
+<figure><img src="/writing/files/paradox-memory-ambiguity.webp" alt="A drawing that reads as either a rabbit facing right or a duck facing left." width="960" height="815"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Kaninchen_und_Ente.png"><i>Rabbit and Duck</i></a>, Anonymous, Fliegende Blätter, 1892.</figcaption></figure>
 
 > "You are the light of the world. A city seated on a mountain cannot be hid. Neither do men light a candle and put it under a bushel, but upon a candlestick, that it may shine to all that are in the house. So let your light shine before men, that they may see your good works, and glorify your Father who is in heaven." Matthew 5:14-16
 
