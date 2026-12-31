@@ -12,6 +12,10 @@ For production, from the repo root run `uv run --frozen --project _writing/print
 - `stage` replays and checks current inputs before replacing the clean web folder in the checkout. The prior tree, including withdrawn files, stays outside the checkout under before-… . It never pushes. Check the normal site build, stills and map page before the separate deploy; file only the checked PDFs from the edition with their date in the project. After deployment and live verification, `record` sets the comparison baseline against the matching main checkout. Never mark a trial as released. Keep archives and comparison material out of Git.
 - The neutral `_writing/mapedition_v1.py` library is vendored at a fixed version. Adopt later versions explicitly and re-run trials. No external project inputs belong in this repo.
 
+### North Dakota Geology
+
+The current vector package is `North Dakota Geology Map.gpkg`. Both renderers and the edition builder use it; the original package is retained separately. When preparing the surface layer, `rings.py` separates self-touching polygon rings without changing any contact, identifier, or attribute. The repair must keep the complete boundary, polygon type, and area to floating-point precision. Any other invalid geometry stops preparation for review.
+
 ## Changing a Map
 
 A map is changed in its files: its text, legend, views and terrain exaggeration in its definition, its colours in the `--map-…` palette in `maps/map.css` that its layers use, and a print map's or a model's settings in its map folder's `settings.json`, a list of `{key, label, group, type, value}`. After a change the map pages are rebuilt (`build.py --maps-only`), the stills are captured again when the map's look changed, and the print map that follows the web map is built again with `--move`; a palette change does the same for every map that uses the colour.

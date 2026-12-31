@@ -56,6 +56,11 @@ def regional(key, home):
     return target
 
 
+def package(key):
+    # The geology project retains its original source package beside the checked map copy.
+    return "North Dakota Geology Map.gpkg" if key == "nd-geology" else PROJECTS[key][0]+".gpkg"
+
+
 def sources(key, home):
     project = Path(gis(PROJECTS[key][0]))
     paths = {}
@@ -77,6 +82,8 @@ def sources(key, home):
                     "Web/*.bin","Web/*.jpg","Web/model.json","Render/*.json","Render/final.png","Render/final.png.citation.txt"):
         for p in project.glob(pattern):
             if p.suffix == ".gpkg":
+                if key == "nd-geology" and p.name != package(key):
+                    continue
                 ed.require(not any(Path(str(p)+s).exists() for s in ("-wal","-shm","-journal")), "Open database: "+p.name)
             paths[f"data/{project.name}/"+str(p.relative_to(project))] = p
     if key in REGION:
@@ -97,7 +104,7 @@ def environment():
 def inspect(project, key, out):
     records, citations, extents = {}, {}, []
     if key != BASIN:
-        path = project/(project.name+".gpkg")
+        path = project/package(key)
         with sqlite3.connect(path.as_uri()+"?immutable=1",uri=True) as conn:
             ed.require(conn.execute("pragma integrity_check").fetchall() == [("ok",)], "Damaged GeoPackage")
             citations.update(conn.execute("select table_name,description from gpkg_contents"))

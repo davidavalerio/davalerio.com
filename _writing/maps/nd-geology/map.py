@@ -10,7 +10,7 @@ NAME = 'North Dakota Geology'
 PROJECT = 'North Dakota Geology'  # its project in the Drive GIS folder: the data it draws, and where its PDF and PNG go
 WEB = 'nd-geology'
 OUTPUT = 'North-Dakota-Geologic-Map'
-GPKG, DEM = 'North Dakota Geology.gpkg', 'Elevation.tif'
+GPKG, DEM = 'North Dakota Geology Map.gpkg', 'Elevation.tif'
 
 UNITS = [  # heading, [(code, colour, wording)]: the codes drawn, in the order of the web map's legend (colours and wording are the web map's)
     ('Oahe Formation, Holocene', [('Qor', '#FBF1B8', 'River sediment: overbank clay and sand over channel sand'), ('Qod', '#F3DC74', 'Windblown sand in dunes'),
