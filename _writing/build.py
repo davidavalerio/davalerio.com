@@ -634,25 +634,21 @@ def map_tiles(maps, shown=None, lead=False):
     return '        <ul class="tiles">\n' + "".join(tile(i, n, m) for i, (n, m) in enumerate(items)) + '        </ul>\n', total
 
 
-def featured(posts, *, tiles=False):
-    """David's selections, newest first, as dated homepage tiles or a compact Writing list."""
+def featured(posts):
+    """David's selections, newest first, as dated tiles on the homepage and Writing page."""
     by_slug = {p["slug"]: p for p in posts}
     with open(os.path.join(HERE, "featured.yaml"), encoding="utf-8") as f:
         slugs = yaml.safe_load(f) or []
     unknown = [s for s in slugs if s not in by_slug]
     if unknown:
         sys.exit("_writing/featured.yaml names no piece: " + ", ".join(unknown))
-    out = '        <ul class="{}">\n'.format("tiles" if tiles else "featured")
+    out = '        <ul class="tiles">\n'
     for p in sorted((by_slug[s] for s in slugs), key=lambda p: (p["date"], p["slug"]), reverse=True):
         href, title = "/writing/{}/".format(p["slug"]), esc(p["title"])
         subtitle = esc(p["subtitle"]) if p["subtitle"] else ""
-        if tiles:
-            sub = '<span class="subtitle">{}</span>'.format(subtitle) if subtitle else ""
-            out += ('            <li><a href="{0}"><span class="thumb">{1}</span>{2}'
-                    '<time datetime="{3}">{3}</time></a></li>\n').format(href, title, sub, p["date"].isoformat())
-        else:
-            sub = '<p>{}</p>'.format(subtitle) if subtitle else ""
-            out += '            <li><a href="{}">{}</a>{}</li>\n'.format(href, title, sub)
+        sub = '<span class="subtitle">{}</span>'.format(subtitle) if subtitle else ""
+        out += ('            <li><a href="{0}"><span class="thumb">{1}</span>{2}'
+                '<time datetime="{3}">{3}</time></a></li>\n').format(href, title, sub, p["date"].isoformat())
     return out + '        </ul>\n'
 
 
@@ -664,7 +660,7 @@ def homepage_sections(posts, maps):
         '<a href="/maps/">All Maps</a>' if total > tiles.count("<li") else "", tiles)}
     if posts is not None:
         out["writing"] = ('    <section id="writing">\n        <div class="heading"><h2>Writing</h2><a href="/writing/">All Writing</a></div>\n'
-                          '{}    </section>\n').format(featured(posts, tiles=True))
+                          '{}    </section>\n').format(featured(posts))
     return out
 
 
@@ -703,7 +699,6 @@ def writing_index(posts):
                       description="Essays, papers, and conversations by David A. Valerio.", url=SITE + "/writing/",
                       og_type="website", og_image=og_image(), favicon=FAVICON, subscribe="#subscribe", extra_head="", body_class=' class="index"')
     out += '    <main>\n        <header class="post">\n            <h1>Writing</h1>\n        </header>\n'
-    # The compact featured list runs straight on from the title.
     out += '        <section class="index" id="featured" aria-label="Featured">\n{}        </section>\n'.format(featured(posts))
     out += section("essays", "Essays and Papers", listing([p for p in posts if p["kind"] != "conversation"]))
     out += section("podcasts", "Podcasts", listing(podcasts))
