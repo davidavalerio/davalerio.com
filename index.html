@@ -107,10 +107,31 @@
             outline-offset: 3px;
         }
 
+        /* Scale the whole column for two rows of 3:2 covers, leaving space for
+           the letterhead, wrapped captions and dates. Let short screens scroll. */
+        @media screen and (min-width: 641px) {
+            :root {
+                --gallery-width: clamp(34rem, 165svh - 24rem, 68rem);
+                --gallery-gap: clamp(0.75rem, 9svh - 2.5rem, 2.6rem);
+            }
+
+            /* Below two readable rows, size for one complete row instead. */
+            @media (height < 36rem) {
+                :root {
+                    --gallery-width: clamp(34rem, 450svh - 70rem, 68rem);
+                    --row-gap: 2.6rem;
+                }
+            }
+
+            header.letterhead {
+                padding-top: min(2.2rem, var(--gallery-gap));
+            }
+        }
+
         /* One column holds the letterhead and the work */
         .letterhead,
         .work {
-            max-width: calc(68rem + 3rem);
+            max-width: calc(var(--gallery-width, 68rem) + 3rem);
             margin: 0 auto;
             padding: 0 1.5rem;
         }
@@ -169,7 +190,7 @@
 
         /* Both sections use the Maps grid. Keep its base styles in step with writing/style.css. */
         .work {
-            padding-top: 2.6rem;
+            padding-top: var(--gallery-gap, 2.6rem);
             padding-bottom: 3rem;
             display: grid;
             gap: 3.5rem;
@@ -190,7 +211,7 @@
             justify-content: space-between;
             align-items: baseline;
             gap: 1.5rem;
-            margin-bottom: 1.4rem;
+            margin-bottom: min(1.4rem, var(--gallery-gap, 2.6rem) * 0.55);
             padding-bottom: 0.6rem;
             border-bottom: 1px solid var(--hair);
         }
@@ -209,7 +230,7 @@
         .tiles {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 2.6rem 2rem;
+            gap: var(--row-gap, var(--gallery-gap, 2.6rem)) 2rem;
         }
 
         .tiles li {
@@ -220,7 +241,7 @@
         .tiles .thumb {
             display: block;
             aspect-ratio: 3 / 2;
-            margin-bottom: 0.8rem;
+            margin-bottom: clamp(0.4rem, var(--gallery-gap, 2.6rem) / 3, 0.8rem);
             border: 1px solid var(--hair);
             overflow: hidden;
         }
@@ -233,7 +254,7 @@
         }
 
         .tiles li > a:not(.thumb) {
-            font-size: 1.2rem;
+            font-size: clamp(1rem, 2.15svh, 1.2rem);
             text-wrap: pretty;
         }
 
@@ -312,13 +333,42 @@
             }
 
             .work {
-                padding-top: 2rem;
+                padding-top: 1.25rem;
                 gap: 3rem;
+            }
+
+            .heading {
+                margin-bottom: 0.875rem;
             }
 
             .tiles {
                 grid-template-columns: minmax(0, 1fr);
-                row-gap: 2rem;
+                row-gap: 1.25rem;
+                max-width: max(13rem, 75svh - 11.5rem);
+                margin-inline: auto;
+            }
+
+            /* In a short landscape window, place the caption beside the cover. */
+            @media (max-height: 27rem) {
+                .tiles {
+                    max-width: none;
+                }
+
+                .tiles .thumb,
+                #writing .thumb {
+                    float: left;
+                    width: clamp(9rem, 150svh - 20.25rem, 45%);
+                    margin: 0 1rem 0 0;
+                    padding: 0;
+                    font-size: clamp(1rem, 5svh, 1.25rem);
+                }
+            }
+
+            /* On taller phones fit the opening pair below the letterhead. */
+            @media (min-height: 42rem) {
+                .tiles {
+                    max-width: calc(75svh - 18rem);
+                }
             }
         }
 
