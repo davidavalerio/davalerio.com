@@ -1,7 +1,7 @@
 """Local map editions. No deployment, downloads (except initial regional terrain), or changes in Drive."""
 import argparse
 import datetime as dt
-import json
+import re
 import os
 from pathlib import Path
 import shutil
@@ -95,7 +95,7 @@ def environment():
 
 
 def inspect(project, key, out):
-    records, citations = {}, {}
+    records, citations, extents = {}, {}, []
     if key != BASIN:
         path = project/(project.name+".gpkg")
         with sqlite3.connect(path.as_uri()+"?immutable=1",uri=True) as conn:
@@ -114,7 +114,10 @@ def inspect(project, key, out):
             id_col = next((n for n in ("globalid","tract","file_no","case_id","id","code","name")
                            if n in df and df[n].is_unique and df[n].notna().all()), None)
             if len(df):
-                features = json.loads(df.to_crs(4326).to_json(default=str))["features"]
+                import json
+                degrees = df.to_crs(4326)
+                extents.append(shapely.box(*degrees.total_bounds))
+                features = json.loads(degrees.to_json(default=str))["features"]
                 for f in features:
                     props = f["properties"]
                     fid = props[id_col] if id_col else f["id"]
@@ -122,7 +125,13 @@ def inspect(project, key, out):
         for tif in project.rglob("*.tif"):
             with rasterio.open(tif) as image:
                 ed.require(image.crs and image.width and image.height, f"Missing raster grid {tif.name}")
-                citations[tif.name] = {"crs":str(image.crs),"description":image.tags().get("TIFFTAG_IMAGEDESCRIPTION","unknown")}
+                from rasterio.warp import transform_bounds
+                box = shapely.box(*transform_bounds(image.crs, "EPSG:4326", *image.bounds))
+                ed.require(any(box.intersects(extent) for extent in extents), f"Raster outside all layers: {tif.name}")
+                valid = float((image.dataset_mask(out_shape=(256,256)) > 0).mean())
+                ed.require(valid >= .01, f"Empty or nearly blank raster: {tif.name}")
+                citations[tif.name] = {"crs":str(image.crs),"valid_sample":valid,
+                    "description":image.tags().get("TIFFTAG_IMAGEDESCRIPTION","unknown")}
     else:
         ed.require(any((project/"Web").glob("*.bin")), "Basin model missing")
         citations["Basin"] = (project/"Render/final.png.citation.txt").read_text()
@@ -270,7 +279,9 @@ def build(key,home,mode):
         if "tiles" not in skip and "views" in skip:
             skip.remove("views")
         print("Predicted rebuild:", sorted(jobs.keys()-set(skip)),flush=True)
-        if mode == "draft" and not prev.get("qualified"):
+        rules = {k:v for k,v in inputs.items() if k.endswith((".py",".mjs","uv.lock"))}
+        qualified = prev.get("qualified") == rules and prev.get("environment") == env
+        if mode == "draft" and not qualified:
             mode = "trial"
         if mode == "full":
             skip = []
@@ -281,12 +292,38 @@ def build(key,home,mode):
             clean = Path(tmp)/"clean"
             render(stage/"inputs",clean,key,day)
             ed.compare(stage/"outputs",clean)
-            receipt["qualified"] = True
+            if skip and len(skip) < len(jobs):
+                receipt["qualified"] = rules
             print("Selective and clean builds match")
         elif mode == "draft":
-            receipt["qualified"] = True
+            receipt["qualified"] = rules
         verify(receipt,home)
         return ed.finish(home,stage,receipt)
+
+
+def same_site(folder, remote):
+    built = ed.hashes(ed.files(folder/"outputs/web"))
+    actual = ed.hashes(ed.files(remote))
+    for group in (built,actual):
+        group.pop("index.html",None)
+    ed.require(actual == built, "Site assets differ from this edition")
+    def page(p):
+        return re.sub(r', Revised <time datetime="(\d{4}-\d\d-\d\d)">\1</time>', '', p.read_text())
+    ed.require(page(remote/"index.html") == page(folder/"outputs/web/index.html"), "Page differs from edition")
+
+
+def replace_web(folder, remote, backup):
+    """Move the whole clean tree aside, including retired assets; keep it recoverable."""
+    ed.require(not remote.is_symlink(), "Linked web directory")
+    remote.rename(backup)
+    try:
+        shutil.copytree(folder/"outputs/web",remote)
+        same_site(folder,remote)
+    except BaseException:
+        if remote.exists():
+            remote.rename(backup.with_name("failed"))
+        backup.rename(remote)
+        raise
 
 
 def main():
@@ -312,27 +349,30 @@ def main():
         if a.action == "replay":
             replay(folder)
             return
-        verify(rec,home)
         remote = ROOT/"maps"/key
         if a.action == "stage":
+            verify(rec,home)
             replay(folder)
             verify(rec,home)
             ed.require(not subprocess.check_output(["git","status","--porcelain","--",remote],cwd=ROOT),
                        "Web folder has local changes")
-            shutil.copytree(folder/"outputs/web",remote,dirs_exist_ok=True)
+            ed.require(not subprocess.check_output(["git","status","--porcelain","--","maps","index.html","sitemap.xml"],cwd=ROOT),
+                       "Local changes in pages the rebuild would touch")
+            before = Path(tempfile.mkdtemp(prefix="before-",dir=home))
+            replace_web(folder,remote,before/"web")
             subprocess.run([sys.executable,HERE/"build.py","--maps-only"],cwd=ROOT,check=True)
+            same_site(folder,remote)
+            ed.point(home,"staged",folder)
             print("Staged locally; review before deploy")
         else:
-            built = ed.hashes(ed.files(folder/"outputs/web"))
-            actual = ed.hashes(ed.files(remote))
-            for group in (built,actual):
-                group.pop("index.html",None)  # live revision date comes from Git
-            ed.require(actual == built, "Site assets differ from this edition")
+            ed.require(ed.current(home,"staged")==folder, "Only a full replay staged for release may be recorded")
+            subprocess.run(["git","fetch","origin","main"],cwd=ROOT,check=True)
+            same_site(folder,remote)
             ed.require(not subprocess.check_output(["git","status","--porcelain","--",remote],cwd=ROOT),
                        "Uncommitted site changes")
             ed.require(subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT) ==
                        subprocess.check_output(["git","rev-parse","origin/main"],cwd=ROOT), "Not on deployed revision")
-            ed.write(home/"released.json",folder.name)
+            ed.point(home,"released",folder)
             print("Recorded",folder)
 
 

@@ -8,6 +8,28 @@ import edition as app
 import mapedition_v1 as ed
 
 
+def test_retired_file():
+    with tempfile.TemporaryDirectory(dir=app.HOME) as tmp:
+        root = Path(tmp)
+        web, remote = root/"outputs/web", root/"site"
+        web.mkdir(parents=True)
+        remote.mkdir()
+        (remote/"withdrawn.csv").write_text("old")
+        (web/"index.html").write_text("map")
+        (web/"tiles").write_text("new")
+        app.replace_web(root,remote,root/"before")
+        ed.require(not (remote/"withdrawn.csv").exists(), "Obsolete download remains")
+        ed.require((root/"before/withdrawn.csv").exists(), "Old version lost")
+        (remote/"index.html").write_text('map, Revised <time datetime="2026-12-31">2026-12-31</time>')
+        app.same_site(root,remote)
+        (remote/"index.html").write_text("unrelated")
+        try:
+            app.same_site(root,remote)
+        except ValueError:
+            return
+        raise AssertionError("Different page accepted")
+
+
 def pilot(action):
     key=app.RANCH
     home=app.HOME/key
@@ -28,6 +50,7 @@ def pilot(action):
             expected={key}
         elif action=="palette":
             path=inputs/"code/maps/map.css"
+            ed.require("--map-water: #6F8FA6;" in path.read_text(),"Missing water test input")
             path.write_text(path.read_text().replace("--map-water: #6F8FA6;","--map-water: #274865;"))
             expected={key,"elkhorn-gravel-exhibit","elkhorn-tract-exhibit","views"}
         elif action=="mineral":
@@ -57,4 +80,6 @@ def pilot(action):
 if __name__=="__main__":
     import sys
     os.umask(0o077)
-    pilot(sys.argv[1])
+    test_retired_file()
+    if sys.argv[1] != "stage":
+        pilot(sys.argv[1])

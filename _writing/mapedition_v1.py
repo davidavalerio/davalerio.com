@@ -20,7 +20,7 @@ import shapely
 from PIL import Image, ImageChops
 from pyproj import Geod
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 EARTH = Geod(ellps="WGS84")
 
 
@@ -86,15 +86,24 @@ def locked(home):
 def current(home, which="released"):
     pointer = home / (which + ".json")
     if pointer.exists():
-        name = read(pointer)
+        entry = read(pointer)
+        name = entry["name"] if isinstance(entry,dict) else entry
         require(Path(name).name == name and name.startswith("edition-"), "Bad edition pointer")
+        if isinstance(entry,dict):
+            require(fingerprint(home/name/"edition.json") == entry["record"], "Edition record changed")
         return home / name
+
+
+def point(home, which, folder):
+    write(home/(which+".json"), {"name":folder.name,"record":fingerprint(folder/"edition.json")})
 
 
 def checked(folder):
     receipt = read(folder / "edition.json")
     for part in ("inputs", "outputs"):
         require(hashes(files(folder / part)) == receipt[part], f"Changed {part} in {folder}")
+    if "proof" in receipt:
+        require(hashes(files(folder/"proof")) == receipt["proof"], "Comparison proof changed")
     return receipt
 
 
@@ -109,9 +118,11 @@ def finish(home, stage, receipt):
         changes(base / "outputs", stage / "outputs", stage / "proof")
     else:
         write(stage / "proof/changes.json", {"baseline": "No recorded release; first edition"})
+    receipt["proof"] = hashes(files(stage/"proof"))
+    write(stage/"edition.json", receipt)
     dest = home / ("edition-" + uuid.uuid4().hex)
     stage.rename(dest)
-    write(home / "draft.json", dest.name)
+    point(home, "draft", dest)
     return dest
 
 
@@ -143,7 +154,7 @@ def feature(records, key, geom, props, uncertainty=None):
     require(-180 <= p.x <= 180 and -90 <= p.y <= 90, f"Outside earth: {key}")
     if uncertainty is not None:
         require(math.isfinite(uncertainty) and uncertainty >= 0, f"Bad accuracy: {key}")
-    records[key] = {"xy": [p.x, p.y], "shape": hashlib.sha256(shapely.normalize(geom).wkb).hexdigest(),
+    records[key] = {"point": geom.geom_type == "Point", "xy": [p.x, p.y], "shape": hashlib.sha256(shapely.normalize(geom).wkb).hexdigest(),
                     "attributes": props, "accuracy_m": uncertainty}
 
 
@@ -156,7 +167,7 @@ def feature_changes(a, b):
             d = EARTH.inv(*x["xy"], *y["xy"])[2]
             change["centroid_shift_m"] = round(d, 4)
             u = [i["accuracy_m"] for i in (x, y)]
-            change["within_reported_accuracy"] = None if None in u else d <= max(u)
+            change["within_reported_accuracy"] = (d <= max(u) if x.get("point") and y.get("point") and None not in u else None)
         for field in ("attributes", "accuracy_m"):
             if x[field] != y[field]:
                 change[field] = [x[field], y[field]]
@@ -167,6 +178,10 @@ def feature_changes(a, b):
 
 def pixels(left, right, proof=None):
     with Image.open(left) as a, Image.open(right) as b:
+        if a.size == b.size and ("A" in a.getbands() or "A" in b.getbands()):
+            alpha = ImageChops.difference(a.convert("RGBA").getchannel("A"), b.convert("RGBA").getchannel("A"))
+            if alpha.getbbox():
+                return {"alpha_changed": True}
         a, b = a.convert("RGB"), b.convert("RGB")
         if a.size != b.size:
             return {"size_changed": [a.size, b.size]}
@@ -179,7 +194,10 @@ def pixels(left, right, proof=None):
             for i, im in enumerate((a, b, delta)):
                 sheet.paste(im, (i*w, 0))
             sheet.save(proof)
-        return {"bounds_px": changed, "peak": max(p[1] for p in delta.getextrema()),
+        from scipy.ndimage import label
+        regions, count = label(np.asarray(delta).max(axis=2) > 0)
+        largest = int(np.bincount(regions.ravel())[1:].max()) if count else 0
+        return {"bounds_px": changed, "largest":largest, "peak": max(p[1] for p in delta.getextrema()),
                 "mean": float(np.mean(np.asarray(delta)))}
 
 
@@ -216,7 +234,7 @@ def compare(expected, actual):
         elif name.endswith((".jpg", ".png")):
             score = pixels(src, dst)
             # GPU rasterisation can vary at edges; never tolerate changed geometry or page sizes.
-            require(score.get("mean", math.inf) <= 0.25 and score["peak"] <= 32, f"Image changed: {name} {score}")
+            require(score.get("mean", math.inf) <= 0.25 and score["peak"] <= 32 and score["largest"] <= 64, f"Image changed: {name} {score}")
             results[name] = score
         else:
             raise ValueError(f"Reproduction differs: {name}")
