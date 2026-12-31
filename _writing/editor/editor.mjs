@@ -214,11 +214,31 @@ function live(note) {
 
 // --- What the page asks for ---
 
+function canTrash(n) {
+    return !n.name.startsWith(GUEST) && (n.status === 'draft' || n.status === 'idea') && !n.url;
+}
+
+function trash({ name, hash: seen }) {
+    // Only a regular essay file, still the same note the list showed. Never trash a folder or link.
+    if (!noteNames().includes(name)) throw new Fail(404, 'Note not found. Reload the list.');
+    const n = read(name);
+    if (!canTrash(n)) throw new Fail(403, 'Only unpublished drafts and ideas can be deleted.');
+    if (n.hash !== seen) throw new Fail(409, 'This note changed. Reload the list before deleting it.');
+    const file = notePath(name);
+    try {
+        run('/usr/bin/trash', [file]);
+    } catch {
+        throw new Fail(500, 'Could not move the Strata note to the Trash.');
+    }
+    if (existsSync(file)) throw new Fail(500, 'The note is still in Strata. Reload the list.');
+    return { trashed: true };
+}
+
 function list() {
     return noteNames().map(name => {
         try {
             const n = read(name);
-            return { name, title: n.title, subtitle: n.subtitle, status: n.status, date: n.date, words: (n.body.match(/\S+/g) || []).length };
+            return { name, title: n.title, subtitle: n.subtitle, status: n.status, date: n.date, trashHash: canTrash(n) ? n.hash : undefined, words: (n.body.match(/\S+/g) || []).length };
         } catch {
             return { name, title: basename(name, '.md'), subtitle: '', status: '', date: '', words: 0 };
         }
@@ -355,6 +375,7 @@ createServer(async (req, res) => {
             if (req.method === 'POST') {
                 if (req.headers['x-editor'] !== '1') throw new Fail(403, 'Not from the editor');
                 const data = await body(req);
+                if (path === '/api/trash') return json(res, 200, trash(data));
                 if (path === '/api/save') return json(res, 200, save(data));
                 if (path === '/api/publish') return json(res, 200, publish(data));
             } else if (path === '/api/notes') return json(res, 200, list());
@@ -362,7 +383,7 @@ createServer(async (req, res) => {
             else if (path === '/api/hash') return json(res, 200, { hash: read(url.searchParams.get('name')).hash });
             throw new Fail(404, 'Not found');
         }
-        if (path === '/' || path.startsWith('/e/')) return sendFile(req, res, join(HERE, 'index.html'));
+        if (path === '/' || /^\/(ideas|published)\/?$/.test(path) || path.startsWith('/e/')) return sendFile(req, res, join(HERE, 'index.html'));
         if (path === '/editor.js' || path === '/editor.css') return sendFile(req, res, join(HERE, path));
         // the site's own stylesheet, fonts and images, so the page looks as the published one does
         if (path.split('/').some(s => s.startsWith('.') || s.startsWith('_'))) return res.writeHead(404).end('Not found');

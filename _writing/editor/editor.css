@@ -201,16 +201,27 @@ header.post .subtitle:empty::before {
 
 /* The list of notes */
 
-.shelf {
-    padding: 2.2rem 0 0;
+.bar-in nav {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(0.75rem, 4vw, 1.2rem);
+    font-size: 1rem;
 }
 
-.shelf h2 {
-    font-size: 1.1rem;
+.bar-in nav a {
+    padding: 0.45rem 0;
+    border-bottom: 2px solid transparent;
+}
+
+.bar-in nav [aria-current] {
     font-weight: 600;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--hair);
-    margin-top: 2.4rem;
+    color: var(--ink);
+    border-color: var(--accent);
+}
+
+.shelf {
+    padding-top: 1rem;
 }
 
 .shelf ul {
@@ -225,6 +236,11 @@ header.post .subtitle:empty::before {
     border-bottom: 1px solid var(--hair);
 }
 
+.shelf li > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .shelf li a {
     font-size: 1.08rem;
 }
@@ -233,6 +249,23 @@ header.post .subtitle:empty::before {
     display: block;
     font-size: 0.9rem;
     color: var(--stone);
+}
+
+.shelf li button {
+    flex: none;
+    white-space: nowrap;
+    margin: -0.5rem 0 -0.5rem auto;
+    border: 0;
+    background: none;
+    color: var(--stone);
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.5rem 0 0.5rem 0.5rem;
+    cursor: pointer;
+}
+
+.shelf li button:hover {
+    color: var(--ink);
 }
 
 .shelf li time {
