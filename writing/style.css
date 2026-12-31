@@ -3,6 +3,7 @@
     --stone: #6B7075;
     --hair: #D8D4CC;
     --paper: #FDFCFA;
+    --panel: #F3F1EC;
     --accent: #5E4B8B;
     --quote: #3A4145;
     --measure: 41rem;
@@ -395,10 +396,6 @@ body.index header.post {
     padding: 2.6rem 0 1.4rem;
 }
 
-body.index header.post:has(+ #featured) {
-    padding-bottom: 0;
-}
-
 body.index header.post h1 {
     flex: 1;
     font-size: 1.3rem;
@@ -409,7 +406,6 @@ body.index header.post h1 {
 }
 
 .tiles,
-.featured,
 .list {
     list-style: none;
 }
@@ -488,31 +484,32 @@ body.index header.post h1 {
     font-variant-numeric: tabular-nums;
 }
 
-/* Featured pieces, two across: the title over its subtitle */
-.featured {
+/* A typeset title takes the place of each map image. Let long titles grow. */
+#featured li {
+    container-type: inline-size;
+}
+
+#featured li > a {
+    display: block;
+}
+
+#featured .thumb {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2rem;
+    place-items: center;
+    width: 100%;
+    padding: 3% 7%;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    background: var(--panel);
+    font-size: clamp(1.125rem, 9.5cqi, 2.5rem);
+    font-weight: 600;
+    line-height: 1.12;
+    text-align: center;
+    text-wrap: balance;
 }
 
-.featured li {
-    min-width: 0;
-    padding: 0.9rem 0 1rem;
-    border-bottom: 1px solid var(--hair);
-    line-height: 1.3;
-}
-
-.featured a {
-    font-size: 1.2rem;
-    text-wrap: pretty;
-}
-
-.featured p {
-    margin-top: 0.25rem;
+#featured .subtitle {
     color: var(--stone);
-    font-size: 0.95rem;
-    line-height: 1.4;
-    text-wrap: pretty;
 }
 
 section.index {
@@ -554,12 +551,8 @@ section.index h2 {
         padding-top: 2rem;
     }
 
-    .tiles,
-    .featured {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
     .tiles {
+        grid-template-columns: minmax(0, 1fr);
         row-gap: 2rem;
     }
 
