@@ -10,7 +10,7 @@ in UTM zone 13N with its citation in its description.
 No private person is named in anything written: the acquisition's tracts are Phase I and Phase II, a right of way is
 named for its road or trail, and land outside the federal and state holdings is "Private".
 """
-import csv, re, sqlite3, sys
+import re, sqlite3, sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -68,25 +68,9 @@ cite_nhd = lambda what: (f'{what}: USGS National Hydrography Dataset, 2023-12-17
 layers = {}          # name: (GeoDataFrame, citation)
 
 # ---- the acquisition: the two purchases as the Forest Service's land status records give them
-so = fs('surface_ownership')
-acq = so[so.statusmethod.eq('Purchase') & so.actioncalyear.isin([2006, 2007]) & so.localcaseid.isin(['DPGPUR0001', 'DPGPUR0002'])].copy()
-assert len(acq) == 2, len(acq)
-acq['phase'] = acq.localcaseid.map({'DPGPUR0001': 'Phase I', 'DPGPUR0002': 'Phase II'})
-acq = acq.sort_values('phase')
-RANCH = acq.union_all()
-phases = gpd.GeoDataFrame({'phase': acq.phase.values, 'year': acq.actioncalyear.astype(int).values, 'case_id': acq.localcaseid.values,
-                           'record_acres': acq.recordedacres.values, 'gis_acres': acq.gis_acres.round(1).values,
-                           'label': [f'{p}, {int(y)}' for p, y in zip(acq.phase, acq.actioncalyear)]}, geometry=acq.geometry.values, crs=CRS)
+from land import purchases, rights_below, mineral_text, schedule
+phases, tracts, RANCH = purchases(fs)
 layers['ranchlands'] = (phases, cite_fs('Acquisition and Surface Ownership', 'EDW_SurfaceOwnership_01', 0))
-
-# its tracts: each separate piece of ground, numbered largest first within its phase
-rows = []
-for r in phases.itertuples():
-    for part in sorted(shapely.get_parts(r.geometry), key=lambda p: (-p.area,)):
-        rows.append({'phase': r.phase, 'year': r.year, 'case_id': r.case_id, 'geometry': part})
-tracts = gpd.GeoDataFrame(rows, crs=CRS)
-tracts['tract'] = range(1, len(tracts) + 1)
-tracts['gis_acres'] = (tracts.area / ACRE).round(1)
 
 # ---- sections and townships
 sec = gpd.read_file(f'zip://{SRC / "Sections.zip"}', bbox=box_in('EPSG:4269')).to_crs(CRS)
@@ -116,26 +100,7 @@ park['name'] = 'Elkhorn Ranch Unit\nTheodore Roosevelt National Park'
 layers['park'] = (park[['name', 'geometry']], layers['owner_class'][1].replace('Surface Ownership by Class', 'National Park'))
 
 # ---- minerals under the acquisition, as the Forest Service's mineral rights records give them
-mr = fs('mineral_rights')
-mr['geometry'] = mr.geometry.intersection(RANCH)
-mr = mr[mr.area > 100].copy()
-def mclass(r):
-    if r.claimanttype == 'US':
-        return 'united_states', 'Minerals held by the United States'
-    if 'EXCEPT' in str(r.minerals):
-        return 'reserved_less_coal', 'Reserved in the acquisition deed: all minerals except an unstated share of coal'
-    return 'reserved_all', 'Reserved in the acquisition deed: all minerals'
-mr[['kind', 'status']] = [mclass(r) for r in mr.itertuples()]
-mr['record'] = [f'{m} ({s}, {int(y)})' for m, s, y in zip(mr.minerals, mr.statusmethod, mr.actioncalyear)]
-minerals = gpd.GeoDataFrame({'kind': mr.kind.values, 'status': mr.status.values, 'record': mr.record.values, 'case_id': mr.localcaseid.values,
-                             'record_acres': mr.official_acres.values, 'year': mr.actioncalyear.astype(int).values,
-                             'source': f'{EDW}EDW_MineralRights_01/MapServer/0'}, geometry=mr.geometry.values, crs=CRS)
-gap = [g for g in shapely.get_parts(RANCH.difference(minerals.union_all())) if g.area > 5 * ACRE]          # the slivers where two outlines do not quite meet are far smaller
-if gap:
-    minerals = pd.concat([minerals, gpd.GeoDataFrame({'kind': 'no_record', 'status': 'No mineral record in the Forest Service layer', 'record': '', 'case_id': '', 'record_acres': [round(g.area / ACRE) for g in gap],
-                                                      'year': 0, 'source': f'{EDW}EDW_MineralRights_01/MapServer/0'}, geometry=gap, crs=CRS)], ignore_index=True)
-minerals['acres_text'] = [f'{a:,.2f} acres of record' if k != 'no_record' else f'{g.area / ACRE:,.1f} acres by GIS' for a, k, g in zip(minerals.record_acres, minerals.kind, minerals.geometry)]
-minerals['case_text'] = [f'Forest Service land status case {c}' if c else '' for c in minerals.case_id]
+minerals = rights_below(fs, RANCH)
 layers['minerals'] = (minerals, cite_fs('Mineral Rights', 'EDW_MineralRights_01', 0))
 
 # ---- rights of way: road and trail corridors of record, named for the road or trail, never the party
@@ -307,16 +272,7 @@ def trs_list(geom):
         out.append(f'T{t}N R{r}W: Sec{"s" if len(secs) > 1 else ""}. ' + ', '.join(secs))
     return '; '.join(out)
 
-def mineral_text(geom):
-    """What the mineral rights layer states under a tract: each record's part of it, measured by GIS, with its case."""
-    out = []
-    words = {'reserved_all': 'all minerals reserved in the acquisition deed', 'reserved_less_coal': 'all minerals except an unstated share of coal reserved in the acquisition deed',
-             'united_states': 'minerals held by the United States (donated 1937)', 'no_record': 'no mineral record in the layer'}
-    for r in minerals.itertuples():
-        ac = r.geometry.intersection(geom).area / ACRE
-        if ac >= 1:
-            out.append(f'{ac:,.1f} ac by GIS: {words[r.kind]}' + (f' (case {r.case_id})' if r.case_id else ''))
-    return '; '.join(out)
+
 
 def burden_text(geom):
     """The rights of way of record that lie on a tract (a tenth of an acre of it, or a fifth of a small one, not one that only touches its edge), each with its case, and its allotments."""
@@ -333,7 +289,7 @@ def burden_text(geom):
 
 tracts['legal'] = [trs_list(g) for g in tracts.geometry]
 tracts['surface'] = [f'United States, National Forest System (purchased {y})' for y in tracts.year]
-tracts['minerals'] = [mineral_text(g) for g in tracts.geometry]
+tracts['minerals'] = [mineral_text(g, minerals) for g in tracts.geometry]
 tracts['burdens'] = [burden_text(g) for g in tracts.geometry]
 tracts['record'] = [f'Forest Service land status case {c}' for c in tracts.case_id]
 tracts['label'] = tracts.tract.astype(str)
@@ -342,14 +298,7 @@ tracts['acres_text'] = [f'{a:,.1f} acres by GIS' for a in tracts.gis_acres]
 tracts['source'] = f'{EDW}EDW_SurfaceOwnership_01/MapServer/0'
 layers['tracts'] = (tracts[['tract', 'label', 'title', 'phase', 'year', 'case_id', 'gis_acres', 'acres_text', 'legal', 'surface', 'minerals', 'burdens', 'record', 'source', 'geometry']],
                     cite_fs('Tracts (each separate piece of the acquisition)', 'EDW_SurfaceOwnership_01', 0))
-with open(OUT / 'Tract Schedule.csv', 'w', newline='', encoding='utf-8') as f:
-    wr = csv.writer(f)
-    wr.writerow(['Tract', 'Phase', 'Year', 'Legal Description (sections)', 'GIS Acres', 'Surface Owner', 'Minerals of Record', 'Encumbrances of Record', 'Source Record'])
-    for r in tracts.itertuples():
-        wr.writerow([r.tract, r.phase, r.year, r.legal, f'{r.gis_acres:.1f}', r.surface, r.minerals, r.burdens, r.record])
-    for r in phases.itertuples():
-        wr.writerow(['', r.phase + ' total', r.year, '', f'{tracts[tracts.phase == r.phase].gis_acres.sum():.1f}', f'Record acres {r.record_acres:,.2f}', '', '', f'Forest Service land status case {r.case_id}'])
-    wr.writerow(['', 'Both purchases', '', '', f'{tracts.gis_acres.sum():.1f}', f'Record acres {phases.record_acres.sum():,.2f}', '', '', ''])
+schedule(OUT, tracts, phases)
 
 # ---- hatching for the black-and-white exhibit: parallel lines across each phase, drawn as lines so they print as vectors
 def hatch(geom, spacing, angle):

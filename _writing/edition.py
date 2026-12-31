@@ -86,6 +86,12 @@ def sources(key, home):
                     continue
                 ed.require(not any(Path(str(p)+s).exists() for s in ("-wal","-shm","-journal")), "Open database: "+p.name)
             paths[f"data/{project.name}/"+str(p.relative_to(project))] = p
+    if key == RANCH:
+        for name in ("quality_v1.py", "ranch_quality.py", f"maps/{RANCH}/land.py"):
+            paths["code/_writing/"+name] = HERE/name
+        land = Path(gis("Western North Dakota Land Status","Forest Service Dakota Prairie Grasslands.gpkg"))
+        if land.is_file() and not any(Path(str(land)+s).exists() for s in ("-wal","-shm","-journal")):
+            paths["evidence/forest.gpkg"] = land
     if key in REGION:
         region = home/"regional"
         for name in ("ground.tif", "source.json"):
@@ -341,18 +347,29 @@ def main():
         return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("map",choices=PROJECTS)
-    parser.add_argument("action",choices=["trial","full","draft","stage","record","replay"],nargs="?",default="trial")
+    parser.add_argument("action",choices=["trial","full","draft","stage","record","replay","quality"],nargs="?",default="trial")
     parser.add_argument("--archive",type=Path)
     a = parser.parse_args()
     key, home = a.map, HOME/a.map
     with ed.locked(home):
         if a.action in ("trial","full","draft"):
-            print(build(key,home,a.action))
+            folder = build(key,home,a.action)
+            print(folder)
+            if key == RANCH:
+                import quality_v1
+                quality_v1.advisory(folder, "_writing/ranch_quality.py")
             return
         folder = a.archive.resolve() if a.archive else ed.current(home,"draft")
         ed.require(folder, "No checked edition")
         rec = ed.checked(folder)
         ed.require(rec["project"] == key, "Different project")
+        if a.action == "quality":
+            import quality_v1
+            ed.require(key == RANCH, "Quality pilot covers Elkhorn only")
+            result = quality_v1.run(folder, "_writing/ranch_quality.py", True)
+            if result["issues"] or not result["replay"].startswith("Matched"):
+                raise SystemExit(1)
+            return
         if a.action == "replay":
             replay(folder)
             return
