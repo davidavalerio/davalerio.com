@@ -28,25 +28,55 @@ function say(text, ...extras) {
 
 const act = (label, fn) => el('button', { type: 'button', textContent: label, onclick: fn });
 
-// --- The list ---
+// --- The three essay lists ---
+
+const shelves = { Drafts: '/', Ideas: '/ideas/', Published: '/published/' };
+const shelfOf = n => n.status === 'published' ? 'Published' : n.status === 'draft' ? 'Drafts' : 'Ideas';
 
 async function shelf() {
-    document.title = 'Essays';
-    bar.replaceChildren(el('span', { className: 'name', textContent: 'Essays' }));
+    const pages = Object.entries(shelves);
+    const [title] = pages.find(([, href]) => href === path || href === path + '/');
+    document.title = title + ' | Essays';
+    const nav = el('nav', {}, ...pages.map(([label, href]) => {
+        const link = el('a', { href, textContent: label });
+        if (label === title) link.setAttribute('aria-current', 'page');
+        return link;
+    }));
+    bar.replaceChildren(el('h1', { className: 'name', textContent: 'Essays' }), nav);
+
     const notes = await api('/api/notes');
-    const byTitle = (a, b) => a.title.localeCompare(b.title);
-    const groups = [
-        ['Drafts', notes.filter(n => n.status === 'draft').sort(byTitle)],
-        ['Ideas', notes.filter(n => n.status !== 'draft' && n.status !== 'published').sort(byTitle)],
-        ['Published', notes.filter(n => n.status === 'published').sort((a, b) => b.date.localeCompare(a.date) || byTitle(a, b))],
-    ];
+    const items = notes.filter(n => shelfOf(n) === title);
+    items.sort((a, b) => (title === 'Published' && b.date.localeCompare(a.date)) || a.title.localeCompare(b.title));
     const box = el('div', { className: 'shelf' });
-    for (const [title, items] of groups) {
-        if (!items.length) continue;
-        box.append(el('h2', { textContent: title }), el('ul', {}, ...items.map(n => el('li', {},
-            el('div', {}, el('a', { href: '/e/' + encodeURIComponent(n.name), textContent: n.title }), n.subtitle ? el('span', { textContent: n.subtitle }) : ''),
-            n.status === 'published' ? el('time', { textContent: n.date }) : ''))));
+    const list = el('ul');
+    const empty = () => box.replaceChildren(el('p', {
+        textContent: title === 'Published' ? 'Nothing published yet.' : `No ${title.toLowerCase()} yet.`,
+    }));
+    box.append(list);
+    for (const n of items) {
+        const row = el('li', {}, el('div', {},
+            el('a', { href: '/e/' + encodeURIComponent(n.name), textContent: n.title }),
+            n.subtitle ? el('span', { textContent: n.subtitle }) : ''));
+        if (title === 'Published') row.append(el('time', { textContent: n.date }));
+        if (n.trashHash) {
+            const button = act('Delete', async () => {
+                if (!confirm(`Delete “${n.title}”?\n\nThis moves the Strata note “${n.name}” to the Trash on the mini.`)) return;
+                button.disabled = true;
+                try {
+                    await api('/api/trash', { name: n.name, hash: n.trashHash });
+                    row.remove();
+                    if (!list.childElementCount) empty();
+                } catch (e) {
+                    button.disabled = false;
+                    alert(e.message);
+                }
+            });
+            button.setAttribute('aria-label', 'Delete ' + n.title);
+            row.append(button);
+        }
+        list.append(row);
     }
+    if (!items.length) empty();
     main.replaceChildren(box);
 }
 
@@ -222,6 +252,9 @@ async function edit(name) {
     };
 
     const status = () => {
+        const section = shelfOf(note);
+        back.href = shelves[section];
+        back.textContent = '← ' + section;
         const published = note.status === 'published';
         const kind = { paper: 'Paper', conversation: 'Conversation' }[note.kind] || 'Essay';
         meta.textContent = `${kind}, ${published ? note.date : note.status === 'draft' ? 'Draft' : 'Idea'}`;
@@ -484,11 +517,11 @@ async function edit(name) {
     }));
     state = el('span');
     go = el('button', { type: 'button', className: 'go', onclick: publish });
-    const back = el('a', { href: '/', textContent: '← Essays' });
+    const back = el('a', { href: '/', textContent: '← Drafts' });
     back.onclick = async e => {
         if (!dirty && !saving) return;
         e.preventDefault();
-        if (await flush()) location.href = '/';
+        if (await flush()) location.href = back.href;
     };
     bar.replaceChildren(back, tools, el('div', { className: 'side' }, state, go));
     window.addEventListener('beforeunload', e => {
@@ -558,7 +591,7 @@ async function edit(name) {
     try {
         show(await api('/api/note?name=' + encodeURIComponent(name)));
     } catch (e) {
-        bar.replaceChildren(el('a', { href: '/', textContent: '← Essays' }));
+        bar.replaceChildren(back);
         main.replaceChildren();
         return say(e.message);
     }
@@ -572,7 +605,7 @@ async function edit(name) {
         } catch (e) {
             if (e.status === 404) {
                 clash = true;
-                say('This note was renamed or removed in Obsidian.', el('a', { href: '/', textContent: ' All Essays' }));
+                say('This note was renamed or removed.', el('a', { href: back.href, textContent: ' ' + shelfOf(note) }));
             }
         }
     }, 4000);
