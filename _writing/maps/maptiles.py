@@ -53,6 +53,8 @@ def coarse(box, crs, res, folder, name):
     """A coarser USGS 3DEP elevation over a lon/lat box (west, south, east, north), in the map's projection at about
     `res` meters, for the ground past a map's own elevation. seamless-3dep fetches it from the 3DEP ImageServer,
     keeps a file already in the folder and tries a failed request again. Returns the file."""
+    if os.environ.get("EDITION_COARSE"):
+        return os.environ["EDITION_COARSE"]
     files = seamless_3dep.get_image_server(
         "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage",
         box, folder, name, crs, res, pixel_max=None)

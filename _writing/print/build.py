@@ -161,6 +161,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument('map'); a.add_argument('--project'); a.add_argument('--out')
     a.add_argument('--no-labels', action='store_true'); a.add_argument('--move', action='store_true')
+    a.add_argument('--edition-date', help='fixed print date for archived editions')
     a.add_argument('--png', action='store_true', help='also draw a PNG from the finished PDF')
     a.add_argument('--write-settings', action='store_true', help='print the settings file the map declares, with saved values, and stop')
     o = a.parse_args()
@@ -169,7 +170,7 @@ def main():
         print(pm.settings_file(m.name, m.settings), end='')
         return 0
     try:
-        return 0 if build(o.map, o.project, o.out, labels=not o.no_labels, move=o.move, png=o.png)['ok'] else 1
+        return 0 if build(o.map, o.project, o.out, labels=not o.no_labels, move=o.move, png=o.png, today=o.edition_date)['ok'] else 1
     except pm.BuildError as e:
         print('BUILD STOPPED:', e)
         return 1
