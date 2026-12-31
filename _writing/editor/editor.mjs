@@ -16,6 +16,8 @@ import { ROOT, sendFile } from '../serve.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ESSAYS = process.env.EDITOR_ESSAYS;
+const CONVERSATIONS = ESSAYS && join(dirname(ESSAYS), 'Conversations');
+const GUEST = 'Conversations/';
 const SITE = process.env.EDITOR_SITE || join(homedir(), '.local/share/editor/site');
 const PORT = +(process.argv[2] || 8798);
 const URL_BASE = 'https://davalerio.com/writing/';
@@ -70,9 +72,18 @@ function drop(fm, key) {
     return fm.replace(new RegExp(`^${key}:.*\\n`, 'm'), '');
 }
 
+// Keep existing essay addresses. Only guest transcripts get a folder prefix.
+function noteNames() {
+    const names = dir => readdirSync(dir, { withFileTypes: true })
+        .filter(f => f.isFile() && f.name.endsWith('.md') && !f.name.startsWith('.')).map(f => f.name);
+    return names(ESSAYS).concat(names(CONVERSATIONS).map(name => GUEST + name));
+}
+
 function notePath(name) {
-    if (typeof name !== 'string' || name !== basename(name) || !name.endsWith('.md') || name.startsWith('.')) throw new Fail(400, 'Not an essay note');
-    const path = join(ESSAYS, name);
+    const guest = typeof name === 'string' && name.startsWith(GUEST);
+    const file = guest ? name.slice(GUEST.length) : name;
+    if (typeof file !== 'string' || file !== basename(file) || !file.endsWith('.md') || file.startsWith('.')) throw new Fail(400, 'Not a writing note');
+    const path = join(guest ? CONVERSATIONS : ESSAYS, file);
     if (!existsSync(path)) throw new Fail(404, 'This note is no longer in the vault under that name');
     return path;
 }
@@ -82,7 +93,9 @@ function read(name) {
     const parts = split(raw);
     if (!parts) throw new Fail(422, 'This note has no properties block, so the editor cannot open it');
     const meta = Object.fromEntries(['title', 'subtitle', 'status', 'date', 'url'].map(k => [k, get(parts.fm, k)]));
-    if (!meta.title) meta.title = name.slice(0, -3);
+    if (!meta.title) meta.title = basename(name, '.md');
+    // Guest notes keep their original date separately from the episode's publication.
+    if (name.startsWith(GUEST)) meta.date = get(parts.fm, 'published_date') || meta.date;
     return { name, raw, hash: hash(raw), ...parts, ...meta };
 }
 
@@ -202,19 +215,21 @@ function live(note) {
 // --- What the page asks for ---
 
 function list() {
-    return readdirSync(ESSAYS).filter(n => n.endsWith('.md') && !n.startsWith('.')).map(name => {
+    return noteNames().map(name => {
         try {
             const n = read(name);
             return { name, title: n.title, subtitle: n.subtitle, status: n.status, date: n.date, words: (n.body.match(/\S+/g) || []).length };
         } catch {
-            return { name, title: name.slice(0, -3), subtitle: '', status: '', date: '', words: 0 };
+            return { name, title: basename(name, '.md'), subtitle: '', status: '', date: '', words: 0 };
         }
     });
 }
 
 function open(name) {
     const n = read(name);
-    return { name, hash: n.hash, title: n.title, subtitle: n.subtitle, status: n.status, date: n.date, url: n.url, live: live(n), ...blocks(n.body) };
+    const slug = slugOf(n);
+    const kind = slug && get(post(slug)?.fm || '', 'kind');
+    return { name, hash: n.hash, kind: kind || 'essay', title: n.title, subtitle: n.subtitle, status: n.status, date: n.date, url: n.url, live: live(n), ...blocks(n.body) };
 }
 
 function save({ name, hash: seen, title, subtitle, body, force, rename }) {
@@ -230,9 +245,10 @@ function save({ name, hash: seen, title, subtitle, body, force, rename }) {
     writeFileSync(path, raw);
     // the vault keeps a note's title in its file name too; the page asks once the title is settled
     const renamed = title.replace(/[/\\:]/g, '-').trim() + '.md';
-    if (rename && renamed !== name && !renamed.startsWith('.') && !readdirSync(ESSAYS).some(f => f !== name && f.toLowerCase() === renamed.toLowerCase())) {
-        renameSync(path, join(ESSAYS, renamed));
-        name = renamed;
+    const folder = dirname(path);
+    if (rename && renamed !== basename(name) && !renamed.startsWith('.') && !readdirSync(folder).some(f => f.toLowerCase() === renamed.toLowerCase())) {
+        renameSync(path, join(folder, renamed));
+        name = join(dirname(name), renamed);
     }
     const now = read(name);
     return { name, hash: now.hash, live: live(now) };
@@ -258,10 +274,13 @@ function publish({ name, hash: seen }) {
         if (!held) throw new Fail(422, `This image is not on the site: ${given}`);
     }
     let slug = slugOf(n);
-    const twin = slug && readdirSync(ESSAYS).find(f => f !== name && f.endsWith('.md') && get((split(readFileSync(join(ESSAYS, f), 'utf8')) || {}).fm || '', 'url') === n.url);
+    const twin = slug && noteNames().find(f => f !== name && get(split(readFileSync(notePath(f), 'utf8'))?.fm || '', 'url') === n.url);
     if (twin) throw new Fail(422, `Another note carries this piece's address: ${twin.slice(0, -3)}`);
     const old = slug && post(slug);
     if (slug && !old) throw new Fail(422, `The site has no piece at /writing/${slug}/ to update`);
+    if (name.startsWith(GUEST) && (!old || get(old.fm, 'kind') !== 'conversation')) {
+        throw new Fail(422, 'This transcript needs the address of its published conversation');
+    }
     if (!slug) {
         slug = slugify(n.title);
         if (!slug) throw new Fail(422, 'The title has nothing to make a web address from');
@@ -286,7 +305,8 @@ function publish({ name, hash: seen }) {
     // the note as it stands now, in case it was changed while the site was building
     n = read(name);
     let note = set(set(n.fm, 'status', 'published'), 'url', `${URL_BASE}${slug}/`);
-    if (!n.date) note = set(note, 'date', date);
+    if (name.startsWith(GUEST)) note = set(note, 'published_date', date);
+    else if (!n.date) note = set(note, 'date', date);
     writeFileSync(notePath(name), `---\n${note}---\n${n.body}`);
     n = read(name);
     return { hash: n.hash, status: n.status, date: n.date, url: n.url, live: live(n) };
@@ -313,8 +333,8 @@ function body(req) {
     });
 }
 
-if (!ESSAYS || !existsSync(ESSAYS)) {
-    console.error('EDITOR_ESSAYS must name the folder holding the essay notes');
+if (!ESSAYS || !existsSync(ESSAYS) || !existsSync(CONVERSATIONS)) {
+    console.error('EDITOR_ESSAYS must name the Essays folder beside Conversations');
     process.exit(1);
 }
 // the log says at each start whether this process can reach GitHub to publish
