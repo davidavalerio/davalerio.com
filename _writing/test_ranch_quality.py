@@ -1,6 +1,8 @@
 """Exercise the pilot on disposable copies only, including actual blocked browser clicks."""
 import os
 import tempfile
+import subprocess
+from unittest.mock import patch
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -41,6 +43,24 @@ def test(folder, dest):
     print("Detected an intercepted click; unobscured selection passed")
     rec = ed.checked(folder)
     ed.require(rec["project"]==edition.RANCH,"Wrong pilot")
+    # No successful pointer can survive interruption of a rerun.
+    fake = dest/"edition-test"
+    pointer = dest/"quality"/fake.name/"draft.json"
+    ed.write(pointer,{"status":"completed"})
+    with patch.object(ed,"checked",return_value=rec), patch.object(q.subprocess,"Popen") as spawn:
+        proc = spawn.return_value.__enter__.return_value
+        proc.wait.side_effect = subprocess.TimeoutExpired("proof",300)
+        proc.poll.return_value = None
+        with patch.object(q.os,"killpg") as kill:
+            try:
+                q.run(fake,"_writing/ranch_quality.py")
+            except subprocess.TimeoutExpired:
+                pass
+            else:
+                raise AssertionError("Timeout was not reported")
+            kill.assert_called_once_with(proc.pid,q.signal.SIGKILL)
+        ed.require(ed.read(pointer)=={"status":"incomplete"},"Stale quality result")
+    print("Timed-out run leaves no successful pointer")
 
 
 if __name__=="__main__":

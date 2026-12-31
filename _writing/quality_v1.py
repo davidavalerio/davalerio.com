@@ -2,6 +2,7 @@
 import base64
 import math
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -10,8 +11,6 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import mimetypes
 
-from PIL import ImageColor
-from playwright.sync_api import sync_playwright, TimeoutError as BrowserTimeout
 
 import mapedition_v1 as ed
 
@@ -21,21 +20,31 @@ def run(folder, script, deep=False, data_env="MAPS_GIS"):
     root = folder.parent / "quality" / folder.name
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     with ed.locked(root):
+        kind = "rebuild" if deep else "draft"
+        pointer = root/(kind+".json")
+        ed.write(pointer, {"status":"incomplete"})
         rec = ed.checked(folder)
         if "code/"+script not in rec["inputs"]:
             raise ValueError("Quality checks require a new draft")
-        kind = "rebuild" if deep else "draft"
         target = Path(tempfile.mkdtemp(prefix=kind+"-", dir=root))
         env = dict(os.environ, PROJ_NETWORK="OFF")
         env[data_env] = str(folder/"inputs/data")
-        result = subprocess.run([sys.executable, "-B", folder/"inputs/code"/script,
-                                 folder, target, kind], env=env, cwd=target)
-        ed.checked(folder)
-        if result.returncode:
-            ed.write(root/(kind+".json"), {"run":target.name, "status":"incomplete"})
-            raise ValueError("Quality run incomplete: "+str(target))
+        cmd = [sys.executable, "-B", folder/"inputs/code"/script,folder,target,kind]
+        with subprocess.Popen(cmd,env=env,cwd=target,start_new_session=True) as child:
+            try:
+                child.wait(timeout=1200 if deep else 300)
+            except BaseException:
+                if child.poll() is None:
+                    try:
+                        os.killpg(child.pid,signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                raise
+        ed.require(child.returncode==0,"Quality run incomplete: "+str(target))
+        ed.require(ed.checked(folder)==rec,"Edition changed during quality run")
         report = ed.read(target/"report.json")
-        ed.write(root/(kind+".json"), {"run":target.name, "hashes":ed.hashes(ed.files(target))})
+        ed.require(report["record"]==ed.fingerprint(folder/"edition.json"),"Unrelated report")
+        ed.write(pointer, {"run":target.name, "status":"completed", "hashes":ed.hashes(ed.files(target))})
         print("Quality:", target/"Report.md")
         for issue in report["issues"]:
             print("Check:", issue)
@@ -52,19 +61,13 @@ def redraw(render, original, work, proof, success):
     return success
 
 
-def advisory(folder, script, data_env="MAPS_GIS"):
-    try:
-        run(folder, script, data_env=data_env)
-    except Exception as exc:
-        print("Quality checks incomplete:", exc, file=sys.stderr)
-
-
 def compact(s):
     return " ".join(s.split())
 
 
 def white_contrast(color):
     # Screening against paper, not proof of contrast on a textured background.
+    from PIL import ImageColor
     rgb = ImageColor.getrgb(color)[:3]
     c = [x/255 for x in rgb]
     linear = [x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4 for x in c]
@@ -90,6 +93,29 @@ def print_metrics(pdf):
             strokes.append(float(path.get("linewidth"))*math.sqrt(abs(a*d-b*c)))
     return dict(type_pt=round(min(sizes),2), stroke_pt=round(min(strokes),3) if strokes else None,
                 paper_contrast=min(white_contrast(c) for c in colors))
+
+
+# Use actual text runs, not the computed style of the enclosing legend.
+TEXT = """roots => {
+    const all = new Set(roots.flatMap(root=>[root,...root.querySelectorAll('*')]));
+    const nodes = [...all].filter(n => n.getClientRects().length &&
+        getComputedStyle(n).visibility==='visible' &&
+        [...n.childNodes].some(c=>c.nodeType===3 && c.textContent.trim()));
+    return nodes.map(n=>{
+        const s=getComputedStyle(n);
+        let transparent=s.color.startsWith('rgba');
+        for(let a=n;a;a=a.parentElement) transparent ||= Number(getComputedStyle(a).opacity)<1;
+        return [parseFloat(s.fontSize), s.color, transparent];
+    });
+}"""
+
+
+def text_metrics(samples):
+    if not samples:
+        return 0,0,False
+    return (min(s for s,_,_ in samples),
+            min((white_contrast(c) for _,c,t in samples if not t), default=0),
+            any(t for _,_,t in samples))
 
 
 class Proof:
@@ -136,6 +162,7 @@ class Proof:
 
     def selection(self, tab, point, name, expected, center=False):
         """Click or tap the real canvas, not a synthetic MapLibre feature event."""
+        from playwright.sync_api import TimeoutError as BrowserTimeout
         close = tab.locator(".maplibregl-popup-close-button")
         if close.count():
             close.first.click()
@@ -158,9 +185,14 @@ class Proof:
         try:
             popup.wait_for(state="visible", timeout=1500)
             answer = compact(popup.inner_text())
+            size,contrast,transparent = text_metrics(popup.evaluate_all(TEXT))
+            self.metrics[name] = dict(type_px=size,white_contrast=contrast,transparent=transparent,
+                                      zoom=tab.evaluate("()=>proofMap.getZoom?.() ?? null"))
+            if size<12 or contrast<4.5 or transparent:
+                self.flags.append(name+": review popup type or contrast")
             self.check(name, all(compact(t) in answer for t in expected))
             if name in self.issues:
-                self.metrics[name] = {"answer":answer, "expected":expected}
+                self.metrics[name].update(answer=answer, expected=expected)
             if popup.evaluate("""e=>{const r=e.getBoundingClientRect(),
                  m=window.proofMap.getContainer().getBoundingClientRect();
                  return r.left<m.left-1 || r.right>m.right+1 || r.top<m.top-1 || r.bottom>m.bottom+1}"""):
@@ -197,8 +229,7 @@ class Proof:
             if(Math.min(a.right,b.right)>Math.max(a.left,b.left)+1 &&
                Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1) overlaps++;
           }));
-          return {zoom:z, line:w, sizes:nodes.map(n=>parseFloat(getComputedStyle(n).fontSize)),
-             colors:nodes.map(n=>getComputedStyle(n).color), overlaps};
+          return {zoom:z, line:w, overlaps};
         }""",[line,labels])
         width = stats.pop("line")
         if isinstance(width,list):
@@ -214,9 +245,10 @@ class Proof:
                     break
                 fraction = (base**(min(z,hi)-lo)-1)/(base**(hi-lo)-1)
                 width = stops[i-1]+fraction*(stops[i+1]-stops[i-1])
-        sizes, colors = stats.pop("sizes"), stats.pop("colors")
-        values = [min(sizes,default=0), round(width,2),
-                  min((white_contrast(c) for c in colors),default=0)]
+        size,contrast,transparent = text_metrics(tab.locator(labels).evaluate_all(TEXT))
+        if transparent:
+            self.flags.append(key+": check translucent text against the map")
+        values = [size, round(width,2), contrast]
         self.metrics[key] = dict(**stats, minimum=limits, type_px=values[0], line_px=values[1],
                                  white_contrast=values[2])
         if stats["overlaps"] or any(v < minimum for v,minimum in zip(values,limits)):
@@ -264,6 +296,7 @@ def screens(proof, root, url, visit, viewer=None):
             return
         route.fulfill(path=f,content_type=mime)
 
+    from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome",args=["--use-angle=swiftshader","--disable-gpu-rasterization"])
         if proof.sheets:

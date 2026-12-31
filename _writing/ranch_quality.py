@@ -157,6 +157,8 @@ def main(folder,dest,mode):
     rec = ed.checked(folder)
     proof = q.Proof(dest)
     sources = ["Forest Service EDW surface ownership and mineral rights, 2026-11-22 local extract. Original service response not retained. Rights not independently confirmed; local checks only.",
+               "Preparation and reconstruction share land.py. Fixed purchase totals and selected mineral answers are independent checks, not independent geographic validation.",
+               "Selections use zoom 14 after centering. Opening views test feature visibility, not the ability to tap a small tract at that scale.",
                "Reproject to NAD83 UTM 13N in meters. Split purchases by part, largest first. Divide square meters by 4,046.8564224; round tracts to tenths before summing. Preserve official acres separately.",
                "Clip mineral records to purchases; omit pieces ≤100 square meters, mark uncovered areas over 5 acres, list overlaps of at least one acre.",
                "Prepared only: section descriptions, encumbrances, other layers and raster backgrounds. See edition.json inputs for fingerprints and outputs/sources.json for citations."]

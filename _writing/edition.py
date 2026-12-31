@@ -356,8 +356,11 @@ def main():
             folder = build(key,home,a.action)
             print(folder)
             if key == RANCH:
-                import quality_v1
-                quality_v1.advisory(folder, "_writing/ranch_quality.py")
+                try:
+                    import quality_v1
+                    quality_v1.run(folder, "_writing/ranch_quality.py")
+                except Exception as exc:
+                    print("Quality checks incomplete:", exc, file=sys.stderr)
             return
         folder = a.archive.resolve() if a.archive else ed.current(home,"draft")
         ed.require(folder, "No checked edition")
