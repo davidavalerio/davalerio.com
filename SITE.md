@@ -7,6 +7,7 @@
 - `favicon.png`, `apple-touch-icon.png` — Horizon favicon fallbacks
 - `CNAME` — points to davalerio.com
 - `_writing/posts/` — one source file per piece; the filename is the slug. YAML frontmatter (`title`, `date`, `kind`: essay | paper | conversation, optional `subtitle`, optional `map`), then the body. `.html` bodies are used as they are (the pieces carried over from Ghost); `.md` bodies go through Pandoc.
+- `_writing/featured.yaml` — the slugs David selected for the homepage and the Writing page, displayed oldest first by publication date
 - `_writing/appearances.yaml` — podcast episodes David appeared on as a guest (show, title, date, Apple Podcasts episode link), merged by date into the Writing page's Podcasts list
 - `_writing/build.py` — builds `writing/` (one page per piece, `feed.xml`, the Writing page at `/writing/`) and `maps/` (one page per map, the Maps page at `/maps/`), the two subscription landing pages under `subscribe/`, the Page Not Found page (`404.html`), refreshes the homepage's Maps tiles and featured Writing, and writes `sitemap.xml`. The underscore folder is not published.
 - `_writing/send.py`, `.github/workflows/newsletter.yml`, `_subscribe/` — Posts by Email (below)
