@@ -44,7 +44,7 @@ UNITS = {
 }
 label = "CASE Abbreviation " + " ".join("WHEN '{}' THEN '{}'".format(k, v.replace("'", "''")) for k, v in UNITS.items()) + " END"
 
-gpkg = os.path.join(SRC, "North Dakota Geology.gpkg")
+gpkg = os.path.join(SRC, "North Dakota Geology Map.gpkg")
 maptiles.vectors({
     "units": (gpkg, "SELECT Abbreviation AS abbr, {} AS label, geom FROM surface_geology".format(label)),
     "glacial": (gpkg, "SELECT FEATURE1 AS kind, FEATURE2 AS certainty, geom FROM linear_features"),

@@ -23,6 +23,8 @@ from rasterio.merge import merge
 from rasterio.transform import Affine
 from rasterio.warp import reproject, Resampling
 
+from rings import separate_rings
+
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from drive import pulled  # noqa: E402
@@ -81,12 +83,12 @@ with rasterio.open(OUT / 'Elevation.tif', 'w', **prof) as o:
     o.write(np.where(np.isnan(dem), -9999.0, dem).astype('float32'), 1)
     o.update_tags(TIFFTAG_IMAGEDESCRIPTION=CITE_DEM)
 
-# ---- geology, as pulled
+# ---- geology: preserve the source boundaries, separate self-touching rings
 read = lambda name: gpd.read_file(SRC / f'{name}.geojson').set_crs(4326, allow_override=True).to_crs(CRS)
-geology, linear = read('surface_geology'), read('linear_features')
+geology, linear = separate_rings(read('surface_geology')), read('linear_features')
 assert geology['OBJECTID'].is_unique and linear['OBJECTID'].is_unique
 
-gpkg = OUT / 'North Dakota Geology.gpkg'
+gpkg = OUT / 'North Dakota Geology Map.gpkg'
 if gpkg.exists():
     gpkg.unlink()
 layers = (('surface_geology', geology, CITE_GEO.format(layer='Surface Geology', n=2, day=pulled(SRC / 'surface_geology.geojson'))),
