@@ -635,7 +635,7 @@ def map_tiles(maps, shown=None, lead=False):
 
 
 def featured(posts):
-    """David's selections, oldest first, each title over its subtitle."""
+    """David's selections, newest first, each title over its subtitle."""
     by_slug = {p["slug"]: p for p in posts}
     with open(os.path.join(HERE, "featured.yaml"), encoding="utf-8") as f:
         slugs = yaml.safe_load(f) or []
@@ -643,7 +643,7 @@ def featured(posts):
     if unknown:
         sys.exit("_writing/featured.yaml names no piece: " + ", ".join(unknown))
     out = '        <ul class="featured">\n'
-    for p in sorted((by_slug[s] for s in slugs), key=lambda p: (p["date"], p["slug"])):
+    for p in sorted((by_slug[s] for s in slugs), key=lambda p: (p["date"], p["slug"]), reverse=True):
         sub = '<p>{}</p>'.format(esc(p["subtitle"])) if p["subtitle"] else ""
         out += '            <li><a href="/writing/{}/">{}</a>{}</li>\n'.format(p["slug"], esc(p["title"]), sub)
     return out + '        </ul>\n'
@@ -672,7 +672,7 @@ def maps_index(maps):
 
 
 def writing_index(posts):
-    """/writing/: the featured pieces oldest first, then every essay and paper, then the podcasts (the conversations and
+    """/writing/: the featured pieces newest first, then every essay and paper, then the podcasts (the conversations and
     David's appearances on other shows), both archive lists newest first with dates on the right."""
     def row(p):
         # A conversation is listed by its guest's name ("Candice Ammori on ..." becomes "Candice Ammori"),
