@@ -3,7 +3,6 @@
     --stone: #6B7075;
     --hair: #D8D4CC;
     --paper: #FDFCFA;
-    --panel: #F3F1EC;
     --accent: #5E4B8B;
     --quote: #3A4145;
     --measure: 41rem;
@@ -432,7 +431,7 @@ body.index header.post h1 {
     list-style: none;
 }
 
-/* Maps as tiles, three across: the map's picture, its title and its date beneath */
+/* Maps and featured writing: three across, with captions beneath the pictures */
 .tiles {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -506,49 +505,15 @@ body.index header.post h1 {
     font-variant-numeric: tabular-nums;
 }
 
-/* An opaque paper inset keeps the linked title readable over any picture. */
 #featured li > a {
     display: block;
-}
-
-#featured .thumb {
-    position: relative;
-    container-type: inline-size;
-    display: grid;
-    place-items: end start;
-    width: 100%;
-    min-height: min-content;
-    overflow: visible;
-    background: var(--panel);
-}
-
-#featured .thumb img {
-    position: absolute;
-    inset: 0;
-}
-
-#featured .cover-title {
-    position: relative;
-    /* Leave room above the label even with large text or a narrow cover. */
-    max-width: 92%;
-    margin: 32cqi 4cqi 4cqi;
-    padding: 0.24em 0.42em 0.3em;
-    background: var(--panel);
-    font-size: clamp(0.875rem, 7.25cqi, 1.9rem);
-    font-weight: 600;
-    line-height: 1.12;
     overflow-wrap: anywhere;
-    text-wrap: balance;
 }
 
 #featured .subtitle {
+    display: block;
     color: var(--stone);
-}
-
-@media (max-width: 640px) and (max-height: 27rem) {
-    #featured .tiles .thumb {
-        width: min(45%, 15rem);
-    }
+    font-size: 0.95rem;
 }
 
 section.index {
@@ -603,8 +568,7 @@ section.index h2 {
             max-width: none;
         }
 
-        .tiles .thumb,
-        #featured .thumb {
+        .tiles .thumb {
             float: left;
             width: clamp(9rem, 150svh - 20.25rem, 45%);
             margin: 0 1rem 0 0;

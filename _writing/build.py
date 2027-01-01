@@ -657,9 +657,11 @@ def featured(posts):
         href, title = "/writing/{}/".format(p["slug"]), esc(p["title"])
         subtitle = esc(p["subtitle"]) if p["subtitle"] else ""
         sub = '<span class="subtitle">{}</span>'.format(subtitle) if subtitle else ""
-        cover = f'<span class="thumb">{featured_picture(p)}<span class="cover-title">{title}</span></span>'
-        out += ('            <li><a href="{0}">{1}{2}'
-                '<time datetime="{3}">{3}</time></a></li>\n').format(href, cover, sub, p["date"].isoformat())
+        picture = featured_picture(p)
+        cover = f'<span class="thumb">{picture}</span>' if picture else ""
+        date = p["date"].isoformat()
+        out += (f'            <li><a href="{href}">{cover}{title}{sub}'
+                f'<time datetime="{date}">{date}</time></a></li>\n')
     return out + '        </ul>\n'
 
 
