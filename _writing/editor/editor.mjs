@@ -63,7 +63,7 @@ function scalar(v) {
 }
 
 function set(fm, key, value) {
-    const line = value === '' ? `${key}:` : `${key}: ${scalar(value)}`;
+    const line = value === '' ? `${key}:` : `${key}: ${key === 'image_alt' || key === 'picture_alt' ? JSON.stringify(value) : scalar(value)}`;
     const re = new RegExp(`^${key}:.*$`, 'm');
     return re.test(fm) ? fm.replace(re, () => line) : fm + line + '\n';
 }
@@ -205,11 +205,38 @@ function live(note) {
     try {
         const p = post(slug);
         if (!p || get(p.fm, 'title') !== note.title || get(p.fm, 'subtitle') !== note.subtitle) return 'changed';
+        const picture = pictureOf(note);
+        if (get(p.fm, 'image') !== pictureURL(picture.file) || get(p.fm, 'image_alt') !== picture.alt) return 'changed';
         if (p.ext === '.md') return p.body === forSite(note.body) ? 'live' : 'changed';
         return plain(p.body) === plain(pandoc(['-f', MD, '-t', 'html', '--wrap=none'], forSite(note.body))) ? 'live' : 'changed';
     } catch {
         return 'changed';
     }
+}
+
+// A picture stays in the vault until this particular note is published.
+const pictures = join(ESSAYS, 'Pictures');
+const isPicture = file => typeof file === 'string' && /^opening-[a-f0-9]{16}\.webp$/.test(file);
+const pictureURL = file => file ? '/writing/files/' + file : '';
+
+function upload(bytes) {
+    let data;
+    try {
+        data = run('uv', ['run', join(HERE, 'picture.py')], { input: bytes, encoding: null, timeout: 30000 });
+    } catch {
+        throw new Fail(422, 'Could not prepare this picture. Use a JPEG, PNG, WebP, HEIC, or AVIF up to 64 megapixels.');
+    }
+    const file = 'opening-' + hash(data) + '.webp';
+    mkdirSync(pictures, { recursive: true, mode: 0o700 });
+    const path = join(pictures, file);
+    if (!existsSync(path)) writeFileSync(path, data, { flag: 'wx', mode: 0o600 });
+    return { file };
+}
+
+function pictureOf(n) {
+    const file = get(n.fm, 'top_picture');
+    if (file && !isPicture(file)) throw new Fail(422, 'This top picture has an invalid name.');
+    return { file, alt: get(n.fm, 'picture_alt') };
 }
 
 // --- What the page asks for ---
@@ -249,10 +276,10 @@ function open(name) {
     const n = read(name);
     const slug = slugOf(n);
     const kind = slug && get(post(slug)?.fm || '', 'kind');
-    return { name, hash: n.hash, kind: kind || 'essay', title: n.title, subtitle: n.subtitle, status: n.status, date: n.date, url: n.url, live: live(n), ...blocks(n.body) };
+    return { name, hash: n.hash, kind: kind || 'essay', title: n.title, subtitle: n.subtitle, status: n.status, date: n.date, url: n.url, live: live(n), picture: pictureOf(n), ...blocks(n.body) };
 }
 
-function save({ name, hash: seen, title, subtitle, body, force, rename }) {
+function save({ name, hash: seen, title, subtitle, body, force, rename, picture }) {
     const n = read(name);
     if (n.hash !== seen && !force) throw new Fail(409, 'This note changed in Obsidian');
     if (typeof body !== 'string' || typeof title !== 'string' || typeof subtitle !== 'string') throw new Fail(400, 'Nothing to save');
@@ -260,6 +287,15 @@ function save({ name, hash: seen, title, subtitle, body, force, rename }) {
     let fm = n.fm;
     if (title !== n.title) fm = set(fm, 'title', title);
     if (subtitle.trim() !== n.subtitle) fm = set(fm, 'subtitle', subtitle.trim());
+    if (picture !== undefined) {
+        if (!picture || typeof picture.alt !== 'string' || (picture.file !== '' && !isPicture(picture.file))) throw new Fail(400, 'Invalid picture');
+        if (picture.file && picture.file !== get(fm, 'top_picture') && !existsSync(join(pictures, picture.file))) {
+            throw new Fail(422, 'The picture is missing. Choose it again.');
+        }
+        fm = picture.file ? set(fm, 'top_picture', picture.file) : drop(fm, 'top_picture');
+        const alt = picture.file && picture.alt.trim();
+        fm = alt ? set(fm, 'picture_alt', alt) : drop(fm, 'picture_alt');
+    }
     const raw = `---\n${fm}---\n${body}`;
     let path = notePath(name);
     writeFileSync(path, raw);
@@ -309,6 +345,20 @@ function publish({ name, hash: seen }) {
     const date = old ? get(old.fm, 'date').slice(0, 10) : /^\d{4}-\d{2}-\d{2}$/.test(n.date) ? n.date : today();
     let fm = old ? set(old.fm, 'title', n.title) : `title: ${scalar(n.title)}\ndate: '${date}'\nkind: essay\n`;
     fm = n.subtitle ? set(fm, 'subtitle', n.subtitle) : drop(fm, 'subtitle');
+    const { file, alt } = pictureOf(n);
+    const previous = get(fm, 'image');
+    if (previous && !isPicture(previous.replace(/^\/writing\/files\//, ''))) {
+        throw new Fail(422, 'This piece has a custom opening picture. Its credits need to be preserved outside the editor.');
+    }
+    if (file) {
+        const path = join(pictures, file);
+        if (!existsSync(path)) throw new Fail(422, 'The picture is missing. Choose it again.');
+        const bytes = readFileSync(path);
+        if (file !== 'opening-' + hash(bytes) + '.webp') throw new Fail(422, 'The picture changed. Choose it again.');
+        writeFileSync(join(SITE, 'writing/files', file), bytes);
+        fm = set(fm, 'image', pictureURL(file));
+    } else fm = drop(fm, 'image');
+    fm = alt ? set(fm, 'image_alt', alt) : drop(fm, 'image_alt');
     if (old) rmSync(old.path);
     writeFileSync(join(SITE, '_writing/posts', slug + '.md'), `---\n${fm}---\n${text}`);
     try {
@@ -343,12 +393,16 @@ function json(res, status, data) {
     res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(data));
 }
 
-function body(req) {
+function body(req, binary = false) {
     return new Promise((ok, fail) => {
         const chunks = [];
         let size = 0;
-        req.on('data', c => { chunks.push(c); if ((size += c.length) > 1 << 24) req.destroy(); });
-        req.on('end', () => { try { ok(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { fail(new Fail(400, 'Not understood')); } });
+        req.on('data', c => {
+            if ((size += c.length) > (binary ? 32 : 16) * 1024 ** 2) {
+                fail(new Fail(413, binary ? 'Choose a picture under 32 MB.' : 'Note too large'));
+            } else chunks.push(c);
+        });
+        req.on('end', () => { try { ok(binary ? Buffer.concat(chunks) : JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { fail(new Fail(400, 'Not understood')); } });
         req.on('error', fail);
     });
 }
@@ -374,10 +428,13 @@ createServer(async (req, res) => {
         if (path.startsWith('/api/')) {
             if (req.method === 'POST') {
                 if (req.headers['x-editor'] !== '1') throw new Fail(403, 'Not from the editor');
+                if (path === '/api/picture') return json(res, 200, upload(await body(req, true)));
                 const data = await body(req);
                 if (path === '/api/trash') return json(res, 200, trash(data));
                 if (path === '/api/save') return json(res, 200, save(data));
                 if (path === '/api/publish') return json(res, 200, publish(data));
+            } else if (path.startsWith('/api/picture/') && isPicture(path.slice(13))) {
+                return sendFile(req, res, join(pictures, path.slice(13)));
             } else if (path === '/api/notes') return json(res, 200, list());
             else if (path === '/api/note') return json(res, 200, open(url.searchParams.get('name')));
             else if (path === '/api/hash') return json(res, 200, { hash: read(url.searchParams.get('name')).hash });

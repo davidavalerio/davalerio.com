@@ -164,6 +164,55 @@ header.post .subtitle:empty::before {
     color: var(--hair);
 }
 
+.picture {
+    color: var(--stone);
+    font-size: 0.9rem;
+}
+
+.picture [hidden] { display: none; }
+
+.picture > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.picture:has(img[hidden]) {
+    border: 1px dashed var(--hair);
+    padding: 0.4rem;
+    margin-bottom: 1.6rem;
+}
+
+.picture.over {
+    outline: 2px solid var(--accent);
+}
+
+.picture button {
+    font: inherit;
+    color: var(--accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.6rem 0.2rem;
+}
+
+.picture button:hover { color: var(--ink); }
+.picture button:disabled { color: var(--stone); }
+.picture input[type=text] {
+    width: 100%;
+    min-width: 0;
+    padding: 0.35rem 0;
+    border: none;
+    border-bottom: 1px solid var(--hair);
+    border-radius: 0;
+    color: var(--ink);
+    background: transparent;
+    font: inherit;
+    font-size: 1rem;
+}
+
 .body {
     min-height: 40vh;
 }
