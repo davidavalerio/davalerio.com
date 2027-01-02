@@ -3,6 +3,7 @@ title: Why Am I Catholic?
 date: '2027-01-02'
 kind: essay
 subtitle: A confession
+image: /writing/files/opening-f72253f1e647e3ee.webp
 ---
 ### Biographical Explanation
 In a way, the answer to this question is simple. My mother and father are both Roman Catholics, along with my maternal and paternal grandparents, great-grandparents, great-great-grandparents and so forth, so naturally I was baptized into the Church after entering the world.
