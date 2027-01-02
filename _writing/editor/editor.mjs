@@ -350,6 +350,9 @@ function publish({ name, hash: seen }) {
     if (previous && !isPicture(previous.replace(/^\/writing\/files\//, ''))) {
         throw new Fail(422, 'This piece has a custom opening picture. Its credits need to be preserved outside the editor.');
     }
+    if (previous !== pictureURL(file)) {
+        fm = drop(drop(fm, 'image_caption'), 'image_frame');
+    }
     if (file) {
         const path = join(pictures, file);
         if (!existsSync(path)) throw new Fail(422, 'The picture is missing. Choose it again.');

@@ -2,7 +2,7 @@
 """Build davalerio.com/writing/ from the sources in _writing/posts/.
 
 Each source is a file with YAML frontmatter (title, date, kind, optional
-subtitle / image / image_alt / image_caption, map) followed by the body: .html
+subtitle / image / image_alt / image_caption / image_frame, map) followed by the body: .html
 bodies are used as they are, .md bodies go through Pandoc. The filename is
 the slug. Run with no arguments; output lands in ../writing/, ../maps/ and
 ../sitemap.xml, and the homepage's Maps tiles and featured Writing (each between
@@ -205,6 +205,7 @@ def load(maps=None, folder=SRC, draft=False):
             "slug": slug, "title": meta["title"], "date": date, "kind": kind,
             "subtitle": meta.get("subtitle"), "image": meta.get("image"),
             "image_alt": meta.get("image_alt"), "image_caption": meta.get("image_caption"),
+            "image_frame": meta.get("image_frame"),
             "map": map_name, "credits": maps[map_name].get("credits") if map_name else None,
             "share_image": (still_url(map_name, first_view(body)) if map_name and first_view(body) else None) or meta.get("image"),
             "body": body.strip(),
@@ -641,7 +642,15 @@ def featured_picture(p, lazy=False):
         match = re.search(r'<img\b[^>]*?\ssrc="(/writing/files/[^"]+)"', p["body"])
         src = html.unescape(match[1]) if match else None
     loading = ' loading="lazy"' if lazy else ""
-    return f'<img src="{esc(src)}" alt=""{loading}>' if src else ""
+    frame = p.get("image_frame")
+    style = ""
+    if frame == "contain":
+        style = ' style="object-fit:contain;background:var(--paper)"'
+    elif frame:
+        if not re.fullmatch(r"(?:100|[0-9]{1,2})% (?:100|[0-9]{1,2})%", frame):
+            raise ValueError(f"Invalid image_frame for {p['slug']}: {frame}")
+        style = f' style="object-position:{frame}"'
+    return f'<img src="{esc(src)}" alt=""{style}{loading}>' if src else ""
 
 
 def featured(posts):
