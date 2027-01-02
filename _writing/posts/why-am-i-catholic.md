@@ -1,6 +1,6 @@
 ---
 title: Why Am I Catholic?
-date: '2026-12-10'
+date: '2027-01-02'
 kind: essay
 subtitle: A confession
 ---

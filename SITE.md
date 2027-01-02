@@ -27,7 +27,7 @@ Delete on a draft or idea asks for confirmation, then moves that one note from S
 
 The lists draw from the vault's Essays and Conversations folders. Guest notes keep their original `date`; the editor shows and sorts by `published_date` for these episodes. A guest note's editor address carries a `Conversations/` prefix so renaming or saving it stays in its own folder. The website address stays fixed. The vault note is the one copy of the text: the page saves into it a moment after each change, and a change made in Obsidian shows on the page within a few seconds; if both changed at once the page asks which to keep. Only the part that was edited is written again, so the rest of a note stays as it was typed, character for character. A new title is saved to the note's `title` and renames its file. What the editor cannot write as markdown it shows and leaves alone, to be edited in Obsidian: an image in the body, an embed, a footnote, a formula, raw HTML. Pasted text comes in plain.
 
-A new piece takes its address from its title and today's date, and the note gets `status: published`, its `date` and its `url`, the property that ties a note to its page from then on, so a later change of title keeps the address. The bar says whether a published note reads as its live page does (Live) or has changes not yet published.
+Publish uses the mini’s local calendar date for both the new piece and the note’s `date`, replacing any draft date. The title sets the address. The note gets `status: published` and `url`. Update keeps the original publication date and address even if the title or note date changes. The bar says whether a published note reads as its live page does (Live) or has changes not yet published.
 
 ## Posts by Email
 

@@ -342,7 +342,7 @@ function publish({ name, hash: seen }) {
         if (!slug) throw new Fail(422, 'The title has nothing to make a web address from');
         if (post(slug)) throw new Fail(422, `Another piece is already published at /writing/${slug}/`);
     }
-    const date = old ? get(old.fm, 'date').slice(0, 10) : /^\d{4}-\d{2}-\d{2}$/.test(n.date) ? n.date : today();
+    const date = old ? get(old.fm, 'date').slice(0, 10) : today();
     let fm = old ? set(old.fm, 'title', n.title) : `title: ${scalar(n.title)}\ndate: '${date}'\nkind: essay\n`;
     fm = n.subtitle ? set(fm, 'subtitle', n.subtitle) : drop(fm, 'subtitle');
     const { file, alt } = pictureOf(n);
@@ -376,7 +376,7 @@ function publish({ name, hash: seen }) {
     n = read(name);
     let note = set(set(n.fm, 'status', 'published'), 'url', `${URL_BASE}${slug}/`);
     if (name.startsWith(GUEST)) note = set(note, 'published_date', date);
-    else if (!n.date) note = set(note, 'date', date);
+    else if (n.date !== date) note = set(note, 'date', date);
     writeFileSync(notePath(name), `---\n${note}---\n${n.body}`);
     n = read(name);
     return { hash: n.hash, status: n.status, date: n.date, url: n.url, live: live(n) };
