@@ -234,7 +234,7 @@ def post_page(p, maps):
     out = HEAD.format(title=esc(p["title"]) + " – David A. Valerio", og_title=esc(p["title"]),
                       description=esc(p["description"]), url=url, og_type="article",
                       og_image=og_image(p["share_image"]), favicon=FAVICON, subscribe="/#subscribe" if p["kind"] == "conversation" else "#subscribe",
-                      extra_head=map_head(p["map"], maps) if p["map"] else "", body_class="")
+                      extra_head=map_head(p["map"], maps) if p["map"] else "", body_class=' class="writing"')
     out += '    <main>\n        <article>\n            <header class="post">\n'
     out += '                <p class="meta">{}, <time datetime="{}">{}</time></p>\n'.format(
         KIND_LABEL[p["kind"]], p["date"].isoformat(), p["date"].isoformat())

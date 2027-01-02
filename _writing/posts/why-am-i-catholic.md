@@ -4,6 +4,8 @@ date: '2027-01-02'
 kind: essay
 subtitle: A confession
 image: /writing/files/opening-f72253f1e647e3ee.webp
+image_alt: "The façade of the Archbasilica of St. John Lateran in Rome. Photograph by MrPanyGoff, via Wikimedia Commons (CC BY-SA 4.0)."
+image_caption: 'Archbasilica of St. John Lateran, Rome. Photograph by MrPanyGoff, via <a href="https://commons.wikimedia.org/wiki/File:San_Giovanni_in_Laterano_-_Rome.jpg">Wikimedia Commons</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Resized and converted to WebP.'
 ---
 ### Biographical Explanation
 In a way, the answer to this question is simple. My mother and father are both Roman Catholics, along with my maternal and paternal grandparents, great-grandparents, great-great-grandparents and so forth, so naturally I was baptized into the Church after entering the world.
