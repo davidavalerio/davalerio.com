@@ -635,9 +635,8 @@ def map_tiles(maps, shown=None, lead=False):
 
 
 def featured_picture(p, lazy=False):
-    """Prefer a tile-specific cover, then the post's image or first local illustration."""
-    cover = f'/writing/covers/{p["slug"]}.webp'
-    src = cover if os.path.isfile(os.path.join(ROOT, cover.lstrip("/"))) else p["image"]
+    """Use the same file as the post's opening picture or first local illustration."""
+    src = p["image"]
     if not src:
         match = re.search(r'<img\b[^>]*?\ssrc="(/writing/files/[^"]+)"', p["body"])
         src = html.unescape(match[1]) if match else None
