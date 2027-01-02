@@ -218,6 +218,72 @@ async function edit(name) {
     let note, body, h1, sub, meta, state, go, tools;
     let dirty = false, saving = false, again = false, busy = false, clash = false, retitled = false, timer = 0, saved = 'Saved';
 
+    let uploading = false, file = '';
+    const picker = el('input', { type: 'file', hidden: true, accept: 'image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif' });
+    const preview = el('img');
+    const alt = el('input', { type: 'text', placeholder: 'Alt Text (Optional)', ariaLabel: 'Alt Text', oninput: () => {
+        preview.alt = alt.value;
+        changed();
+    } });
+    const choose = act('Add Picture', () => picker.click());
+    const remove = act('Remove', () => {
+        if (busy || uploading) return;
+        displayPicture({});
+        changed();
+    });
+    const hint = el('span', { textContent: 'or drop one here' });
+    const picture = el('figure', { className: 'feature picture' }, picker, preview,
+        el('div', {}, choose, hint, remove), alt);
+
+    function displayPicture(p) {
+        file = p.file || '';
+        preview.hidden = remove.hidden = alt.hidden = !file;
+        hint.hidden = !!file;
+        alt.value = preview.alt = p.alt || '';
+        if (file) preview.src = '/api/picture/' + file;
+        else preview.removeAttribute('src');
+        choose.textContent = file ? 'Replace Picture' : 'Add Picture';
+    }
+
+    async function attach(image) {
+        if (!image || !note || uploading || busy || clash) return;
+        if (image.size > 32 * 1024 ** 2) return say('Choose a picture under 32 MB.');
+        uploading = go.disabled = choose.disabled = remove.disabled = true;
+        const label = choose.textContent;
+        choose.textContent = 'Preparing Picture…';
+        try {
+            const response = await fetch('/api/picture', { method: 'POST', headers: { 'X-Editor': '1' }, body: image });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error);
+            displayPicture(result);
+            changed();
+            await save();
+        } catch (e) {
+            choose.textContent = label;
+            say(e.message);
+        } finally {
+            uploading = go.disabled = choose.disabled = remove.disabled = false;
+        }
+    }
+    picker.onchange = () => {
+        attach(picker.files[0]);
+        picker.value = '';
+    };
+    picture.ondragover = e => {
+        e.preventDefault();
+        picture.classList.add('over');
+    };
+    picture.ondragleave = e => {
+        if (!picture.contains(e.relatedTarget)) picture.classList.remove('over');
+    };
+    picture.ondrop = e => {
+        e.preventDefault();
+        picture.classList.remove('over');
+        attach(e.dataTransfer.files[0]);
+    };
+    window.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+    window.addEventListener('drop', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+
     const build = n => {
         const tpl = el('template');
         tpl.innerHTML = n.html;
@@ -237,6 +303,7 @@ async function edit(name) {
         document.title = n.title;
         h1.textContent = n.title;
         sub.textContent = n.subtitle;
+        displayPicture(n.picture);
         body.replaceChildren();
         let prev = null;
         n.blocks.forEach((b, i) => {
@@ -300,7 +367,7 @@ async function edit(name) {
         try {
             const r = await api('/api/save', {
                 name: note.name, hash: note.hash, title: h1.textContent.replace(/\s+/g, ' ').trim(),
-                subtitle: sub.textContent.replace(/\s+/g, ' ').trim(), body: out.body, force, rename,
+                subtitle: sub.textContent.replace(/\s+/g, ' ').trim(), body: out.body, force, rename, picture: { file, alt: alt.value },
             }, leaving && new Blob([out.body]).size < 50000);
             if (rename) retitled = false;
             for (const [node, keep] of out.binds) Object.assign(node, keep);
@@ -370,7 +437,7 @@ async function edit(name) {
         const y = scrollY;
         try {
             const fresh = await api('/api/note?name=' + encodeURIComponent(note.name));
-            if (quiet && (dirty || saving)) return;
+            if (quiet && (dirty || saving || uploading || busy)) return;
             show(fresh);
             clash = false;
             say();
@@ -519,13 +586,14 @@ async function edit(name) {
     go = el('button', { type: 'button', className: 'go', onclick: publish });
     const back = el('a', { href: '/', textContent: '← Drafts' });
     back.onclick = async e => {
+        if (uploading) return e.preventDefault();
         if (!dirty && !saving) return;
         e.preventDefault();
         if (await flush()) location.href = back.href;
     };
     bar.replaceChildren(back, tools, el('div', { className: 'side' }, state, go));
     window.addEventListener('beforeunload', e => {
-        if (dirty || saving) e.preventDefault();
+        if (dirty || saving || uploading) e.preventDefault();
     });
 
     meta = el('p', { className: 'meta' });
@@ -534,7 +602,7 @@ async function edit(name) {
     h1.dataset.ph = 'Title';
     sub.dataset.ph = 'Subtitle';
     body = el('div', { className: 'body', contentEditable: 'true', spellcheck: true });
-    main.replaceChildren(el('article', {}, el('header', { className: 'post' }, meta, h1, sub), body));
+    main.replaceChildren(el('article', {}, el('header', { className: 'post' }, meta, h1, sub), picture, body));
     document.execCommand('defaultParagraphSeparator', false, 'p');
 
     h1.onblur = () => retitled && changed();
@@ -598,7 +666,7 @@ async function edit(name) {
 
     // A change made in Obsidian shows here within a few seconds, unless this page has changes of its own to save
     setInterval(async () => {
-        if (document.hidden || dirty || saving || busy || clash) return;
+        if (document.hidden || dirty || saving || uploading || busy || clash) return;
         try {
             const r = await api('/api/hash?name=' + encodeURIComponent(note.name));
             if (r.hash !== note.hash && !dirty && !saving) await reload(true);
