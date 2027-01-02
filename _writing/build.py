@@ -7,7 +7,7 @@ bodies are used as they are, .md bodies go through Pandoc. The filename is
 the slug. Run with no arguments; output lands in ../writing/, ../maps/ and
 ../sitemap.xml, and the homepage's Maps tiles and featured Writing (each between
 its own markers in ../index.html) are refreshed. /maps/ lists every map and /writing/
-every piece, the featured ones (_writing/featured.yaml) first and the podcasts last.
+every piece once, the featured ones (_writing/featured.yaml) first and the podcasts last.
 
 Maps are defined in _writing/maps/<name>.yaml; each gets a page at
 /maps/<name>/ when its definition says `page: true`, and a tile on the Maps page and,
@@ -634,14 +634,15 @@ def map_tiles(maps, shown=None, lead=False):
     return '        <ul class="tiles">\n' + "".join(tile(i, n, m) for i, (n, m) in enumerate(items)) + '        </ul>\n', total
 
 
-def featured_picture(p):
+def featured_picture(p, lazy=False):
     """Prefer a tile-specific cover, then the post's image or first local illustration."""
     cover = f'/writing/covers/{p["slug"]}.webp'
     src = cover if os.path.isfile(os.path.join(ROOT, cover.lstrip("/"))) else p["image"]
     if not src:
         match = re.search(r'<img\b[^>]*?\ssrc="(/writing/files/[^"]+)"', p["body"])
         src = html.unescape(match[1]) if match else None
-    return f'<img src="{esc(src)}" alt="">' if src else ""
+    loading = ' loading="lazy"' if lazy else ""
+    return f'<img src="{esc(src)}" alt=""{loading}>' if src else ""
 
 
 def featured(posts):
@@ -652,12 +653,17 @@ def featured(posts):
     unknown = [s for s in slugs if s not in by_slug]
     if unknown:
         sys.exit("_writing/featured.yaml names no piece: " + ", ".join(unknown))
+    return sorted((by_slug[s] for s in slugs), key=lambda p: (p["date"], p["slug"]), reverse=True)
+
+
+def writing_tiles(posts, lazy=False):
+    """One cover, title, optional subtitle, and publication date per piece."""
     out = '        <ul class="tiles">\n'
-    for p in sorted((by_slug[s] for s in slugs), key=lambda p: (p["date"], p["slug"]), reverse=True):
+    for p in posts:
         href, title = "/writing/{}/".format(p["slug"]), esc(p["title"])
         subtitle = esc(p["subtitle"]) if p["subtitle"] else ""
         sub = '<span class="subtitle">{}</span>'.format(subtitle) if subtitle else ""
-        picture = featured_picture(p)
+        picture = featured_picture(p, lazy=lazy)
         cover = f'<span class="thumb">{picture}</span>' if picture else ""
         date = p["date"].isoformat()
         out += (f'            <li><a href="{href}">{cover}{title}{sub}'
@@ -673,7 +679,7 @@ def homepage_sections(posts, maps):
         '<a href="/maps/">All Maps</a>' if total > tiles.count("<li") else "", tiles)}
     if posts is not None:
         out["writing"] = ('    <section id="writing">\n        <div class="heading"><h2>Writing</h2><a href="/writing/">All Writing</a></div>\n'
-                          '{}    </section>\n').format(featured(posts))
+                          '{}    </section>\n').format(writing_tiles(featured(posts)))
     return out
 
 
@@ -688,8 +694,11 @@ def maps_index(maps):
 
 
 def writing_index(posts):
-    """/writing/: the featured pieces newest first, then every essay and paper, then the podcasts (the conversations and
-    David's appearances on other shows), both archive lists newest first with dates on the right."""
+    """/writing/: the homepage selection, the remaining essays and papers, then podcasts."""
+    selected = featured(posts)
+    selected_slugs = {p["slug"] for p in selected}
+    remaining = [p for p in posts if p["slug"] not in selected_slugs]
+
     def row(p):
         # A conversation is listed by its guest's name ("Candice Ammori on ..." becomes "Candice Ammori"),
         # an appearance on another show by the show's name, linked to its episode.
@@ -697,7 +706,7 @@ def writing_index(posts):
             href, title = p["url"], p["show"]
         else:
             href = "/writing/{}/".format(p["slug"])
-            title = p["title"].split(" on ")[0] if p["kind"] == "conversation" else p["title"]
+            title = p["title"].split(" on ")[0]
         return '            <li><a href="{}">{}</a><time datetime="{}">{}</time></li>\n'.format(
             href, esc(title), p["date"].isoformat(), p["date"].isoformat())
 
@@ -707,13 +716,14 @@ def writing_index(posts):
     def listing(items):
         return '        <ul class="list">\n' + "".join(row(p) for p in items) + '        </ul>\n'
 
-    podcasts = sorted([p for p in posts if p["kind"] == "conversation"] + appearances(), key=lambda p: p["date"], reverse=True)
+    essays = [p for p in remaining if p["kind"] != "conversation"]
+    podcasts = sorted([p for p in remaining if p["kind"] == "conversation"] + appearances(), key=lambda p: p["date"], reverse=True)
     out = HEAD.format(title="Writing – David A. Valerio", og_title="Writing",
                       description="Essays, papers, and conversations by David A. Valerio.", url=SITE + "/writing/",
                       og_type="website", og_image=og_image(), favicon=FAVICON, subscribe="#subscribe", extra_head="", body_class=' class="index"')
     out += '    <main>\n        <header class="post">\n            <h1>Writing</h1>\n        </header>\n'
-    out += '        <section class="index" id="featured" aria-label="Featured">\n{}        </section>\n'.format(featured(posts))
-    out += section("essays", "Essays and Papers", listing([p for p in posts if p["kind"] != "conversation"]))
+    out += '        <section class="index" id="featured" aria-label="Featured">\n{}        </section>\n'.format(writing_tiles(selected))
+    out += section("essays", "Essays and Papers", writing_tiles(essays, lazy=True))
     out += section("podcasts", "Podcasts", listing(podcasts))
     out += '        <footer class="post">\n        {}\n        </footer>\n    </main>\n'.format(SUBSCRIBE)
     return out + FOOT

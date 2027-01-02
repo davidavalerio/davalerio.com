@@ -431,7 +431,7 @@ body.index header.post h1 {
     list-style: none;
 }
 
-/* Maps and featured writing: three across, with captions beneath the pictures */
+/* Maps and writing: three across, with captions beneath the pictures */
 .tiles {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -505,12 +505,12 @@ body.index header.post h1 {
     font-variant-numeric: tabular-nums;
 }
 
-#featured li > a {
+section.index .tiles li > a {
     display: block;
     overflow-wrap: anywhere;
 }
 
-#featured .subtitle {
+section.index .tiles .subtitle {
     display: block;
     color: var(--stone);
     font-size: 0.95rem;
@@ -529,7 +529,11 @@ section.index h2 {
     border-bottom: 1px solid var(--hair);
 }
 
-/* Title on the left, date on the right, sharing a baseline */
+section.index h2 + .tiles {
+    margin-top: min(1.4rem, var(--gallery-gap, 2.6rem) * 0.55);
+}
+
+/* Podcasts: title on the left, date on the right, sharing a baseline */
 .list li {
     display: flex;
     justify-content: space-between;
