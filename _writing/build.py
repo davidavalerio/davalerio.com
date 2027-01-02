@@ -673,11 +673,11 @@ def writing_tiles(posts, lazy=False):
 def homepage_sections(posts, maps):
     """The homepage's two sections: the newest maps as tiles (six, or three while there are fewer than six) and the featured pieces, each heading
     with a link to its full page."""
-    tiles, total = map_tiles(maps, shown=6)
-    out = {"maps": '    <section id="maps">\n        <div class="heading"><h2>Maps</h2>{}</div>\n{}    </section>\n'.format(
-        '<a href="/maps/">All Maps</a>' if total > tiles.count("<li") else "", tiles)}
+    tiles, _ = map_tiles(maps, shown=6)
+    out = {"maps": ('    <section id="maps">\n        <h2 class="heading"><a href="/maps/">Maps</a></h2>\n'
+                    '{}    </section>\n').format(tiles)}
     if posts is not None:
-        out["writing"] = ('    <section id="writing">\n        <div class="heading"><h2>Writing</h2><a href="/writing/">All Writing</a></div>\n'
+        out["writing"] = ('    <section id="writing">\n        <h2 class="heading"><a href="/writing/">Writing</a></h2>\n'
                           '{}    </section>\n').format(writing_tiles(featured(posts)))
     return out
 
