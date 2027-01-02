@@ -389,6 +389,7 @@ footer.post {
 /* Scale the whole column for two rows of 3:2 covers, leaving space for
    the letterhead, wrapped captions and dates. Let short screens scroll. */
 @media screen and (min-width: 641px) {
+    body.writing .letterhead,
     body.index {
         --gallery-width: clamp(34rem, 165svh - 24rem, 68rem);
         --gallery-gap: clamp(0.75rem, 9svh - 2.5rem, 2.6rem);
@@ -396,6 +397,7 @@ footer.post {
 
     /* Below two readable rows, size for one complete row instead. */
     @media (height < 36rem) {
+        body.writing .letterhead,
         body.index {
             --gallery-width: clamp(34rem, 450svh - 70rem, 68rem);
             --row-gap: 2.6rem;
@@ -407,6 +409,7 @@ footer.post {
     }
 }
 
+body.writing .letterhead,
 body.index .letterhead,
 body.index main {
     max-width: var(--gallery-width, 68rem);
