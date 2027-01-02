@@ -290,13 +290,13 @@ function page(title, text, status, extra = "") {
                 <img src="${SITE}/mark.svg" alt="Horizon mark: a V standing on the curve of the Earth" class="mark" width="60" height="60">
                 <div>
                     <p class="name">David A. Valerio</p>
-                    <p class="tagline">Catholic cartographer and writer in western North Dakota</p>
+                    <p class="tagline">Catholic writer and cartographer in western North Dakota</p>
                 </div>
             </a>
             <nav>
                 <ul class="links">
-                    <li><a href="${SITE}/maps/">Maps</a></li>
                     <li><a href="${SITE}/writing/">Writing</a></li>
+                    <li><a href="${SITE}/maps/">Maps</a></li>
                     <li><a href="${SITE}/#subscribe">Subscribe</a></li>
                     <li><a href="mailto:david@davalerio.com">Email</a></li>
                 </ul>
